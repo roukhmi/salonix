@@ -7,15 +7,8 @@ import { defaultDestination } from "@/lib/destinations";
 import { createClient } from "@/lib/supabase/server";
 import { loadViewerFlags } from "@/lib/viewer";
 
-/** OTP types an email link may carry (Supabase Auth token-hash flow). */
-const EMAIL_OTP_TYPES: readonly EmailOtpType[] = [
-  "email",
-  "recovery",
-  "signup",
-  "invite",
-  "magiclink",
-  "email_change",
-];
+/** OTP types our email templates send (sign-up confirmation, recovery, email change). */
+const EMAIL_OTP_TYPES: readonly EmailOtpType[] = ["email", "recovery", "email_change"];
 
 function isEmailOtpType(value: string | null): value is EmailOtpType {
   return value !== null && (EMAIL_OTP_TYPES as readonly string[]).includes(value);

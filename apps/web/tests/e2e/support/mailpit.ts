@@ -29,6 +29,15 @@ function decodeEntities(value: string): string {
     .replace(/&quot;/g, '"');
 }
 
+/** Messages addressed to `to` (Mailpit search API: `to:"<email>"`). */
+async function messagesTo(to: string): Promise<MailpitSummary[]> {
+  const query = encodeURIComponent(`to:"${to}"`);
+  const { messages } = await getJson<{ messages: MailpitSummary[] | null }>(
+    `${MAILPIT_URL}/api/v1/search?query=${query}&limit=50`,
+  );
+  return messages ?? [];
+}
+
 /** Every `/auth/confirm?token_hash=…` link in a message (HTML first, then text). */
 export function extractConfirmLinks(message: MailpitMessage): URL[] {
   const body = `${message.HTML ?? ""}\n${message.Text ?? ""}`;
@@ -51,9 +60,7 @@ export async function waitForAuthLink(
   const wanted = to.toLowerCase();
   const accepted = type === "recovery" ? ["recovery"] : ["email", "signup"];
   while (Date.now() < deadline) {
-    const { messages } = await getJson<{ messages: MailpitSummary[] }>(
-      `${MAILPIT_URL}/api/v1/messages?limit=100`,
-    );
+    const messages = await messagesTo(to);
     const candidates = messages
       .filter((m) => (m.To ?? []).some((a) => a.Address.toLowerCase() === wanted))
       .filter((m) => new Date(m.Created).getTime() >= since.getTime() - 2_000)
@@ -72,9 +79,7 @@ export async function waitForAuthLink(
 
 /** Number of emails received by `to` since `since` (used to check neutral flows). */
 export async function countEmailsTo(to: string, since: Date): Promise<number> {
-  const { messages } = await getJson<{ messages: MailpitSummary[] }>(
-    `${MAILPIT_URL}/api/v1/messages?limit=100`,
-  );
+  const messages = await messagesTo(to);
   const wanted = to.toLowerCase();
   return messages.filter(
     (m) =>
