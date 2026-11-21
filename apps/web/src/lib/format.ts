@@ -25,3 +25,11 @@ export function formatDate(
 export function formatYear(value: Date, locale: Locale): string {
   return formatDate(value, locale, { year: "numeric" });
 }
+
+/**
+ * Wraps user-provided text (an email address, a salon name) in Unicode first-strong isolates,
+ * so it keeps its own direction inside an Arabic sentence and vice versa.
+ */
+export function isolate(text: string): string {
+  return `⁨${text}⁩`;
+}

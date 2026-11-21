@@ -42,3 +42,7 @@ export function createSalonFailureFrom(
   const field = FIELD_OF[code];
   return field ? { key: code, field } : { key: code };
 }
+
+export function isCreateSalonErrorKey(value: unknown): value is CreateSalonErrorKey {
+  return value === "UNKNOWN" || (typeof value === "string" && isCreateSalonErrorCode(value));
+}

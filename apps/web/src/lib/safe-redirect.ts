@@ -1,4 +1,4 @@
-import { isLocale } from "@salonix/validation";
+import { isLocale, type Locale } from "@salonix/validation";
 
 /** A placeholder origin: only used to resolve relative paths, never requested. */
 const LOCAL_ORIGIN = "http://salonix.invalid";
@@ -51,4 +51,24 @@ export function safeNextPath(value: unknown): string | null {
   if (!isLocale(locale)) return null;
   if (AUTH_SEGMENTS.has(firstSegment)) return null;
   return path;
+}
+
+/**
+ * Prefixes a locale-less path with `locale`: `/` → `/fr`, `/?a=1` → `/fr?a=1`,
+ * `/sign-in` → `/fr/sign-in`. Unsafe input falls back to the locale's home page.
+ */
+export function localizedPath(locale: Locale, path: unknown): string {
+  const safe = safeRelativePath(path) ?? "/";
+  if (safe === "/" || safe.startsWith("/?") || safe.startsWith("/#")) {
+    return `/${locale}${safe.slice(1)}`;
+  }
+  return `/${locale}${safe}`;
+}
+
+/** Removes a leading `/{locale}` segment: `/fr/sign-in?x` → `/sign-in?x`, `/fr` → `/`. */
+export function stripLocale(path: string): string {
+  const match = /^\/([a-z]{2})(?=\/|\?|#|$)/.exec(path);
+  if (!match || !isLocale(match[1])) return path;
+  const rest = path.slice(match[0].length);
+  return rest.startsWith("/") ? rest : `/${rest}`;
 }

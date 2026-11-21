@@ -4,8 +4,9 @@ import { getRequestConfig } from "next-intl/server";
 import { loadMessages } from "./messages";
 import { routing } from "./routing";
 
-export default getRequestConfig(async ({ requestLocale }) => {
-  const requested = await requestLocale;
+export default getRequestConfig(async ({ requestLocale, locale: explicitLocale }) => {
+  // An explicit locale (getTranslations({ locale })) wins over the one from the URL.
+  const requested = explicitLocale ?? (await requestLocale);
   const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
 
   return {
