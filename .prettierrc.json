@@ -1,0 +1,14 @@
+{
+  "printWidth": 100,
+  "trailingComma": "all",
+  "overrides": [
+    {
+      "files": "apps/web/**/*.{ts,tsx,css}",
+      "options": {
+        "plugins": ["prettier-plugin-tailwindcss"],
+        "tailwindStylesheet": "./apps/web/src/app/globals.css",
+        "tailwindFunctions": ["cn", "cva"]
+      }
+    }
+  ]
+}

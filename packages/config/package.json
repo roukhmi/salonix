@@ -1,0 +1,20 @@
+{
+  "name": "@salonix/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tsconfig/*": "./tsconfig/*",
+    "./eslint/base": "./eslint/base.mjs"
+  },
+  "dependencies": {
+    "@eslint/js": "9.39.5",
+    "typescript-eslint": "8.73.0"
+  },
+  "devDependencies": {
+    "eslint": "9.39.5"
+  },
+  "peerDependencies": {
+    "eslint": "^9.39.0"
+  }
+}
