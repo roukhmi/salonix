@@ -15,11 +15,19 @@
     "test:e2e": "pnpm --filter @salonix/web test:e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "db:start": "supabase start",
+    "db:start:ci": "supabase start --exclude studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:types": "node scripts/db-types.mjs",
+    "test:db": "supabase test db",
+    "test:integration": "pnpm --filter @salonix/integration-tests test:integration"
   },
   "devDependencies": {
     "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "0.8.1",
+    "supabase": "3.2.0",
     "typescript": "5.9.3"
   }
 }

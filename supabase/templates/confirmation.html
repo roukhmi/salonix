@@ -1,0 +1,50 @@
+{{ $locale := printf "%v" .Data.locale }}
+{{ if eq $locale "ar" }}
+<html lang="ar" dir="rtl">
+  <body style="margin:0;padding:24px;background:#f6f4f1;font-family:Tahoma,Arial,sans-serif;color:#1f1d1a;">
+    <div dir="rtl" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;text-align:right;">
+      <p style="margin:0 0 24px;font-size:20px;font-weight:bold;">Salonix</p>
+      <h1 style="margin:0 0 16px;font-size:22px;">مرحبًا بك في Salonix</h1>
+      <p style="margin:0 0 24px;font-size:16px;line-height:1.7;">يرجى تأكيد عنوان بريدك الإلكتروني لتفعيل حسابك.</p>
+      <p style="margin:0 0 24px;">
+        <a href="{{ if .RedirectTo }}{{ .RedirectTo }}{{ else }}{{ .SiteURL }}/auth/confirm{{ end }}?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;background:#1f1d1a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:16px;">تأكيد بريدي الإلكتروني</a>
+      </p>
+      <p style="margin:0 0 8px;font-size:13px;color:#5f5a54;">إذا لم يعمل الزر، انسخ هذا الرابط والصقه في متصفحك:</p>
+      <p dir="ltr" style="margin:0 0 24px;font-size:13px;word-break:break-all;text-align:left;">{{ if .RedirectTo }}{{ .RedirectTo }}{{ else }}{{ .SiteURL }}/auth/confirm{{ end }}?token_hash={{ .TokenHash }}&type=email</p>
+      <p style="margin:0;font-size:13px;color:#5f5a54;">إذا لم تُنشئ حسابًا على Salonix، يمكنك تجاهل هذه الرسالة.</p>
+    </div>
+  </body>
+</html>
+{{ else if eq $locale "en" }}
+<html lang="en" dir="ltr">
+  <body style="margin:0;padding:24px;background:#f6f4f1;font-family:Arial,Helvetica,sans-serif;color:#1f1d1a;">
+    <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;">
+      <p style="margin:0 0 24px;font-size:20px;font-weight:bold;">Salonix</p>
+      <h1 style="margin:0 0 16px;font-size:22px;">Welcome to Salonix</h1>
+      <p style="margin:0 0 24px;font-size:16px;line-height:1.6;">Please confirm your email address to activate your account.</p>
+      <p style="margin:0 0 24px;">
+        <a href="{{ if .RedirectTo }}{{ .RedirectTo }}{{ else }}{{ .SiteURL }}/auth/confirm{{ end }}?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;background:#1f1d1a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:16px;">Confirm my email</a>
+      </p>
+      <p style="margin:0 0 8px;font-size:13px;color:#5f5a54;">If the button doesn't work, copy and paste this link into your browser:</p>
+      <p style="margin:0 0 24px;font-size:13px;word-break:break-all;">{{ if .RedirectTo }}{{ .RedirectTo }}{{ else }}{{ .SiteURL }}/auth/confirm{{ end }}?token_hash={{ .TokenHash }}&type=email</p>
+      <p style="margin:0;font-size:13px;color:#5f5a54;">If you didn't create a Salonix account, you can ignore this email.</p>
+    </div>
+  </body>
+</html>
+{{ else }}
+<html lang="fr" dir="ltr">
+  <body style="margin:0;padding:24px;background:#f6f4f1;font-family:Arial,Helvetica,sans-serif;color:#1f1d1a;">
+    <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;">
+      <p style="margin:0 0 24px;font-size:20px;font-weight:bold;">Salonix</p>
+      <h1 style="margin:0 0 16px;font-size:22px;">Bienvenue sur Salonix</h1>
+      <p style="margin:0 0 24px;font-size:16px;line-height:1.6;">Confirmez votre adresse e-mail pour activer votre compte.</p>
+      <p style="margin:0 0 24px;">
+        <a href="{{ if .RedirectTo }}{{ .RedirectTo }}{{ else }}{{ .SiteURL }}/auth/confirm{{ end }}?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;background:#1f1d1a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:16px;">Confirmer mon e-mail</a>
+      </p>
+      <p style="margin:0 0 8px;font-size:13px;color:#5f5a54;">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :</p>
+      <p style="margin:0 0 24px;font-size:13px;word-break:break-all;">{{ if .RedirectTo }}{{ .RedirectTo }}{{ else }}{{ .SiteURL }}/auth/confirm{{ end }}?token_hash={{ .TokenHash }}&type=email</p>
+      <p style="margin:0;font-size:13px;color:#5f5a54;">Si vous n'avez pas créé de compte Salonix, ignorez simplement cet e-mail.</p>
+    </div>
+  </body>
+</html>
+{{ end }}
