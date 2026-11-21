@@ -13,7 +13,7 @@ select set_eq(
     where table_schema = 'public' and grantee in ('anon', 'authenticated', 'PUBLIC')
   $$,
   $$
-    select t, 'anon', 'SELECT'
+    select t as table_name, 'anon' as grantee, 'SELECT' as privilege_type
     from unnest(array[
       'regions', 'cities', 'neighborhoods', 'salon_categories', 'service_categories',
       'salons', 'salon_category_links', 'services', 'staff_services', 'salon_hours', 'staff_hours'
@@ -58,7 +58,7 @@ select set_eq(
       )
   $$,
   $$
-    select 'staff', c, 'anon', 'SELECT'
+    select 'staff' as table_name, c as column_name, 'anon' as grantee, 'SELECT' as privilege_type
     from unnest(array[
       'id', 'salon_id', 'display_name', 'bio', 'avatar_path', 'is_bookable', 'is_active', 'sort_order'
     ]) as c
