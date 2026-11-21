@@ -280,7 +280,10 @@ content_path = "./supabase/templates/email_change.html"
 # To block new signups only, set enable_signup = false under [auth] instead.
 enabled = false
 # If enabled, users need to confirm their phone number before signing in.
-enable_confirmations = false
+# Salonix: must stay true even while SMS is disabled. With SMS autoconfirm on, Auth answers a
+# duplicate e-mail sign-up with "User already registered", revealing that the account exists;
+# with both confirmations on it returns the neutral response (docs/security/rls-matrix.md §6).
+enable_confirmations = true
 # Template for sending OTP to users
 template = "Your code is {{ .Code }}"
 # Controls the minimum amount of time that must pass before sending another sms otp.
