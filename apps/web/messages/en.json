@@ -1,0 +1,262 @@
+{
+  "metadata": {
+    "title": "Salonix — hair and beauty salons in Morocco",
+    "description": "Find hair and beauty salons across Morocco and book your appointments online. Salons: create your space on Salonix for free."
+  },
+  "common": {
+    "brand": "Salonix",
+    "skipToContent": "Skip to main content",
+    "tagline": "Hair and beauty salons across Morocco",
+    "copyright": "© {year} Salonix",
+    "loading": "Loading…",
+    "optional": "optional"
+  },
+  "nav": {
+    "mainLabel": "Main navigation",
+    "home": "Salonix — home",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "account": "My account",
+    "dashboard": "Dashboard",
+    "signOut": "Sign out",
+    "menu": "Menu",
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu"
+  },
+  "language": {
+    "label": "Language",
+    "change": "Change language (current: {language})",
+    "names": {
+      "ar": "العربية",
+      "fr": "Français",
+      "en": "English"
+    }
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Hair and beauty salons in Morocco",
+      "title": "Your beauty appointments, made simple, all across Morocco.",
+      "lead": "Salonix brings together hairdressers, barbers and beauty institutes, so you can find the right salon and book your appointment online — in Arabic, French or English.",
+      "ctaCustomer": "Create my account",
+      "ctaBusiness": "I run a salon",
+      "note": "Free for customers. Free for salons at launch: no commission, no subscription."
+    },
+    "customers": {
+      "eyebrow": "For customers",
+      "title": "The right salon, without the back and forth",
+      "points": {
+        "find": {
+          "title": "Salons near you",
+          "text": "Hairdressers, barbers, beauty institutes, nails, spa and hammam, city by city."
+        },
+        "book": {
+          "title": "Book online",
+          "text": "Choose your service and a time that suits you. You pay at the salon, as usual."
+        },
+        "language": {
+          "title": "In your language",
+          "text": "Salonix speaks Arabic, French and English, on your phone and on your computer."
+        }
+      },
+      "cta": "Create a customer account"
+    },
+    "business": {
+      "eyebrow": "For salons",
+      "title": "A modern space for your salon",
+      "lead": "Present your salon, organise your appointments and welcome new customers, without paperwork.",
+      "points": {
+        "page": "A salon page in Arabic, French and English",
+        "agenda": "Your appointments and your team in one dashboard",
+        "free": "Free at launch: no commission, no subscription"
+      },
+      "cta": "Create my salon space"
+    },
+    "morocco": {
+      "eyebrow": "Across Morocco",
+      "title": "Built for salons in every region",
+      "lead": "Featured cities in each region of the Kingdom.",
+      "citiesLabel": "Featured cities in {region}"
+    },
+    "finalCta": {
+      "title": "Ready when you are",
+      "text": "Creating your account takes a minute. Choose the space that fits you.",
+      "customer": "I'm a customer",
+      "business": "I'm a salon professional"
+    }
+  },
+  "auth": {
+    "fields": {
+      "fullName": "Full name",
+      "email": "Email address",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm the new password",
+      "passwordHint": "At least {min} characters.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "accountType": "I am…"
+    },
+    "accountType": {
+      "customer": {
+        "title": "A customer",
+        "text": "I want to find salons and book appointments."
+      },
+      "business": {
+        "title": "A salon professional",
+        "text": "I want to present and manage my salon."
+      }
+    },
+    "aside": {
+      "title": "Beauty, close to home.",
+      "text": "Hairdressers, barbers and beauty institutes all across Morocco."
+    },
+    "signIn": {
+      "title": "Sign in",
+      "lead": "Welcome back to Salonix.",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgot": "Forgot your password?",
+      "noAccount": "New to Salonix?",
+      "createAccount": "Create an account"
+    },
+    "signUp": {
+      "title": "Create your account",
+      "lead": "Customers and salons: one account to get started.",
+      "submit": "Create my account",
+      "submitting": "Creating your account…",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "successTitle": "Check your inbox",
+      "successText": "If the address {email} can be used, you will receive an email with a link to confirm your account in a few minutes. Remember to check your spam folder.",
+      "successBack": "Back to the home page"
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "lead": "Enter your email address: we will send you a link to choose a new password.",
+      "submit": "Send the link",
+      "submitting": "Sending…",
+      "successTitle": "Check your inbox",
+      "successText": "If an account exists for {email}, you will receive a link to reset your password in a few minutes.",
+      "backToSignIn": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "lead": "Your new password replaces the old one immediately.",
+      "submit": "Update my password",
+      "submitting": "Updating…",
+      "expiredTitle": "This link is no longer valid",
+      "expiredText": "Password reset links can only be used once and expire after a while. Request a new link to continue.",
+      "expiredCta": "Request a new link"
+    },
+    "signOut": {
+      "submit": "Sign out"
+    }
+  },
+  "formErrors": {
+    "generic": "Something went wrong. Please try again.",
+    "invalidCredentials": "Incorrect email address or password.",
+    "emailNotConfirmed": "Please confirm your email address first: check your inbox.",
+    "rateLimited": "Too many attempts. Please wait a few minutes before trying again.",
+    "weakPassword": "This password is too easy to guess. Choose a longer, more varied one.",
+    "samePassword": "Your new password must be different from the previous one.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "linkInvalid": "This link is invalid or has expired. Please try again."
+  },
+  "account": {
+    "title": "My account",
+    "lead": "Your personal information and preferences.",
+    "profileTitle": "Profile",
+    "email": "Sign-in email",
+    "accountType": "Account type",
+    "accountTypes": {
+      "customer": "Customer",
+      "business": "Salon professional"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "phone": "Phone number",
+      "phoneHint": "Moroccan number, for example 06 12 34 56 78.",
+      "locale": "Preferred language"
+    },
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Your changes have been saved.",
+    "passwordUpdated": "Your password has been updated."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "lead": "Your salons on Salonix.",
+    "salonsTitle": "My salons",
+    "salonRole": "Your role: {role}",
+    "salonCreatedOn": "Created on {date}",
+    "draftNote": "Draft: your salon is not visible to customers yet.",
+    "created": "Your salon “{name}” has been created. It is a draft for now.",
+    "createSalon": {
+      "title": "Create your salon",
+      "lead": "Start with the essentials. Your salon is created as a draft, visible only to you.",
+      "name": "Salon name",
+      "nameHint": "The name your customers know you by.",
+      "audience": "Clientele",
+      "city": "City",
+      "cityPlaceholder": "Choose a city",
+      "categories": "Categories",
+      "categoriesHint": "Choose between {min} and {max} categories.",
+      "submit": "Create my salon",
+      "submitting": "Creating…",
+      "unavailable": "The salon creation form cannot be loaded right now. Please reload the page in a moment.",
+      "errors": {
+        "NOT_AUTHORIZED": "Your session has expired. Please sign in again to create your salon.",
+        "INVALID_NAME": "Enter a salon name between 2 and 120 characters.",
+        "INVALID_CITY": "Choose a city from the list.",
+        "INVALID_CATEGORY": "Choose categories from the list.",
+        "INVALID_NEIGHBORHOOD": "Choose a neighbourhood from the list.",
+        "SALON_LIMIT_REACHED": "You have reached the maximum number of salons for one account.",
+        "UNKNOWN": "We could not create your salon. Please try again."
+      }
+    }
+  },
+  "salon": {
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "suspended": "Suspended"
+    },
+    "role": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "staff": "Team member"
+    },
+    "audience": {
+      "men": "Men",
+      "women": "Women",
+      "unisex": "Mixed"
+    }
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "The page you are looking for does not exist or has moved.",
+    "notFoundCta": "Back to the home page",
+    "boundaryTitle": "Something went wrong",
+    "boundaryText": "An unexpected error occurred. You can try again.",
+    "retry": "Try again"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "invalidEmail": "Enter a valid email address.",
+    "passwordTooShort": "Your password must contain at least 8 characters.",
+    "passwordTooLong": "Your password is too long.",
+    "passwordsDoNotMatch": "The passwords do not match.",
+    "nameTooShort": "Enter at least 2 characters.",
+    "nameTooLong": "Enter at most 120 characters.",
+    "invalidPhone": "Enter a valid Moroccan phone number.",
+    "invalidLocale": "Choose a language from the list.",
+    "invalidAccountType": "Choose an account type.",
+    "invalidAudience": "Choose a clientele.",
+    "invalidCity": "Choose a city from the list.",
+    "invalidNeighborhood": "Choose a neighbourhood from the list.",
+    "invalidCategory": "Choose at least one category.",
+    "tooManyCategories": "Choose at most 5 categories.",
+    "salonNameTooShort": "The salon name must contain at least 2 characters.",
+    "salonNameTooLong": "The salon name must contain at most 120 characters."
+  }
+}
