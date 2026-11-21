@@ -51,15 +51,12 @@ create type public.availability_exception_kind as enum ('closure', 'time_off', '
 -- ---------------------------------------------------------------------------------------------
 create type private.timerange as range (subtype = time);
 
--- The constructors get PUBLIC EXECUTE by default. Only roles that write hours need the
--- two-argument constructor: it is evaluated by the exclusion constraint's index expression with
--- the privileges of the writing role.
-revoke all on function private.timerange(time, time) from public;
-revoke all on function private.timerange(time, time, text) from public;
-revoke all on function private.timemultirange() from public;
-revoke all on function private.timemultirange(private.timerange) from public;
-revoke all on function private.timemultirange(private.timerange[]) from public;
-grant execute on function private.timerange(time, time) to authenticated, service_role;
+-- Note on privileges: PostgreSQL creates the range/multirange constructor functions
+-- (private.timerange(time, time[, text]), private.timemultirange(…)) owned by the bootstrap
+-- superuser, so the migration role cannot revoke their default PUBLIC EXECUTE. They are pure,
+-- immutable value constructors in a schema PostgREST does not expose, and roles that write hours
+-- need EXECUTE on the two-argument form anyway (the exclusion constraint's index expression runs
+-- with the writer's privileges). The privilege audit (DB-SCH-02) lists them as the only exception.
 
 -- ---------------------------------------------------------------------------------------------
 -- updated_at maintenance

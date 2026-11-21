@@ -1,7 +1,7 @@
 -- DB-SCH-02: privilege audit. The table, column, function, sequence and schema privileges of anon
 -- and authenticated equal docs/security/rls-matrix.md exactly: nothing missing, nothing extra.
 begin;
-select plan(15);
+select plan(17);
 
 -- ---------------------------------------------------------------------------------------------
 -- Table-level privileges (information_schema.role_table_grants lists table-level grants only)
@@ -124,6 +124,9 @@ select set_eq(
 
 -- ---------------------------------------------------------------------------------------------
 -- Functions: every routine in public/private (including PUBLIC's default EXECUTE) is audited.
+-- The single exception is the set of built-in range constructors of private.timerange (internal
+-- language, owned by the bootstrap superuser, so migrations cannot revoke PUBLIC EXECUTE); the
+-- two assertions after this one pin that exception down so it cannot grow silently.
 -- ---------------------------------------------------------------------------------------------
 select set_eq(
   $$
@@ -136,6 +139,12 @@ select set_eq(
         select 1 from pg_catalog.pg_depend d
         where d.classid = 'pg_catalog.pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e'
       )
+      and not (
+        p.prolang = (select l.oid from pg_catalog.pg_language l where l.lanname = 'internal')
+        and exists (
+          select 1 from pg_catalog.pg_range rg where p.prorettype in (rg.rngtypid, rg.rngmultitypid)
+        )
+      )
       and has_function_privilege(r.rolname, p.oid, 'EXECUTE')
   $$,
   $$
@@ -145,10 +154,50 @@ select set_eq(
       ('private.is_salon_member(uuid)'::regprocedure::text, 'authenticated'),
       ('private.has_salon_role(uuid, public.salon_member_role[])'::regprocedure::text, 'authenticated'),
       ('private.is_platform_admin()'::regprocedure::text, 'authenticated'),
-      ('private.timerange(time, time)'::regprocedure::text, 'authenticated'),
       ('public.create_salon(text, public.salon_audience, uuid, uuid[], uuid)'::regprocedure::text, 'authenticated')
   $$,
   'DB-SCH-02 anon/authenticated can execute exactly the RPCs and RLS helpers of the matrix'
+);
+
+select set_eq(
+  $$
+    select p.oid::regprocedure::text
+    from pg_catalog.pg_proc p
+    join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+    where n.nspname in ('public', 'private')
+      and p.prolang = (select l.oid from pg_catalog.pg_language l where l.lanname = 'internal')
+      and exists (
+        select 1 from pg_catalog.pg_range rg where p.prorettype in (rg.rngtypid, rg.rngmultitypid)
+      )
+  $$,
+  $$
+    values
+      ('private.timerange(time, time)'::regprocedure::text),
+      ('private.timerange(time, time, text)'::regprocedure::text),
+      ('private.timemultirange()'::regprocedure::text),
+      ('private.timemultirange(private.timerange)'::regprocedure::text),
+      ('private.timemultirange(private.timerange[])'::regprocedure::text)
+  $$,
+  'DB-SCH-02 the only range constructors (audit exception) are those of private.timerange'
+);
+
+select is_empty(
+  $$
+    select p.oid::regprocedure::text
+    from pg_catalog.pg_proc p
+    join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+    where n.nspname in ('public', 'private')
+      and p.prolang = (select l.oid from pg_catalog.pg_language l where l.lanname = 'internal')
+      and exists (
+        select 1 from pg_catalog.pg_range rg where p.prorettype in (rg.rngtypid, rg.rngmultitypid)
+      )
+      and (
+        p.proowner = (select r.oid from pg_catalog.pg_roles r where r.rolname = current_user)
+        or p.provolatile <> 'i'
+        or p.prosecdef
+      )
+  $$,
+  'DB-SCH-02 those constructors are immutable, invoker-rights and not owned by the migration role (hence not revocable)'
 );
 
 select ok(
