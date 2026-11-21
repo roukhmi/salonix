@@ -84,7 +84,6 @@ export function Fieldset({ id, legend, hint, error, className, children }: Field
     <fieldset
       id={id}
       aria-describedby={describedBy(hintId, errorId)}
-      aria-invalid={error ? true : undefined}
       className={cn("space-y-2", className)}
     >
       <legend className="text-sm leading-6 font-semibold text-foreground">{legend}</legend>

@@ -35,7 +35,7 @@ export default async function SignUpPage({ params, searchParams }: PageProps<"/[
           {t("haveAccount")}{" "}
           <Link
             href="/sign-in"
-            className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 hover:decoration-2"
           >
             {t("signIn")}
           </Link>

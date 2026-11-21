@@ -93,7 +93,6 @@
       "confirmPassword": "Confirm the new password",
       "passwordHint": "At least {min} characters.",
       "showPassword": "Show password",
-      "hidePassword": "Hide password",
       "accountType": "I am…"
     },
     "accountType": {
