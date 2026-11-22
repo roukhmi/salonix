@@ -1,0 +1,4 @@
+{
+  "extends": "@salonix/config/tsconfig/library.json",
+  "include": ["src"]
+}

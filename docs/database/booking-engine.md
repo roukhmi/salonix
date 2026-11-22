@@ -41,7 +41,7 @@ stateDiagram-v2
 | `confirmed`           | `no_show`   | salon      | owner, manager, or the assigned staff member          | `now() >= start_at`                                                                                                    |
 | `pending`/`confirmed` | `cancelled` | admin      | platform admin                                        | reason required; audited                                                                                               |
 
-The "effective booking mode" is the salon default unless a selected service overrides it. If several services disagree, `manual` wins.
+The "effective booking mode": each selected service's mode is its override when set, otherwise the salon default; the booking is `manual` if any selected service's mode is manual, `automatic` otherwise (so an `automatic` override works on a manual salon).
 
 Anything not in this table is rejected with `INVALID_TRANSITION`. Requesting the status a booking already has returns it unchanged (idempotent; no new event, no notification). Terminal statuses have no correction path in v1 (decision D8).
 
@@ -83,6 +83,7 @@ create_booking(salon_id, service_ids[], start_at, staff_id?, customer_note?, ide
   4. limits: ≤ 3 active future bookings per customer per salon, ≤ 10 creations per hour → TOO_MANY_PENDING / RATE_LIMITED
   5. load + validate salon, services; compute duration, buffer, price snapshot, effective mode
   6. validate start: grid, lead time, horizon, inside working window, outside exceptions
+  6b. the caller holds no other active booking overlapping [start, end), at any salon → OVERLAPPING_BOOKING
   7. candidates := [staff_id] (must be eligible) or eligible staff ordered by (bookings that day, sort_order)
   8. expire stale pendings overlapping [start_at, blocked_until) for the candidates (same function as the cron job)
   9. upsert client_salon_profiles (salon_id, customer_id) with the customer's contact snapshot
@@ -114,6 +115,7 @@ RPCs raise `SQLSTATE PTxxx` (PostgREST maps it to HTTP status `xxx`) with a stab
 | `LEAD_TIME_VIOLATION`        | 422  | too soon                                             |
 | `BEYOND_BOOKING_HORIZON`     | 422  | too far ahead                                        |
 | `SLOT_UNAVAILABLE`           | 409  | taken by another booking (lost the race)             |
+| `OVERLAPPING_BOOKING`        | 409  | the customer already has an appointment at that time |
 | `INVALID_TRANSITION`         | 409  | status change not permitted                          |
 | `BOOKING_EXPIRED`            | 409  | pending request expired before approval              |
 | `CANCELLATION_WINDOW_CLOSED` | 409  | customer cancellation after the cutoff               |

@@ -412,8 +412,19 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# [edge_runtime.secrets]
-# secret_key = "env(SECRET_VALUE)"
+# LOCAL STACK ONLY. Cloud environments set function secrets with `supabase secrets set`
+# (EMAIL_TRANSPORT=brevo, BREVO_API_KEY, EMAIL_FROM, a strong NOTIFICATIONS_CRON_SECRET).
+# Locally, notification e-mails go to the Mailpit inbox through its HTTP API inside the
+# Docker network.
+[edge_runtime.secrets]
+EMAIL_TRANSPORT = "mailpit"
+MAILPIT_API_URL = "http://supabase_inbucket_salonix:8025"
+EMAIL_FROM = "Salonix <no-reply@salonix.test>"
+NOTIFICATIONS_CRON_SECRET = "local-only-not-a-secret"
+
+# Outbox delivery: authenticated by the x-cron-secret header (the scheduler has no user JWT).
+[functions.deliver-notifications]
+verify_jwt = false
 
 [analytics]
 enabled = true

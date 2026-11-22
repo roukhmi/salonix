@@ -1,10 +1,10 @@
 -- DB-NTF-03: e-mail outbox state machine — claim_notification_deliveries (due e-mail rows only,
--- skip locked, pending → sending, attempts + 1, recipient e-mail and locale) and
--- complete_notification_delivery (sent / skipped final; failed retries after 2^attempts minutes
--- up to 5 attempts, then stays failed); service role only.
--- docs/database/phase-2-contracts.md §4.7.
+-- skip locked, pending → sending, attempts + 1, recipient e-mail and locale; stale sending rows
+-- reclaimed after 10 minutes, never beyond 5 attempts) and complete_notification_delivery
+-- (sent / skipped final; failed retries after 2^attempts minutes up to 5 attempts, then stays
+-- failed); service role only. docs/database/phase-2-contracts.md §4.7.
 begin;
-select plan(30);
+select plan(35);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('21000000-0000-4000-8000-000000000001', 'db-ntf-03-c@salonix.test', '{"locale": "ar"}'),
@@ -133,6 +133,44 @@ select throws_ok($$ select public.complete_notification_delivery(9003, 'sent') $
   'PT409', 'INVALID_TRANSITION', 'DB-NTF-03 a delivery that was not claimed cannot be completed');
 select throws_ok($$ select public.complete_notification_delivery(999999, 'sent') $$,
   'PT404', 'NOT_FOUND', 'DB-NTF-03 unknown delivery → NOT_FOUND');
+
+-- ---------------------------------------------------------------------------------------------
+-- Stale 'sending' rows (the worker crashed after claiming): reclaimed once updated_at is more than
+-- 10 minutes old, counting as an attempt, never beyond 5 attempts. The rows are inserted with a
+-- backdated updated_at (an update would be re-stamped by the updated_at trigger).
+-- ---------------------------------------------------------------------------------------------
+reset role;
+insert into public.notifications (id, user_id, type, payload) values
+  ('21000000-0000-4000-8000-0000000000e8', '21000000-0000-4000-8000-000000000001', 'booking_requested', '{"k": 8}'),
+  ('21000000-0000-4000-8000-0000000000e9', '21000000-0000-4000-8000-000000000001', 'booking_requested', '{"k": 9}'),
+  ('21000000-0000-4000-8000-0000000000ea', '21000000-0000-4000-8000-000000000001', 'booking_requested', '{"k": 10}');
+insert into public.notification_deliveries (id, notification_id, channel, status, attempts, next_attempt_at, updated_at)
+overriding system value values
+  (9008, '21000000-0000-4000-8000-0000000000e8', 'email', 'sending', 2, now() - interval '30 minutes', now() - interval '11 minutes'),
+  (9009, '21000000-0000-4000-8000-0000000000e9', 'email', 'sending', 1, now() - interval '30 minutes', now() - interval '5 minutes'),
+  (9010, '21000000-0000-4000-8000-0000000000ea', 'email', 'sending', 5, now() - interval '30 minutes', now() - interval '1 hour');
+set local role service_role;
+
+select results_eq(
+  $$ select delivery_id, attempts::integer, payload from public.claim_notification_deliveries() $$,
+  $$ values (9008::bigint, 3, '{"k": 8}'::jsonb) $$,
+  'DB-NTF-03 a sending row untouched for more than 10 minutes is reclaimed (attempt 3); a recent one is not');
+
+select results_eq(
+  $$ select status::text, attempts::integer, updated_at = now() from public.notification_deliveries where id = 9008 $$,
+  $$ values ('sending'::text, 3, true) $$,
+  'DB-NTF-03 the reclaim counts as an attempt and starts a new 10-minute lease (updated_at refreshed)');
+
+select results_eq(
+  $$ select id, status::text, attempts::integer from public.notification_deliveries where id in (9009, 9010) order by id $$,
+  $$ values (9009::bigint, 'sending'::text, 1), (9010::bigint, 'sending'::text, 5) $$,
+  'DB-NTF-03 a fresh sending row and one that used its 5 attempts are left alone (never a 6th attempt)');
+
+select lives_ok($$ select public.complete_notification_delivery(9008, 'sent', null, 'msg-9008') $$,
+  'DB-NTF-03 a reclaimed delivery is completed normally');
+
+select is_empty($$ select * from public.claim_notification_deliveries() $$,
+  'DB-NTF-03 nothing left to claim');
 
 reset role;
 
