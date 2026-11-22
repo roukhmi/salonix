@@ -3,7 +3,7 @@ import { API_ERROR_CODES, API_ERROR_STATUS, apiErrorCode, isApiErrorCode } from 
 
 describe("U-ERR-01 RPC error codes", () => {
   it("lists every code from the booking engine and contracts with its HTTP status", () => {
-    expect(API_ERROR_CODES).toHaveLength(28);
+    expect(API_ERROR_CODES).toHaveLength(29);
     expect(API_ERROR_STATUS.SLOT_UNAVAILABLE).toBe(409);
     expect(API_ERROR_STATUS.NOT_FOUND).toBe(404);
     expect(API_ERROR_STATUS.TOO_MANY_PENDING).toBe(429);

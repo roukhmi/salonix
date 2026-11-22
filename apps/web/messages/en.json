@@ -280,6 +280,7 @@
     "INVALID_REASON": "The reason is too long (300 characters max).",
     "REASON_REQUIRED": "Please give the client a reason.",
     "SLOT_UNAVAILABLE": "This slot was just taken. Please choose another one.",
+    "OVERLAPPING_BOOKING": "You already have an appointment at that time.",
     "INVALID_TRANSITION": "This appointment can’t be changed this way anymore.",
     "BOOKING_EXPIRED": "This request has expired and the slot was released.",
     "CANCELLATION_WINDOW_CLOSED": "It’s too late to cancel online. Please contact the salon.",

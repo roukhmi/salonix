@@ -280,6 +280,7 @@
     "INVALID_REASON": "Le motif est trop long (300 caractères maximum).",
     "REASON_REQUIRED": "Indiquez un motif pour le client.",
     "SLOT_UNAVAILABLE": "Ce créneau vient d’être réservé. Choisissez-en un autre.",
+    "OVERLAPPING_BOOKING": "Vous avez déjà un rendez-vous à cette heure-là.",
     "INVALID_TRANSITION": "Ce rendez-vous ne peut plus être modifié de cette façon.",
     "BOOKING_EXPIRED": "Cette demande a expiré et le créneau a été libéré.",
     "CANCELLATION_WINDOW_CLOSED": "Il est trop tard pour annuler en ligne. Contactez le salon.",
