@@ -1,7 +1,8 @@
 -- DB-SCH-08: owners/managers update only the salon profile columns (rls-matrix.md footnote ¹);
--- protected columns (is_verified, status, slug, timezone, …) are denied by column grants.
+-- protected columns (is_verified, status, slug, timezone, …, and since Phase 3 rating_avg,
+-- rating_count, search_name) are denied by column grants.
 begin;
-select plan(19);
+select plan(23);
 
 -- O = owner, M = manager, S = staff member, V = unrelated user.
 insert into auth.users (id, email) values
@@ -81,6 +82,25 @@ select results_eq(
 select throws_ok(
   $$ update public.salons set slot_interval_minutes = 7 where id = '08000000-0000-4000-8000-0000000000a1' $$,
   '23514', null, 'DB-SCH-08 profile columns keep their check constraints'
+);
+
+-- Phase 3: the rating aggregate and the search key are trigger-maintained, never client-written.
+select throws_ok(
+  $$ update public.salons set rating_avg = 5, rating_count = 1 where id = '08000000-0000-4000-8000-0000000000a1' $$,
+  '42501', null, 'DB-SCH-08 owner cannot set rating_avg / rating_count'
+);
+select throws_ok(
+  $$ update public.salons set search_name = 'x' where id = '08000000-0000-4000-8000-0000000000a1' $$,
+  '42501', null, 'DB-SCH-08 owner cannot set search_name'
+);
+select lives_ok(
+  $$ update public.salons set name = '  Ça  Coiffe Élégance' where id = '08000000-0000-4000-8000-0000000000a1' $$,
+  'DB-SCH-08 owner renames the salon'
+);
+select is(
+  (select search_name from public.salons where id = '08000000-0000-4000-8000-0000000000a1'),
+  'ca coiffe elegance',
+  'DB-SCH-08 renaming refreshes search_name (trigger: lower case, accents removed, spaces collapsed)'
 );
 
 -- Manager: same column set.
