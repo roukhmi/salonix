@@ -21,9 +21,14 @@ select tables_are(
     'profiles', 'platform_roles',
     'salons', 'salon_category_links', 'salon_members',
     'staff', 'services', 'staff_services', 'salon_hours', 'staff_hours', 'availability_exceptions',
-    'audit_logs'
+    'audit_logs',
+    -- Phase 2
+    'client_salon_profiles', 'bookings', 'booking_services', 'booking_events',
+    'booking_status_transitions', 'client_service_history',
+    'notifications', 'notification_deliveries', 'notification_preferences',
+    'media'
   ],
-  'DB-SCH-01 public contains exactly the Phase 1 tables (a new table needs RLS, grants and tests)'
+  'DB-SCH-01 public contains exactly the Phase 1 and Phase 2 tables (a new table needs RLS, grants and tests)'
 );
 
 select is_empty(

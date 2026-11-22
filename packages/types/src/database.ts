@@ -45,6 +45,98 @@ isOneToOne: false
       referencedColumns: ["salon_id","id"]
     }
                   ]
+                },"booking_events": {
+                  Row: {
+                    "actor_id": string | null,"actor_kind": Database["public"]['Enums']["booking_actor"],"booking_id": string,"created_at": string,"from_status": Database["public"]['Enums']["booking_status"] | null,"id": number,"reason": string | null,"to_status": Database["public"]['Enums']["booking_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"actor_kind": Database["public"]['Enums']["booking_actor"],"booking_id": string,"created_at"?: string,"from_status"?: Database["public"]['Enums']["booking_status"] | null,"id"?: never,"reason"?: string | null,"to_status": Database["public"]['Enums']["booking_status"]
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"actor_kind"?: Database["public"]['Enums']["booking_actor"],"booking_id"?: string,"created_at"?: string,"from_status"?: Database["public"]['Enums']["booking_status"] | null,"id"?: never,"reason"?: string | null,"to_status"?: Database["public"]['Enums']["booking_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "booking_events_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"booking_services": {
+                  Row: {
+                    "booking_id": string,"buffer_minutes": number,"duration_minutes": number,"position": number,"price_minor": number | null,"price_type": Database["public"]['Enums']["price_type"],"service_id": string | null,"service_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "booking_id": string,"buffer_minutes"?: number,"duration_minutes": number,"position": number,"price_minor"?: number | null,"price_type": Database["public"]['Enums']["price_type"],"service_id"?: string | null,"service_name": string
+                  }
+                  Update: {
+                    "booking_id"?: string,"buffer_minutes"?: number,"duration_minutes"?: number,"position"?: number,"price_minor"?: number | null,"price_type"?: Database["public"]['Enums']["price_type"],"service_id"?: string | null,"service_name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "booking_services_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "booking_services_service_id_fkey"
+      columns: ["service_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"booking_status_transitions": {
+                  Row: {
+                    "actor_kind": Database["public"]['Enums']["booking_actor"],"from_status": Database["public"]['Enums']["booking_status"],"to_status": Database["public"]['Enums']["booking_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_kind": Database["public"]['Enums']["booking_actor"],"from_status": Database["public"]['Enums']["booking_status"],"to_status": Database["public"]['Enums']["booking_status"]
+                  }
+                  Update: {
+                    "actor_kind"?: Database["public"]['Enums']["booking_actor"],"from_status"?: Database["public"]['Enums']["booking_status"],"to_status"?: Database["public"]['Enums']["booking_status"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"bookings": {
+                  Row: {
+                    "blocked_until": string,"booking_mode": Database["public"]['Enums']["booking_mode"],"cancellation_reason": string | null,"client_profile_id": string,"created_at": string,"created_by": string | null,"currency": string,"customer_id": string | null,"customer_note": string | null,"end_at": string,"expires_at": string | null,"id": string,"idempotency_key": string | null,"request_hash": string | null,"salon_id": string,"source": Database["public"]['Enums']["booking_source"],"staff_id": string,"start_at": string,"status": Database["public"]['Enums']["booking_status"],"status_changed_at": string,"total_duration_minutes": number,"total_price_minor": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_until": string,"booking_mode": Database["public"]['Enums']["booking_mode"],"cancellation_reason"?: string | null,"client_profile_id": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"customer_note"?: string | null,"end_at": string,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string | null,"request_hash"?: string | null,"salon_id": string,"source": Database["public"]['Enums']["booking_source"],"staff_id": string,"start_at": string,"status": Database["public"]['Enums']["booking_status"],"status_changed_at"?: string,"total_duration_minutes": number,"total_price_minor"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "blocked_until"?: string,"booking_mode"?: Database["public"]['Enums']["booking_mode"],"cancellation_reason"?: string | null,"client_profile_id"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"customer_note"?: string | null,"end_at"?: string,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string | null,"request_hash"?: string | null,"salon_id"?: string,"source"?: Database["public"]['Enums']["booking_source"],"staff_id"?: string,"start_at"?: string,"status"?: Database["public"]['Enums']["booking_status"],"status_changed_at"?: string,"total_duration_minutes"?: number,"total_price_minor"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bookings_client_profile_fk"
+      columns: ["salon_id","client_profile_id"]
+isOneToOne: false
+      referencedRelation: "client_salon_profiles"
+      referencedColumns: ["salon_id","id"]
+    },{
+      foreignKeyName: "bookings_salon_id_fkey"
+      columns: ["salon_id"]
+isOneToOne: false
+      referencedRelation: "salons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_staff_fk"
+      columns: ["salon_id","staff_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["salon_id","id"]
+    }
+                  ]
                 },"cities": {
                   Row: {
                     "created_at": string,"id": string,"is_active": boolean,"is_featured": boolean,"latitude": number | null,"longitude": number | null,"name_ar": string,"name_en": string,"name_fr": string,"region_id": string,"slug": string,"updated_at": string
@@ -65,6 +157,96 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"client_salon_profiles": {
+                  Row: {
+                    "created_at": string,"customer_id": string | null,"display_name": string | null,"email": string | null,"first_visit_at": string | null,"id": string,"last_visit_at": string | null,"notes": string | null,"phone": string | null,"preferences": NonNullable<Json>,"salon_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"customer_id"?: string | null,"display_name"?: string | null,"email"?: string | null,"first_visit_at"?: string | null,"id"?: string,"last_visit_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"preferences"?: NonNullable<Json>,"salon_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"customer_id"?: string | null,"display_name"?: string | null,"email"?: string | null,"first_visit_at"?: string | null,"id"?: string,"last_visit_at"?: string | null,"notes"?: string | null,"phone"?: string | null,"preferences"?: NonNullable<Json>,"salon_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "client_salon_profiles_salon_id_fkey"
+      columns: ["salon_id"]
+isOneToOne: false
+      referencedRelation: "salons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"client_service_history": {
+                  Row: {
+                    "booking_id": string | null,"client_profile_id": string,"created_at": string,"created_by": string | null,"id": string,"notes": string | null,"salon_id": string,"shared_with_client": boolean,"staff_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "booking_id"?: string | null,"client_profile_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"salon_id": string,"shared_with_client"?: boolean,"staff_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "booking_id"?: string | null,"client_profile_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"salon_id"?: string,"shared_with_client"?: boolean,"staff_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "client_service_history_booking_fk"
+      columns: ["salon_id","booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["salon_id","id"]
+    },{
+      foreignKeyName: "client_service_history_client_profile_fk"
+      columns: ["salon_id","client_profile_id"]
+isOneToOne: false
+      referencedRelation: "client_salon_profiles"
+      referencedColumns: ["salon_id","id"]
+    },{
+      foreignKeyName: "client_service_history_salon_id_fkey"
+      columns: ["salon_id"]
+isOneToOne: false
+      referencedRelation: "salons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "client_service_history_staff_fk"
+      columns: ["salon_id","staff_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["salon_id","id"]
+    }
+                  ]
+                },"media": {
+                  Row: {
+                    "booking_id": string | null,"bucket": string,"client_history_id": string | null,"created_at": string,"deleted_at": string | null,"height": number | null,"id": string,"mime_type": string,"object_path": string,"owner_id": string | null,"purpose": Database["public"]['Enums']["media_purpose"],"salon_id": string | null,"size_bytes": number,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "booking_id"?: string | null,"bucket": string,"client_history_id"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"height"?: number | null,"id"?: string,"mime_type": string,"object_path": string,"owner_id"?: string | null,"purpose": Database["public"]['Enums']["media_purpose"],"salon_id"?: string | null,"size_bytes": number,"width"?: number | null
+                  }
+                  Update: {
+                    "booking_id"?: string | null,"bucket"?: string,"client_history_id"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"height"?: number | null,"id"?: string,"mime_type"?: string,"object_path"?: string,"owner_id"?: string | null,"purpose"?: Database["public"]['Enums']["media_purpose"],"salon_id"?: string | null,"size_bytes"?: number,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "media_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "media_client_history_id_fkey"
+      columns: ["client_history_id"]
+isOneToOne: false
+      referencedRelation: "client_service_history"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "media_salon_id_fkey"
+      columns: ["salon_id"]
+isOneToOne: false
+      referencedRelation: "salons"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"neighborhoods": {
                   Row: {
                     "city_id": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"slug": string,"updated_at": string
@@ -82,6 +264,60 @@ isOneToOne: false
       columns: ["city_id"]
 isOneToOne: false
       referencedRelation: "cities"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_deliveries": {
+                  Row: {
+                    "attempts": number,"channel": Database["public"]['Enums']["notification_channel"],"created_at": string,"id": number,"last_error": string | null,"next_attempt_at": string | null,"notification_id": string,"provider_message_id": string | null,"status": Database["public"]['Enums']["delivery_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"channel": Database["public"]['Enums']["notification_channel"],"created_at"?: string,"id"?: never,"last_error"?: string | null,"next_attempt_at"?: string | null,"notification_id": string,"provider_message_id"?: string | null,"status"?: Database["public"]['Enums']["delivery_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"channel"?: Database["public"]['Enums']["notification_channel"],"created_at"?: string,"id"?: never,"last_error"?: string | null,"next_attempt_at"?: string | null,"notification_id"?: string,"provider_message_id"?: string | null,"status"?: Database["public"]['Enums']["delivery_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_deliveries_notification_id_fkey"
+      columns: ["notification_id"]
+isOneToOne: false
+      referencedRelation: "notifications"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_preferences": {
+                  Row: {
+                    "channel": Database["public"]['Enums']["notification_channel"],"enabled": boolean,"event_type": Database["public"]['Enums']["notification_type"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel": Database["public"]['Enums']["notification_channel"],"enabled"?: boolean,"event_type": Database["public"]['Enums']["notification_type"],"user_id"?: string
+                  }
+                  Update: {
+                    "channel"?: Database["public"]['Enums']["notification_channel"],"enabled"?: boolean,"event_type"?: Database["public"]['Enums']["notification_type"],"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"notifications": {
+                  Row: {
+                    "booking_id": string | null,"created_at": string,"id": string,"payload": NonNullable<Json>,"read_at": string | null,"type": Database["public"]['Enums']["notification_type"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "booking_id"?: string | null,"created_at"?: string,"id"?: string,"payload"?: NonNullable<Json>,"read_at"?: string | null,"type": Database["public"]['Enums']["notification_type"],"user_id": string
+                  }
+                  Update: {
+                    "booking_id"?: string | null,"created_at"?: string,"id"?: string,"payload"?: NonNullable<Json>,"read_at"?: string | null,"type"?: Database["public"]['Enums']["notification_type"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
       referencedColumns: ["id"]
     }
                   ]
@@ -351,8 +587,199 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_salon":
+            "claim_notification_deliveries":
+{ Args: { "p_limit"?: number }; Returns: {
+              "attempts": number,"channel": Database["public"]['Enums']["notification_channel"],"delivery_id": number,"notification_id": string,"payload": Json,"recipient_email": string,"recipient_locale": Database["public"]['Enums']["app_locale"],"type": Database["public"]['Enums']["notification_type"]
+            }[]
+                           },
+"complete_notification_delivery":
+{ Args: { "p_delivery_id": number,"p_error"?: string,"p_provider_message_id"?: string,"p_status": Database["public"]['Enums']["delivery_status"] }; Returns: undefined
+                           },
+"create_booking":
+{ Args: { "p_customer_note"?: string,"p_idempotency_key"?: string,"p_salon_id": string,"p_service_ids": (string)[],"p_source"?: Database["public"]['Enums']["booking_source"],"p_staff_id"?: string,"p_start_at": string }; Returns: {
+              "blocked_until": string,
+"booking_mode": Database["public"]['Enums']["booking_mode"],
+"cancellation_reason": string | null,
+"client_profile_id": string,
+"created_at": string,
+"created_by": string | null,
+"currency": string,
+"customer_id": string | null,
+"customer_note": string | null,
+"end_at": string,
+"expires_at": string | null,
+"id": string,
+"idempotency_key": string | null,
+"request_hash": string | null,
+"salon_id": string,
+"source": Database["public"]['Enums']["booking_source"],
+"staff_id": string,
+"start_at": string,
+"status": Database["public"]['Enums']["booking_status"],
+"status_changed_at": string,
+"total_duration_minutes": number,
+"total_price_minor": number | null,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "bookings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"create_salon":
 { Args: { "p_audience": Database["public"]['Enums']["salon_audience"],"p_category_ids": (string)[],"p_city_id": string,"p_name": string,"p_neighborhood_id"?: string }; Returns: {
+              "address_line": string | null,
+"audience": Database["public"]['Enums']["salon_audience"],
+"booking_mode": Database["public"]['Enums']["booking_mode"],
+"cancellation_cutoff_minutes": number,
+"city_id": string,
+"cover_path": string | null,
+"created_at": string,
+"created_by": string | null,
+"deleted_at": string | null,
+"description": string | null,
+"email": string | null,
+"id": string,
+"is_verified": boolean,
+"latitude": number | null,
+"logo_path": string | null,
+"longitude": number | null,
+"max_advance_days": number,
+"min_lead_time_minutes": number,
+"name": string,
+"neighborhood_id": string | null,
+"pending_expiry_minutes": number,
+"phone": string | null,
+"published_at": string | null,
+"slot_interval_minutes": number,
+"slug": string,
+"status": Database["public"]['Enums']["salon_status"],
+"suspended_at": string | null,
+"suspension_reason": string | null,
+"timezone": string,
+"updated_at": string,
+"verified_at": string | null,
+"whatsapp": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "salons"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"create_salon_booking":
+{ Args: { "p_client_name": string,"p_client_phone"?: string,"p_idempotency_key"?: string,"p_note"?: string,"p_salon_id": string,"p_service_ids": (string)[],"p_staff_id": string,"p_start_at": string }; Returns: {
+              "blocked_until": string,
+"booking_mode": Database["public"]['Enums']["booking_mode"],
+"cancellation_reason": string | null,
+"client_profile_id": string,
+"created_at": string,
+"created_by": string | null,
+"currency": string,
+"customer_id": string | null,
+"customer_note": string | null,
+"end_at": string,
+"expires_at": string | null,
+"id": string,
+"idempotency_key": string | null,
+"request_hash": string | null,
+"salon_id": string,
+"source": Database["public"]['Enums']["booking_source"],
+"staff_id": string,
+"start_at": string,
+"status": Database["public"]['Enums']["booking_status"],
+"status_changed_at": string,
+"total_duration_minutes": number,
+"total_price_minor": number | null,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "bookings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"get_available_slots":
+{ Args: { "p_local_date": string,"p_salon_id": string,"p_service_ids": (string)[],"p_staff_id"?: string }; Returns: {
+              "end_at": string,"staff_id": string,"start_at": string
+            }[]
+                           },
+"publish_salon":
+{ Args: { "p_salon_id": string }; Returns: {
+              "address_line": string | null,
+"audience": Database["public"]['Enums']["salon_audience"],
+"booking_mode": Database["public"]['Enums']["booking_mode"],
+"cancellation_cutoff_minutes": number,
+"city_id": string,
+"cover_path": string | null,
+"created_at": string,
+"created_by": string | null,
+"deleted_at": string | null,
+"description": string | null,
+"email": string | null,
+"id": string,
+"is_verified": boolean,
+"latitude": number | null,
+"logo_path": string | null,
+"longitude": number | null,
+"max_advance_days": number,
+"min_lead_time_minutes": number,
+"name": string,
+"neighborhood_id": string | null,
+"pending_expiry_minutes": number,
+"phone": string | null,
+"published_at": string | null,
+"slot_interval_minutes": number,
+"slug": string,
+"status": Database["public"]['Enums']["salon_status"],
+"suspended_at": string | null,
+"suspension_reason": string | null,
+"timezone": string,
+"updated_at": string,
+"verified_at": string | null,
+"whatsapp": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "salons"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"transition_booking":
+{ Args: { "p_booking_id": string,"p_reason"?: string,"p_to_status": Database["public"]['Enums']["booking_status"] }; Returns: {
+              "blocked_until": string,
+"booking_mode": Database["public"]['Enums']["booking_mode"],
+"cancellation_reason": string | null,
+"client_profile_id": string,
+"created_at": string,
+"created_by": string | null,
+"currency": string,
+"customer_id": string | null,
+"customer_note": string | null,
+"end_at": string,
+"expires_at": string | null,
+"id": string,
+"idempotency_key": string | null,
+"request_hash": string | null,
+"salon_id": string,
+"source": Database["public"]['Enums']["booking_source"],
+"staff_id": string,
+"start_at": string,
+"status": Database["public"]['Enums']["booking_status"],
+"status_changed_at": string,
+"total_duration_minutes": number,
+"total_price_minor": number | null,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "bookings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"unpublish_salon":
+{ Args: { "p_salon_id": string }; Returns: {
               "address_line": string | null,
 "audience": Database["public"]['Enums']["salon_audience"],
 "booking_mode": Database["public"]['Enums']["booking_mode"],
@@ -394,7 +821,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "account_type": "customer"|"business","app_locale": "ar"|"fr"|"en","availability_exception_kind": "closure"|"time_off"|"break"|"extra_hours","booking_mode": "automatic"|"manual","platform_role": "admin"|"moderator","price_type": "fixed"|"starting_at"|"on_request","salon_audience": "men"|"women"|"unisex","salon_member_role": "owner"|"manager"|"staff","salon_status": "draft"|"published"|"suspended"
+            "account_type": "customer"|"business","app_locale": "ar"|"fr"|"en","availability_exception_kind": "closure"|"time_off"|"break"|"extra_hours","booking_actor": "customer"|"salon"|"system"|"admin","booking_mode": "automatic"|"manual","booking_source": "marketplace_web"|"marketplace_mobile"|"salon_dashboard","booking_status": "pending"|"confirmed"|"rejected"|"cancelled"|"completed"|"no_show"|"expired","delivery_status": "pending"|"sending"|"sent"|"failed"|"skipped","media_purpose": "salon_logo"|"salon_cover"|"salon_gallery"|"staff_avatar"|"profile_avatar"|"booking_reference"|"client_history","notification_channel": "in_app"|"email"|"push"|"sms"|"whatsapp","notification_type": "booking_requested"|"booking_confirmed"|"booking_rejected"|"booking_cancelled"|"booking_expired"|"booking_reminder"|"booking_completed","platform_role": "admin"|"moderator","price_type": "fixed"|"starting_at"|"on_request","salon_audience": "men"|"women"|"unisex","salon_member_role": "owner"|"manager"|"staff","salon_status": "draft"|"published"|"suspended"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -510,7 +937,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_type": ["customer", "business"],"app_locale": ["ar", "fr", "en"],"availability_exception_kind": ["closure", "time_off", "break", "extra_hours"],"booking_mode": ["automatic", "manual"],"platform_role": ["admin", "moderator"],"price_type": ["fixed", "starting_at", "on_request"],"salon_audience": ["men", "women", "unisex"],"salon_member_role": ["owner", "manager", "staff"],"salon_status": ["draft", "published", "suspended"]
+            "account_type": ["customer", "business"],"app_locale": ["ar", "fr", "en"],"availability_exception_kind": ["closure", "time_off", "break", "extra_hours"],"booking_actor": ["customer", "salon", "system", "admin"],"booking_mode": ["automatic", "manual"],"booking_source": ["marketplace_web", "marketplace_mobile", "salon_dashboard"],"booking_status": ["pending", "confirmed", "rejected", "cancelled", "completed", "no_show", "expired"],"delivery_status": ["pending", "sending", "sent", "failed", "skipped"],"media_purpose": ["salon_logo", "salon_cover", "salon_gallery", "staff_avatar", "profile_avatar", "booking_reference", "client_history"],"notification_channel": ["in_app", "email", "push", "sms", "whatsapp"],"notification_type": ["booking_requested", "booking_confirmed", "booking_rejected", "booking_cancelled", "booking_expired", "booking_reminder", "booking_completed"],"platform_role": ["admin", "moderator"],"price_type": ["fixed", "starting_at", "on_request"],"salon_audience": ["men", "women", "unisex"],"salon_member_role": ["owner", "manager", "staff"],"salon_status": ["draft", "published", "suspended"]
           }
         }
 } as const
