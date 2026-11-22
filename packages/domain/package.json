@@ -12,10 +12,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@salonix/validation": "workspace:*"
+    "@salonix/validation": "*"
   },
   "devDependencies": {
-    "@salonix/config": "workspace:*",
+    "@salonix/config": "*",
     "eslint": "9.39.5",
     "typescript": "5.9.3",
     "vitest": "5.1.1"

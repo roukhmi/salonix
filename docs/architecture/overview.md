@@ -65,7 +65,7 @@ salonix/
 │   ├── config/              tsconfig + ESLint presets                   owner: Lead
 │   ├── validation/          Zod schemas shared by web/mobile/server     owner: Lead
 │   ├── domain/              pure logic: state machine mirror, time, money owner: Lead
-│   ├── types/               generated Supabase types (pnpm db:types)    owner: Backend agent
+│   ├── types/               generated Supabase types (npm run db:types)    owner: Backend agent
 │   └── api/                 typed data-access helpers (Phase 2+)        owner: Backend agent
 ├── supabase/
 │   ├── config.toml          local stack + auth settings
@@ -100,7 +100,7 @@ Differences from the suggested layout, and why:
 | Mobile               | Expo (SDK 58) + Expo Router (Phase 5)                                                     |
 | Tests                | Vitest (unit + integration), pgTAP (database), Playwright (web E2E), Maestro (mobile E2E) |
 | CI                   | GitHub Actions in `roukhmi/salonix`                                                       |
-| Package manager      | pnpm 12 workspaces                                                                        |
+| Package manager      | npm workspaces (npm 10)                                                                   |
 
 ## 5. Request flows
 
@@ -113,7 +113,7 @@ Differences from the suggested layout, and why:
 
 | Environment | Web                                     | Supabase                                        | Data                                        |
 | ----------- | --------------------------------------- | ----------------------------------------------- | ------------------------------------------- |
-| Local       | `pnpm dev` (localhost:3000)             | CLI stack in Docker, started on demand          | migrations + `seed.sql` (DEV fixtures)      |
+| Local       | `npm run dev` (localhost:3000)          | CLI stack in Docker, started on demand          | migrations + `seed.sql` (DEV fixtures)      |
 | CI          | `next start` in the runner              | CLI stack in the runner                         | migrations; tests create their own data     |
 | Staging     | Netlify deploy previews + `main` deploy | `salonix-staging` project (D2)                  | migrations; synthetic `e2e+…` accounts      |
 | Production  | Netlify production (D4)                 | `salonix-prod` project (Phase 8, your approval) | real data only; destructive tests forbidden |

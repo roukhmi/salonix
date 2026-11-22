@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.8",
-    "@salonix/domain": "workspace:*",
-    "@salonix/types": "workspace:*",
-    "@salonix/validation": "workspace:*",
+    "@salonix/domain": "*",
+    "@salonix/types": "*",
+    "@salonix/validation": "*",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.2",
     "class-variance-authority": "0.7.1",
@@ -34,7 +34,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
-    "@salonix/config": "workspace:*",
+    "@salonix/config": "*",
     "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "22.20.5",
     "@types/react": "19.3.0",

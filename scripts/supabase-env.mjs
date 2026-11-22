@@ -31,7 +31,7 @@ function flatten(value, prefix = "", out = {}) {
 }
 
 function readStatus() {
-  const raw = execSync("pnpm exec supabase status -o json --agent no", {
+  const raw = execSync("npx --no supabase status -o json --agent no", {
     cwd: repoRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],

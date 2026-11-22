@@ -10,7 +10,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const target = resolve(repoRoot, "packages/types/src/database.ts");
 
 const output = execSync(
-  "pnpm exec supabase gen types --lang typescript --schema public --agent no",
+  "npx --no supabase gen types --lang typescript --schema public --agent no",
   {
     cwd: repoRoot,
     encoding: "utf8",

@@ -31,8 +31,8 @@ function redact(text) {
 }
 
 const child = spawn(
-  "pnpm",
-  ["exec", "supabase", "start", "--exclude", EXCLUDED.join(","), "--agent", "no"],
+  "npx",
+  ["--no", "supabase", "start", "--exclude", EXCLUDED.join(","), "--agent", "no"],
   { cwd: repoRoot, stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" },
 );
 

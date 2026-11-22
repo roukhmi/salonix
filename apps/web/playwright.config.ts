@@ -2,10 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 import { BASE_URL, testEnv } from "./tests/e2e/support/env";
 
 /**
- * End-to-end tests against the production build (`pnpm build` first), served with
+ * End-to-end tests against the production build (`npm run build` first), served with
  * `next start --port 3000` — auth emails link to http://localhost:3000.
  * Tests tagged `@db` need the local Supabase stack (CI); the others run anywhere:
- *   pnpm test:e2e --grep-invert @db
+ *   npm run test:e2e -- --grep-invert @db
  */
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -24,7 +24,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: "pnpm exec next start --port 3000",
+    command: "npm run start -- --port 3000",
     url: `${BASE_URL}/fr`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

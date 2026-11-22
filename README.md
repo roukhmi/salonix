@@ -6,23 +6,23 @@ Marketplace and salon management platform for hair and beauty salons in Morocco:
 
 ## Stack
 
-Next.js 16 (Netlify) · Supabase (Postgres, Auth, Storage, Realtime, Edge Functions) · Tailwind CSS 4 + shadcn/ui · Zod + React Hook Form · next-intl · Expo (Phase 5) · Vitest · pgTAP · Playwright · GitHub Actions · pnpm workspaces.
+Next.js 16 (Netlify) · Supabase (Postgres, Auth, Storage, Realtime, Edge Functions) · Tailwind CSS 4 + shadcn/ui · Zod + React Hook Form · next-intl · Expo (Phase 5) · Vitest · pgTAP · Playwright · GitHub Actions · npm workspaces.
 
 ## Getting started
 
-Requirements: Node 22.12+, pnpm 12, Docker Desktop (only for the local database).
+Requirements: Node 22.12+, npm 10, Docker Desktop (only for the local database).
 
 ```bash
-pnpm install
-pnpm check        # format, lint, typecheck, unit tests
-pnpm dev          # web app on http://localhost:3000
+npm install
+npm run check        # format, lint, typecheck, unit tests
+npm run dev          # web app on http://localhost:3000
 ```
 
 The local database runs in Docker through the Supabase CLI. Start it only when you need it and stop it afterwards — on this laptop Docker must not stay running:
 
 ```bash
-pnpm db:start     # Supabase stack + migrations
-pnpm db:stop      # then: docker desktop stop && wsl --shutdown
+npm run db:start     # Supabase stack + migrations
+npm run db:stop      # then: docker desktop stop && wsl --shutdown
 ```
 
 Database, integration and E2E suites run automatically in GitHub Actions on every push.

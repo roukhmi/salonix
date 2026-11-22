@@ -9,8 +9,8 @@
     "test:integration": "vitest run"
   },
   "devDependencies": {
-    "@salonix/config": "workspace:*",
-    "@salonix/types": "workspace:*",
+    "@salonix/config": "*",
+    "@salonix/types": "*",
     "@supabase/supabase-js": "2.119.2",
     "@types/node": "22.20.5",
     "eslint": "9.39.5",

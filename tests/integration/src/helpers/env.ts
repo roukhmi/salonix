@@ -23,7 +23,7 @@ export function getEnv(): TestEnv {
     const value = process.env[name] ?? fileEnv[name];
     if (!value) {
       throw new Error(
-        `Missing ${name}. Start the local stack (pnpm db:start) and run ` +
+        `Missing ${name}. Start the local stack (npm run db:start) and run ` +
           "`node scripts/supabase-env.mjs`, or export the variable.",
       );
     }

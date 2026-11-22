@@ -1,16 +1,16 @@
-# Netlify configuration for the Salonix web app (pnpm monorepo).
+# Netlify configuration for the Salonix web app (npm workspaces monorepo).
 #
 # Netlify UI → Site configuration → Build & deploy → Build settings:
-#   Base directory ......... (leave empty: the repository root, where pnpm-workspace.yaml lives)
+#   Base directory ......... (leave empty: the repository root, where package-lock.json lives)
 #   Package directory ...... apps/web
 #   Build command .......... (leave empty: taken from this file)
 #   Publish directory ...... (leave empty: taken from this file)
 #   Functions directory .... (leave empty)
 #
 # With an empty base directory, Netlify installs the whole workspace from the repository root
-# (`pnpm install` with pnpm-lock.yaml) and runs the commands below from the root, so paths here
-# are relative to the repository root. Netlify detects Next.js and applies its Next.js runtime;
-# src/proxy.ts runs at the edge there (locale routing + Supabase cookie refresh only).
+# (`npm install` with package-lock.json) and runs the commands below from the root, so paths
+# here are relative to the repository root. Netlify detects Next.js and applies its Next.js
+# runtime; src/proxy.ts runs at the edge there (locale routing + Supabase cookie refresh only).
 #
 # Environment variables (UI → Environment variables, per deploy context):
 #   NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_SITE_URL
@@ -18,11 +18,9 @@
 #   Never add SUPABASE_SECRET_KEY to Netlify: the web app does not use it.
 
 [build]
-  command = "pnpm --filter @salonix/web build"
+  command = "npm run build -w @salonix/web"
   publish = "apps/web/.next"
 
 [build.environment]
   NODE_VERSION = "22"
-  # Matches "packageManager" in the root package.json.
-  PNPM_VERSION = "12.18.0"
   NEXT_TELEMETRY_DISABLED = "1"

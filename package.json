@@ -2,27 +2,32 @@
   "name": "salonix",
   "private": true,
   "description": "Salonix — salon marketplace and salon management platform for Morocco",
-  "packageManager": "pnpm@12.18.0",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.12",
+    "npm": ">=10"
   },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "tests/*"
+  ],
   "scripts": {
-    "dev": "pnpm --filter @salonix/web dev",
-    "build": "pnpm --filter @salonix/web build",
-    "lint": "pnpm -r --if-present lint",
-    "typecheck": "pnpm -r --if-present typecheck",
-    "test": "pnpm -r --if-present test",
-    "test:e2e": "pnpm --filter @salonix/web test:e2e",
+    "dev": "npm run dev -w @salonix/web",
+    "build": "npm run build -w @salonix/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e -w @salonix/web",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "db:start": "supabase start",
     "db:start:ci": "node scripts/db-start-ci.mjs",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "node scripts/db-types.mjs",
     "test:db": "supabase test db",
-    "test:integration": "pnpm --filter @salonix/integration-tests test:integration"
+    "test:integration": "npm run test:integration -w @salonix/integration-tests"
   },
   "devDependencies": {
     "prettier": "3.10.1",
