@@ -1,0 +1,261 @@
+{
+  "metadata": {
+    "title": "Salonix — salons de coiffure et de beauté au Maroc",
+    "description": "Trouvez des salons de coiffure et de beauté partout au Maroc et prenez rendez-vous en ligne. Salons : créez gratuitement votre espace sur Salonix."
+  },
+  "common": {
+    "brand": "Salonix",
+    "skipToContent": "Aller au contenu principal",
+    "tagline": "Salons de coiffure et de beauté partout au Maroc",
+    "copyright": "© {year} Salonix",
+    "loading": "Chargement…",
+    "optional": "facultatif"
+  },
+  "nav": {
+    "mainLabel": "Navigation principale",
+    "home": "Salonix — accueil",
+    "signIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "account": "Mon compte",
+    "dashboard": "Tableau de bord",
+    "signOut": "Se déconnecter",
+    "menu": "Menu",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  },
+  "language": {
+    "label": "Langue",
+    "change": "Changer de langue (actuelle : {language})",
+    "names": {
+      "ar": "العربية",
+      "fr": "Français",
+      "en": "English"
+    }
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Salons de coiffure et de beauté au Maroc",
+      "title": "Vos rendez-vous beauté, en toute simplicité, partout au Maroc.",
+      "lead": "Salonix réunit coiffeurs, barbiers et instituts de beauté pour vous aider à trouver le bon salon et à réserver en ligne — en arabe, en français ou en anglais.",
+      "ctaCustomer": "Créer mon compte",
+      "ctaBusiness": "J’ai un salon",
+      "note": "Gratuit pour les clients. Gratuit pour les salons au lancement : ni commission, ni abonnement."
+    },
+    "customers": {
+      "eyebrow": "Pour les clients",
+      "title": "Le bon salon, sans allers-retours",
+      "points": {
+        "find": {
+          "title": "Des salons près de chez vous",
+          "text": "Coiffeurs, barbiers, instituts de beauté, ongles, spa et hammam, ville par ville."
+        },
+        "book": {
+          "title": "Réservez en ligne",
+          "text": "Choisissez votre prestation et le créneau qui vous convient. Vous réglez au salon, comme d’habitude."
+        },
+        "language": {
+          "title": "Dans votre langue",
+          "text": "Salonix parle arabe, français et anglais, sur mobile comme sur ordinateur."
+        }
+      },
+      "cta": "Créer un compte client"
+    },
+    "business": {
+      "eyebrow": "Pour les salons",
+      "title": "Un espace moderne pour votre salon",
+      "lead": "Présentez votre salon, organisez vos rendez-vous et accueillez de nouveaux clients, sans paperasse.",
+      "points": {
+        "page": "Une page salon en arabe, en français et en anglais",
+        "agenda": "Vos rendez-vous et votre équipe dans un seul tableau de bord",
+        "free": "Gratuit au lancement : ni commission, ni abonnement"
+      },
+      "cta": "Créer l’espace de mon salon"
+    },
+    "morocco": {
+      "eyebrow": "Partout au Maroc",
+      "title": "Pensé pour les salons de chaque région",
+      "lead": "Les villes à la une dans chaque région du Royaume.",
+      "citiesLabel": "Villes à la une : {region}"
+    },
+    "finalCta": {
+      "title": "Prêt quand vous l’êtes",
+      "text": "Créer votre compte prend une minute. Choisissez l’espace qui vous correspond.",
+      "customer": "Je suis client",
+      "business": "Je suis professionnel de la beauté"
+    }
+  },
+  "auth": {
+    "fields": {
+      "fullName": "Nom complet",
+      "email": "Adresse e-mail",
+      "password": "Mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmez le nouveau mot de passe",
+      "passwordHint": "Au moins {min} caractères.",
+      "showPassword": "Afficher le mot de passe",
+      "accountType": "Je suis…"
+    },
+    "accountType": {
+      "customer": {
+        "title": "Un client",
+        "text": "Je veux trouver des salons et prendre rendez-vous."
+      },
+      "business": {
+        "title": "Un professionnel de la beauté",
+        "text": "Je veux présenter et gérer mon salon."
+      }
+    },
+    "aside": {
+      "title": "La beauté, près de chez vous.",
+      "text": "Coiffeurs, barbiers et instituts de beauté partout au Maroc."
+    },
+    "signIn": {
+      "title": "Connexion",
+      "lead": "Bon retour sur Salonix.",
+      "submit": "Se connecter",
+      "submitting": "Connexion…",
+      "forgot": "Mot de passe oublié ?",
+      "noAccount": "Nouveau sur Salonix ?",
+      "createAccount": "Créer un compte"
+    },
+    "signUp": {
+      "title": "Créez votre compte",
+      "lead": "Clients et salons : un seul compte pour commencer.",
+      "submit": "Créer mon compte",
+      "submitting": "Création du compte…",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "signIn": "Se connecter",
+      "successTitle": "Consultez votre boîte de réception",
+      "successText": "Si l’adresse {email} peut être utilisée, vous recevrez dans quelques minutes un e-mail avec un lien pour confirmer votre compte. Pensez à vérifier vos courriers indésirables.",
+      "successBack": "Retour à l’accueil"
+    },
+    "forgot": {
+      "title": "Mot de passe oublié ?",
+      "lead": "Indiquez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+      "submit": "Envoyer le lien",
+      "submitting": "Envoi…",
+      "successTitle": "Consultez votre boîte de réception",
+      "successText": "Si un compte existe pour {email}, vous recevrez dans quelques minutes un lien pour réinitialiser votre mot de passe.",
+      "backToSignIn": "Retour à la connexion"
+    },
+    "reset": {
+      "title": "Choisissez un nouveau mot de passe",
+      "lead": "Votre nouveau mot de passe remplace l’ancien immédiatement.",
+      "submit": "Mettre à jour mon mot de passe",
+      "submitting": "Mise à jour…",
+      "expiredTitle": "Ce lien n’est plus valide",
+      "expiredText": "Les liens de réinitialisation ne servent qu’une fois et expirent au bout d’un moment. Demandez un nouveau lien pour continuer.",
+      "expiredCta": "Demander un nouveau lien"
+    },
+    "signOut": {
+      "submit": "Se déconnecter"
+    }
+  },
+  "formErrors": {
+    "generic": "Une erreur est survenue. Veuillez réessayer.",
+    "invalidCredentials": "Adresse e-mail ou mot de passe incorrect.",
+    "emailNotConfirmed": "Confirmez d’abord votre adresse e-mail : consultez votre boîte de réception.",
+    "rateLimited": "Trop de tentatives. Patientez quelques minutes avant de réessayer.",
+    "weakPassword": "Ce mot de passe est trop facile à deviner. Choisissez-en un plus long et plus varié.",
+    "samePassword": "Votre nouveau mot de passe doit être différent de l’ancien.",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "linkInvalid": "Ce lien est invalide ou a expiré. Veuillez recommencer."
+  },
+  "account": {
+    "title": "Mon compte",
+    "lead": "Vos informations personnelles et vos préférences.",
+    "profileTitle": "Profil",
+    "email": "E-mail de connexion",
+    "accountType": "Type de compte",
+    "accountTypes": {
+      "customer": "Client",
+      "business": "Professionnel de la beauté"
+    },
+    "fields": {
+      "fullName": "Nom complet",
+      "phone": "Numéro de téléphone",
+      "phoneHint": "Numéro marocain, par exemple 06 12 34 56 78.",
+      "locale": "Langue préférée"
+    },
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Vos modifications ont été enregistrées.",
+    "passwordUpdated": "Votre mot de passe a été mis à jour."
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "lead": "Vos salons sur Salonix.",
+    "salonsTitle": "Mes salons",
+    "salonRole": "Votre rôle : {role}",
+    "salonCreatedOn": "Créé le {date}",
+    "draftNote": "Brouillon : votre salon n’est pas encore visible par les clients.",
+    "created": "Votre salon « {name} » a été créé. Il est en brouillon pour l’instant.",
+    "createSalon": {
+      "title": "Créez votre salon",
+      "lead": "Commencez par l’essentiel. Votre salon est créé en brouillon, visible par vous seul.",
+      "name": "Nom du salon",
+      "nameHint": "Le nom sous lequel vos clients vous connaissent.",
+      "audience": "Clientèle",
+      "city": "Ville",
+      "cityPlaceholder": "Choisissez une ville",
+      "categories": "Catégories",
+      "categoriesHint": "Choisissez entre {min} et {max} catégories.",
+      "submit": "Créer mon salon",
+      "submitting": "Création…",
+      "unavailable": "Le formulaire de création de salon ne peut pas être chargé pour le moment. Rechargez la page dans un instant.",
+      "errors": {
+        "NOT_AUTHORIZED": "Votre session a expiré. Reconnectez-vous pour créer votre salon.",
+        "INVALID_NAME": "Saisissez un nom de salon de 2 à 120 caractères.",
+        "INVALID_CITY": "Choisissez une ville dans la liste.",
+        "INVALID_CATEGORY": "Choisissez des catégories dans la liste.",
+        "INVALID_NEIGHBORHOOD": "Choisissez un quartier dans la liste.",
+        "SALON_LIMIT_REACHED": "Vous avez atteint le nombre maximal de salons pour un compte.",
+        "UNKNOWN": "Nous n’avons pas pu créer votre salon. Veuillez réessayer."
+      }
+    }
+  },
+  "salon": {
+    "status": {
+      "draft": "Brouillon",
+      "published": "Publié",
+      "suspended": "Suspendu"
+    },
+    "role": {
+      "owner": "Propriétaire",
+      "manager": "Gérant",
+      "staff": "Membre de l’équipe"
+    },
+    "audience": {
+      "men": "Hommes",
+      "women": "Femmes",
+      "unisex": "Mixte"
+    }
+  },
+  "errors": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundText": "La page que vous cherchez n’existe pas ou a été déplacée.",
+    "notFoundCta": "Retour à l’accueil",
+    "boundaryTitle": "Une erreur est survenue",
+    "boundaryText": "Un problème inattendu s’est produit. Vous pouvez réessayer.",
+    "retry": "Réessayer"
+  },
+  "validation": {
+    "required": "Ce champ est obligatoire.",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
+    "passwordTooShort": "Votre mot de passe doit contenir au moins 8 caractères.",
+    "passwordTooLong": "Votre mot de passe est trop long.",
+    "passwordsDoNotMatch": "Les mots de passe ne correspondent pas.",
+    "nameTooShort": "Saisissez au moins 2 caractères.",
+    "nameTooLong": "Saisissez au maximum 120 caractères.",
+    "invalidPhone": "Saisissez un numéro de téléphone marocain valide.",
+    "invalidLocale": "Choisissez une langue dans la liste.",
+    "invalidAccountType": "Choisissez un type de compte.",
+    "invalidAudience": "Choisissez une clientèle.",
+    "invalidCity": "Choisissez une ville dans la liste.",
+    "invalidNeighborhood": "Choisissez un quartier dans la liste.",
+    "invalidCategory": "Choisissez au moins une catégorie.",
+    "tooManyCategories": "Choisissez au maximum 5 catégories.",
+    "salonNameTooShort": "Le nom du salon doit contenir au moins 2 caractères.",
+    "salonNameTooLong": "Le nom du salon doit contenir au maximum 120 caractères."
+  }
+}

@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+/*
+ * ─── Salonix design tokens ──────────────────────────────────────────────────
+ * "Rose & ghassoul": a deep damask rose (the roses of Kelaat M'Gouna) for actions, a warm
+ * ghassoul-clay neutral scale for surfaces, aubergine ink for text and saffron for accents.
+ * Components only use the semantic tokens below. Contrast (WCAG AA) was checked for every
+ * text/background pair used; tests/e2e re-check each page with axe.
+ */
+:root {
+  color-scheme: light;
+
+  /* Brand scales */
+  --ink-950: #1d1016;
+  --ink-900: #2a1720;
+  --ink-800: #3b2430;
+  --ink-700: #523643;
+  --sand-50: #fdfaf6;
+  --sand-100: #f8f1ea;
+  --sand-200: #f1e6db;
+  --sand-300: #e6d7c9;
+  --rose-50: #fcf1f4;
+  --rose-100: #f8dfe6;
+  --rose-200: #f0bccb;
+  --rose-500: #b83c66;
+  --rose-600: #9e2b55;
+  --rose-700: #85224a;
+  --rose-800: #6c1b3c;
+  --saffron-200: #f8dca3;
+  --saffron-300: #f3c467;
+  --saffron-400: #e9a93a;
+
+  /* Semantic tokens */
+  --background: var(--sand-50);
+  --foreground: var(--ink-900);
+  --surface: #ffffff;
+  --surface-muted: var(--sand-100);
+  --muted-foreground: #6b5660; /* 6.4:1 on background, 6:1 on surface-muted */
+  --border: #eaded3;
+  --border-strong: #d8c6b8;
+  --input: #8f7b74; /* form-field borders ≥ 3:1 (WCAG 1.4.11) */
+  --primary: var(--rose-700); /* 9:1 with white */
+  --primary-hover: var(--rose-800);
+  --primary-foreground: #ffffff;
+  --primary-soft: var(--rose-50);
+  --primary-soft-foreground: var(--rose-800);
+  --accent: var(--saffron-400);
+  --accent-soft: #fbefd6;
+  --accent-soft-foreground: #6a4100;
+  --ring: var(--rose-600);
+  --success: #1f6e4a;
+  --success-soft: #e4f4ec;
+  --warning: #8a5300;
+  --warning-soft: #fdf0d8;
+  --destructive: #b42318;
+  --destructive-soft: #fdecea;
+  --inverse: var(--ink-900);
+  --inverse-foreground: #fbf3ec;
+  --inverse-muted: #d9c6bd; /* 10:1 on inverse */
+  --inverse-accent: var(--saffron-300);
+  --inverse-ring: var(--saffron-300);
+
+  /* Type: Latin first; Arabic pages swap the order (see :lang(ar) below). */
+  --app-font-sans:
+    var(--font-figtree), var(--font-plex-arabic), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --app-font-display:
+    var(--font-fraunces), var(--font-messiri), ui-serif, Georgia, "Times New Roman", serif;
+  --heading-tracking: -0.015em;
+  --eyebrow-tracking: 0.14em;
+  --eyebrow-transform: uppercase;
+  --display-leading: 1.08;
+  --body-leading: 1.6;
+
+  --radius: 1rem;
+}
+
+/* Arabic: native fonts first, no letter-spacing (it breaks the joins), taller lines. */
+:root:lang(ar) {
+  --app-font-sans:
+    var(--font-plex-arabic), var(--font-figtree), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --app-font-display:
+    var(--font-messiri), var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
+  --heading-tracking: 0;
+  --eyebrow-tracking: 0;
+  --eyebrow-transform: none;
+  --display-leading: 1.4;
+  --body-leading: 1.8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-foreground: var(--accent-soft-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-inverse-muted: var(--inverse-muted);
+  --color-inverse-accent: var(--inverse-accent);
+  --color-rose-100: var(--rose-100);
+  --color-rose-200: var(--rose-200);
+  --color-rose-500: var(--rose-500);
+  --color-saffron-200: var(--saffron-200);
+  --color-saffron-300: var(--saffron-300);
+  --color-saffron-400: var(--saffron-400);
+  --color-sand-200: var(--sand-200);
+  --color-sand-300: var(--sand-300);
+  --color-ink-800: var(--ink-800);
+
+  --font-sans: var(--app-font-sans);
+  --font-display: var(--app-font-display);
+
+  /* Fluid display sizes; line height follows the script (Arabic needs more room). */
+  --text-display-2xl: clamp(2.375rem, 1.6rem + 3.6vw, 4.25rem);
+  --text-display-2xl--line-height: var(--display-leading);
+  --text-display-xl: clamp(1.875rem, 1.45rem + 2vw, 3rem);
+  --text-display-xl--line-height: var(--display-leading);
+  --text-display-lg: clamp(1.5rem, 1.3rem + 1vw, 2.125rem);
+  --text-display-lg--line-height: var(--display-leading);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.75);
+  --radius-3xl: calc(var(--radius) * 2.5);
+
+  --shadow-soft: 0 1px 2px rgb(42 23 32 / 0.05), 0 6px 20px -8px rgb(42 23 32 / 0.14);
+  --shadow-lifted: 0 2px 6px rgb(42 23 32 / 0.06), 0 24px 48px -20px rgb(42 23 32 / 0.32);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-rise: rise 0.7s var(--ease-out-soft) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+/* Page width + side gutters (16px on phones). */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 74rem;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Small label above a section title. */
+@utility eyebrow {
+  font-family: var(--app-font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: var(--eyebrow-transform);
+}
+
+/* Zellige-inspired eight-point stars (khatam), very faint, for large surfaces. */
+@utility pattern-zellige {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%2385224a' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M16 16h24v24H16z'/%3E%3Cpath d='M28 11 45 28 28 45 11 28z'/%3E%3C/g%3E%3Ccircle cx='0' cy='0' r='2' fill='%23e9a93a' fill-opacity='.35'/%3E%3Ccircle cx='56' cy='0' r='2' fill='%23e9a93a' fill-opacity='.35'/%3E%3Ccircle cx='0' cy='56' r='2' fill='%23e9a93a' fill-opacity='.35'/%3E%3Ccircle cx='56' cy='56' r='2' fill='%23e9a93a' fill-opacity='.35'/%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+
+/* The same pattern for dark (inverse) sections. */
+@utility pattern-zellige-inverse {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23f3c467' stroke-opacity='.12' stroke-width='1.2'%3E%3Cpath d='M16 16h24v24H16z'/%3E%3Cpath d='M28 11 45 28 28 45 11 28z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+  html {
+    font-family: var(--app-font-sans);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    line-height: var(--body-leading);
+    font-feature-settings: "kern";
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--app-font-display);
+    letter-spacing: var(--heading-tracking);
+    text-wrap: balance;
+    /* Fraunces: soft serifs and optical sizing (ignored by fonts without these axes). */
+    font-variation-settings: "SOFT" 50;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background-color: var(--rose-100);
+    color: var(--ink-900);
+  }
+
+  /* Every focusable element gets a clearly visible focus ring when using the keyboard. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .inverse :focus-visible {
+    outline-color: var(--inverse-ring);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

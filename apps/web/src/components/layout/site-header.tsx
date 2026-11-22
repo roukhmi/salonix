@@ -1,0 +1,46 @@
+import type { Locale } from "@salonix/validation";
+import { getTranslations } from "next-intl/server";
+import { Wordmark } from "@/components/brand/wordmark";
+import { Link } from "@/i18n/navigation";
+import { canSeeDashboard } from "@/lib/destinations";
+import { getViewer } from "@/lib/viewer";
+import { LanguageSwitcher } from "./language-switcher";
+import { DesktopNav, MobileNav, type NavItem } from "./site-nav";
+
+/**
+ * Signed out: Sign in, Create account. Signed in: My account, Dashboard (salon members and
+ * business accounts only — AUTH-10), Sign out. The language switcher is always visible.
+ */
+export async function SiteHeader({ locale }: { locale: Locale }) {
+  const viewer = await getViewer();
+  const t = await getTranslations({ locale, namespace: "nav" });
+
+  const items: NavItem[] = viewer
+    ? [
+        { href: "/account", label: t("account") },
+        ...(canSeeDashboard(viewer)
+          ? [{ href: "/dashboard", label: t("dashboard") } satisfies NavItem]
+          : []),
+      ]
+    : [
+        { href: "/sign-in", label: t("signIn") },
+        { href: "/sign-up", label: t("signUp"), primary: true },
+      ];
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
+      <div className="relative container-page flex h-16 items-center gap-1 sm:gap-2">
+        <Link
+          href="/"
+          aria-label={t("home")}
+          className="me-auto inline-flex min-h-11 items-center rounded-lg pe-2"
+        >
+          <Wordmark />
+        </Link>
+        <DesktopNav items={items} signedIn={viewer !== null} locale={locale} />
+        <LanguageSwitcher />
+        <MobileNav items={items} signedIn={viewer !== null} locale={locale} />
+      </div>
+    </header>
+  );
+}
