@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bookOk,
   createBooking,
+  createSalonBooking,
   expectRpcError,
   iso,
   outcome,
@@ -92,6 +93,34 @@ describe("CON-02 ten customers, same staff and slot", () => {
         createBooking(person.client, request(fixture, start, { staffId: staff.id })),
       ),
     );
+    expect(tally(results.map(outcome))).toEqual({ ok: 1, SLOT_UNAVAILABLE: 9 });
+    for (const result of results) if (result.error) expectRpcError(result, "SLOT_UNAVAILABLE");
+    const active = await activeBookings([staff.id], start, addMinutes(start, 30));
+    expect(active).toHaveLength(1);
+    expect(await overlappingActivePairs([staff.id])).toBe(0);
+  });
+
+  it("CON-02 a walk-in entered by the salon races nine customers: exactly one success across both RPCs", async () => {
+    const start = at(localDate(2), "11:00");
+    const fixture = await setupSalon({
+      label: "con02-walkin",
+      settings: { booking_mode: "automatic" },
+    });
+    const staff = nth(fixture.staff, 0);
+    const people = await customers("con02-walkin", 9);
+
+    const results = await Promise.all([
+      createSalonBooking(fixture.owner.client, {
+        salonId: fixture.salon.id,
+        serviceIds: [nth(fixture.services, 0).id],
+        startAt: start,
+        staffId: staff.id,
+        clientName: "Client au comptoir",
+      }),
+      ...people.map((person) =>
+        createBooking(person.client, request(fixture, start, { staffId: staff.id })),
+      ),
+    ]);
     expect(tally(results.map(outcome))).toEqual({ ok: 1, SLOT_UNAVAILABLE: 9 });
     for (const result of results) if (result.error) expectRpcError(result, "SLOT_UNAVAILABLE");
     const active = await activeBookings([staff.id], start, addMinutes(start, 30));
@@ -209,6 +238,30 @@ describe("CON-05 double submit without a key", () => {
     );
     expect(active[0]?.n).toBe(3);
     expect(await overlappingActivePairs([staff.id])).toBe(0);
+  });
+
+  it("CON-05 'any staff' double submit: serialised, never two bookings on one staff member", async () => {
+    const day = localDate(2);
+    const fixture = await setupSalon({
+      label: "con05-any",
+      staff: [{ name: "Un" }, { name: "Deux" }],
+      settings: { booking_mode: "automatic" },
+    });
+    const customer = await createCustomer("con05-any");
+    const twice = await Promise.all(
+      [1, 2].map(() => createBooking(customer.client, request(fixture, at(day, "10:00")))),
+    );
+    const outcomes = tally(twice.map(outcome));
+    // The contract has no per-customer overlap rule: the second request may take the other staff
+    // member. What must hold is the per-staff invariant (and the observation is reported).
+    console.info(`CON-05 'any staff' double submit without a key: ${JSON.stringify(outcomes)}`);
+    for (const result of twice) {
+      if (result.error) expectRpcError(result, "SLOT_UNAVAILABLE");
+    }
+    const winners = twice.flatMap((result) => (result.data ? [result.data.staff_id] : []));
+    expect(new Set(winners).size).toBe(winners.length);
+    expect(winners.length).toBeGreaterThanOrEqual(1);
+    expect(await overlappingActivePairs(fixture.staff.map((member) => member.id))).toBe(0);
   });
 });
 
@@ -421,6 +474,39 @@ describe("CON-09 pending expiry racing a new booking", () => {
     expect((await bookingState(pending.id)).status).toBe("expired");
     const statuses = (await eventsOf(pending.id)).map((event) => event.to_status);
     expect(statuses).toEqual(["pending", "expired"]);
+  });
+
+  it("CON-09 an approval racing a new booking on an overdue request: the new booking wins, the request ends expired", async () => {
+    const day = localDate(2);
+    const fixture = await setupSalon({
+      label: "con09-approve-vs-book",
+      settings: { booking_mode: "manual" },
+    });
+    const staff = nth(fixture.staff, 0);
+    for (const [round, time] of ["10:00", "12:00", "14:00"].entries()) {
+      const start = at(day, time);
+      const [holder, newcomer] = await customers(`con09-avb-${round}`, 2);
+      if (!holder || !newcomer) throw new Error("customers");
+      const pending = await bookOk(holder.client, request(fixture, start, { staffId: staff.id }));
+      await makePendingOverdue(pending.id);
+
+      const [approval, booking] = await Promise.all([
+        transition(fixture.owner.client, pending.id, "confirmed"),
+        createBooking(newcomer.client, request(fixture, start, { staffId: staff.id })),
+      ]);
+      expect(["BOOKING_EXPIRED", "INVALID_TRANSITION"], `round ${round}`).toContain(
+        outcome(approval),
+      );
+      expect(booking.error, `round ${round}: new booking`).toBeNull();
+      expect((await bookingState(pending.id)).status).toBe("expired");
+      expect((await eventsOf(pending.id)).map((event) => event.to_status)).toEqual([
+        "pending",
+        "expired",
+      ]);
+      const active = await activeBookings([staff.id], start, addMinutes(start, 30));
+      expect(active.map((row) => row.id)).toEqual([booking.data?.id]);
+    }
+    expect(await overlappingActivePairs([staff.id])).toBe(0);
   });
 });
 

@@ -23,6 +23,7 @@ import {
   createCustomer,
   loginOf,
   nth,
+  publish,
   setupSalon,
   type ServiceRow,
 } from "./helpers/salon";
@@ -312,6 +313,13 @@ describe("INT-10 booking creation, automatic mode → confirmed", () => {
     for (const [label, input, code] of errors) {
       expectRpcError(await getSlots(anon, input), code, label);
     }
+    // Five distinct services is the maximum, not an error (nobody performs all five: no slots).
+    const five = await getSlots(anon, {
+      ...query,
+      serviceIds: [cut.id, beard.id, ...extra.slice(0, 3).map((service) => service.id)],
+    });
+    expect(five.error).toBeNull();
+    expect(five.data).toEqual([]);
 
     // Customer limits: past dates and dates beyond the horizon are empty; the horizon day is not.
     expect(await slotsOk(anon, { ...query, localDate: localDate(-1) })).toEqual([]);
@@ -792,6 +800,66 @@ describe("INT-10 booking creation, automatic mode → confirmed", () => {
       ),
       "IDEMPOTENCY_KEY_REUSED",
       "same key, other request",
+    );
+  });
+  it("INT-10 a salon outside Morocco (Asia/Kolkata, UTC+05:30) books on its own clock: grid, hours and slots are local", async () => {
+    const timeZone = "Asia/Kolkata";
+    const day = localDate(2, timeZone);
+    const fixture = await setupSalon({
+      label: "int10-tz",
+      services: [{ name: "Coupe", durationMinutes: 60 }],
+      settings: { booking_mode: "automatic", slot_interval_minutes: 60 },
+      publish: false,
+    });
+    // Trusted setup: the time zone is not an owner-editable column.
+    await sql(`update public.salons set timezone = $2 where id = $1`, [fixture.salon.id, timeZone]);
+    await publish(fixture.owner.client, fixture.salon.id);
+    const staff = nth(fixture.staff, 0);
+    const service = nth(fixture.services, 0);
+    const local = (time: string) => iso(at(day, time, timeZone));
+
+    const slots = await slotsOk(anonClient(), {
+      salonId: fixture.salon.id,
+      serviceIds: [service.id],
+      localDate: day,
+    });
+    // Hours 09:00–19:00 Kolkata time on a 60-minute local grid: every start is hh:30 in UTC.
+    expect(startsFor(slots, staff.id)).toEqual(
+      [
+        "09:00",
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00",
+        "16:00",
+        "17:00",
+        "18:00",
+      ].map(local),
+    );
+    expect(new Date(local("09:00")).getUTCMinutes()).toBe(30);
+
+    const customer = await createCustomer("int10-tz");
+    const request = (time: string): CreateBookingInput => ({
+      salonId: fixture.salon.id,
+      serviceIds: [service.id],
+      startAt: at(day, time, timeZone),
+      staffId: staff.id,
+    });
+    const booking = await bookOk(customer.client, request("10:00"));
+    expect(iso(booking.start_at)).toBe(local("10:00"));
+    // A whole UTC hour is hh:30 in Kolkata: off the salon's grid.
+    expectRpcError(
+      await createBooking(customer.client, request("11:30")),
+      "INVALID_START",
+      "11:30 IST",
+    );
+    // 08:00 Kolkata time (02:30 UTC) is before the salon opens.
+    expectRpcError(
+      await createBooking(customer.client, request("08:00")),
+      "OUTSIDE_WORKING_HOURS",
+      "08:00 IST",
     );
   });
 });

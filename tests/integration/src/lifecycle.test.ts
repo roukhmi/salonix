@@ -13,7 +13,7 @@ import {
 import { makePendingOverdue, moveBooking, sql } from "./helpers/db";
 import { ALL_DAY_HOURS, createCustomer, loginOf, nth, setupSalon } from "./helpers/salon";
 import { adminClient, anonClient, createConfirmedUser } from "./helpers/supabase";
-import { at, localDate, sleep, soonStart } from "./helpers/time";
+import { addMinutes, at, localDate, sleep, soonStart } from "./helpers/time";
 import { bookingState, clientProfile, eventsOf } from "./helpers/verify";
 
 describe("INT-13 cancellation (customer before/after cutoff; salon with reason)", () => {
@@ -220,6 +220,13 @@ describe("INT-13 cancellation (customer before/after cutoff; salon with reason)"
       await transition(owner, ended.id, "cancelled", "Oubli"),
       "INVALID_TRANSITION",
       "after end_at",
+    );
+
+    // Started but not ended: the salon may still cancel (guard is now() < end_at).
+    const ongoing = await book(cut.id, "16:00");
+    await moveBooking(ongoing.id, addMinutes(new Date(), -10)); // trusted setup: began 10 min ago
+    expect((await transitionOk(owner, ongoing.id, "cancelled", "Urgence")).status).toBe(
+      "cancelled",
     );
   });
 

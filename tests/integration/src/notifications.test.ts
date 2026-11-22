@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { bookOk, transition, transitionOk } from "./helpers/booking";
 import { backdateBookingCreation, makePendingOverdue, moveBooking, sql } from "./helpers/db";
-import { createCustomer, loginOf, nth, setupSalon } from "./helpers/salon";
+import { createCustomer, loginOf, nth, publish, setupSalon } from "./helpers/salon";
 import {
   accessToken,
   anonClient,
@@ -10,7 +10,7 @@ import {
   type SalonRow,
   type TestUser,
 } from "./helpers/supabase";
-import { addMinutes, at, localDate, sleep, wallClock } from "./helpers/time";
+import { SALON_TZ, addMinutes, at, localDate, sleep, wallClock } from "./helpers/time";
 import { bookingState, notificationsOf, type NotificationRow } from "./helpers/verify";
 
 /**
@@ -33,6 +33,8 @@ interface BookingContext {
   end: Date;
   services: string[];
   clientName: string;
+  /** The salon's IANA zone (default Africa/Casablanca). */
+  timeZone?: string;
 }
 
 interface ExpectedEvent {
@@ -89,9 +91,9 @@ function checkPayload(
     status: expected.status,
     salon_name: ctx.salon.name,
     salon_slug: ctx.salon.slug,
-    timezone: "Africa/Casablanca",
+    timezone: ctx.timeZone ?? SALON_TZ,
     // Salon wall-clock start from the tz database (Casablanca is UTC+0 since 2026-09-20).
-    start_local: wallClock(ctx.start),
+    start_local: wallClock(ctx.start, ctx.timeZone ?? SALON_TZ),
     ...(audience === "salon" ? { client_name: ctx.clientName } : {}),
     ...(typeof expected.reason === "string" ? { reason: expected.reason } : {}),
     ...(expected.reminder ? { reminder: expected.reminder } : {}),
@@ -453,6 +455,55 @@ describe("INT-19 notification rows + outbox rows per event", () => {
         ],
         email: true,
         noEmailFor: [customer.id],
+      },
+    );
+  });
+
+  it("INT-19 start_local is the salon wall clock from the tz database (UTC+05:30 salon); start_at stays UTC", async () => {
+    const timeZone = "Asia/Kolkata";
+    const fixture = await setupSalon({
+      label: "int19-tz",
+      staff: [{ name: "Assigné", account: true }],
+      services: [{ name: "Coupe", durationMinutes: 60 }],
+      settings: { booking_mode: "automatic", slot_interval_minutes: 30 },
+      publish: false,
+    });
+    // Trusted setup: the time zone is not an owner-editable column. A non-zero offset makes the
+    // wall-clock conversion observable (Casablanca and UTC currently coincide).
+    await sql(`update public.salons set timezone = $2 where id = $1`, [fixture.salon.id, timeZone]);
+    const salon = await publish(fixture.owner.client, fixture.salon.id);
+    expect(salon.timezone).toBe(timeZone);
+    const customer = await createCustomer("int19-tz", "Client Kolkata");
+    const day = localDate(2, timeZone);
+    const start = at(day, "17:30", timeZone);
+    expect(start.getUTCHours() * 60 + start.getUTCMinutes()).toBe(12 * 60); // 17:30 IST = 12:00Z
+
+    const booking = await bookOk(customer.client, {
+      salonId: salon.id,
+      serviceIds: [nth(fixture.services, 0).id],
+      startAt: start,
+    });
+    const mine = (await notificationsOf(booking.id)).find((row) => row.user_id === customer.id);
+    expect(mine?.payload.start_local).toBe(`${day}T17:30`);
+    await expectEvent(
+      {
+        bookingId: booking.id,
+        salon,
+        start,
+        end: addMinutes(start, 60),
+        services: ["Coupe"],
+        clientName: "Client Kolkata",
+        timeZone,
+      },
+      {
+        type: "booking_confirmed",
+        status: "confirmed",
+        recipients: [
+          { user: customer, audience: "customer" },
+          { user: fixture.owner, audience: "salon" },
+          { user: loginOf(nth(fixture.staff, 0)), audience: "salon" },
+        ],
+        email: true,
       },
     );
   });

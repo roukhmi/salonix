@@ -558,6 +558,77 @@ describe("SEC-07 direct PostgREST calls cannot write bookings or their history",
         .sort(),
     ).toEqual(BOOKING_TRANSITIONS.map((t) => asKey(t.from, t.to, t.actor)).sort());
   });
+
+  it("SEC-07 an unexpired token of a deleted user (hard or soft delete) is NOT_AUTHORIZED for the engine RPCs", async () => {
+    const day = localDate(2);
+    const fixture = await setupSalon({
+      label: "sec07-deleted",
+      settings: { booking_mode: "automatic" },
+    });
+    const request = (time: string) => ({
+      salonId: fixture.salon.id,
+      serviceIds: [nth(fixture.services, 0).id],
+      startAt: at(day, time),
+    });
+
+    // Hard delete: the JWT still verifies, but the user no longer exists.
+    const gone = await createCustomer("sec07-gone");
+    const goneBooking = await bookOk(gone.client, request("10:00"));
+    expect((await adminClient().auth.admin.deleteUser(gone.id)).error).toBeNull();
+    expectRpcError(
+      await createBooking(gone.client, request("11:00")),
+      "NOT_AUTHORIZED",
+      "hard-deleted user creating",
+    );
+    expectRpcError(
+      await transition(gone.client, goneBooking.id, "cancelled"),
+      "NOT_AUTHORIZED",
+      "hard-deleted user cancelling",
+    );
+    // The appointment stays, anonymised (rls-matrix §8).
+    const kept = await adminClient()
+      .from("bookings")
+      .select("status, customer_id")
+      .eq("id", goneBooking.id)
+      .single();
+    expect(kept.data).toEqual({ status: "confirmed", customer_id: null });
+
+    // Soft delete keeps the auth row with deleted_at set: still refused.
+    const soft = await createCustomer("sec07-soft");
+    const softBooking = await bookOk(soft.client, request("12:00"));
+    expect((await adminClient().auth.admin.deleteUser(soft.id, true)).error).toBeNull();
+    expectRpcError(
+      await createBooking(soft.client, request("13:00")),
+      "NOT_AUTHORIZED",
+      "soft-deleted user creating",
+    );
+    expectRpcError(
+      await transition(soft.client, softBooking.id, "cancelled"),
+      "NOT_AUTHORIZED",
+      "soft-deleted user cancelling",
+    );
+    expect((await bookingState(softBooking.id)).status).toBe("confirmed");
+
+    // A soft-deleted owner can no longer run the salon RPCs.
+    const draft = await setupSalon({ label: "sec07-soft-owner", publish: false });
+    expect((await adminClient().auth.admin.deleteUser(draft.owner.id, true)).error).toBeNull();
+    expectRpcError(
+      await draft.owner.client.rpc("publish_salon", { p_salon_id: draft.salon.id }),
+      "NOT_AUTHORIZED",
+      "soft-deleted owner publishing",
+    );
+    expectRpcError(
+      await createSalonBooking(draft.owner.client, {
+        salonId: draft.salon.id,
+        serviceIds: [nth(draft.services, 0).id],
+        startAt: at(day, "10:00"),
+        staffId: nth(draft.staff, 0).id,
+        clientName: "Client",
+      }),
+      "NOT_AUTHORIZED",
+      "soft-deleted owner entering a walk-in",
+    );
+  });
 });
 
 describe("SEC-09 RPCs ignore spoofed ids, prices and statuses", () => {

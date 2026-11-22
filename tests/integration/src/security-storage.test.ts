@@ -235,6 +235,17 @@ describe("SEC-08 storage paths enforce tenant/customer ownership; signed URLs ex
       size_bytes: PNG.length,
     });
     expect(await canDownload(otherSalon.owner.client, "private-media", photo)).toBe(false);
+
+    // Removing the link revokes the salon's access; the customer keeps theirs.
+    const unlink = await customer.client
+      .from("media")
+      .delete()
+      .eq("object_path", photo)
+      .select("id");
+    expect(unlink.data).toHaveLength(1);
+    expect(await canDownload(salon.owner.client, "private-media", photo)).toBe(false);
+    expect(await canDownload(staffClient, "private-media", photo)).toBe(false);
+    expect(await canDownload(customer.client, "private-media", photo)).toBe(true);
   });
 
   it("SEC-08 salons/{salon_id}/clients/…: salon members write and read; other salons and the client (unshared) do not", async () => {
