@@ -2,7 +2,7 @@
 
 Marketplace and salon management platform for hair and beauty salons in Morocco: customers discover salons and book appointments; salons manage staff, services, schedules and customers. Arabic (RTL), French and English. Free at launch: no payments are processed by Salonix.
 
-**Status:** Phase 1 (foundation) in progress — see the [roadmap](docs/roadmap.md).
+**Status:** Phase 1 (foundation) built and tested — awaiting review. See the [roadmap](docs/roadmap.md) and the [Phase 1 test report](docs/testing/reports/phase-1.md).
 
 ## Stack
 

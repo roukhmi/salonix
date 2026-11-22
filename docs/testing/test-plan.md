@@ -29,19 +29,19 @@ Rules:
 
 ## 3. Matrix
 
-Phase = the phase that implements the test. Status = state at the time of writing; updated by phase reports.
+Phase = the phase that implements the test. Status = latest phase report ([reports/phase-1.md](reports/phase-1.md), 2026-11-22, CI run 45006924347).
 
 ### 3.1 Unit
 
 | ID        | Scenario                                                                                                                  | Expected                                                                          | Phase | Status  |
 | --------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----- | ------- |
-| U-VAL-01  | Moroccan phone normalisation (`06…`, `+212…`, `00212…`, spaces, dashes)                                                   | E.164 `+212XXXXXXXXX`; invalid inputs rejected                                    | 1     | NOT RUN |
-| U-VAL-02  | Auth schemas (email, password 8–72, account type, locale)                                                                 | valid accepted; each invalid field yields its message key                         | 1     | NOT RUN |
-| U-VAL-03  | Profile and create-salon schemas                                                                                          | same                                                                              | 1     | NOT RUN |
-| U-DOM-01  | Booking state machine: every allowed transition, every forbidden one                                                      | matches booking-engine.md §1.1                                                    | 1     | NOT RUN |
-| U-DOM-02  | Time zone conversion `Africa/Casablanca`: Ramadan 2026 switch, permanent UTC+0 from 2026-09-20 (25-hour day), round trips | correct local↔UTC on both sides of each change; fails on tz data older than 2026c | 1     | NOT RUN |
-| U-DOM-03  | Price display (fixed, starting_at, on_request; DH / درهم)                                                                 | locale-correct strings                                                            | 1     | NOT RUN |
-| U-I18N-01 | Message catalogues `ar`/`fr`/`en` have identical key sets, no empty values                                                | no missing or extra keys                                                          | 1     | NOT RUN |
+| U-VAL-01  | Moroccan phone normalisation (`06…`, `+212…`, `00212…`, spaces, dashes)                                                   | E.164 `+212XXXXXXXXX`; invalid inputs rejected                                    | 1     | PASS    |
+| U-VAL-02  | Auth schemas (email, password 8–72, account type, locale)                                                                 | valid accepted; each invalid field yields its message key                         | 1     | PASS    |
+| U-VAL-03  | Profile and create-salon schemas                                                                                          | same                                                                              | 1     | PASS    |
+| U-DOM-01  | Booking state machine: every allowed transition, every forbidden one                                                      | matches booking-engine.md §1.1                                                    | 1     | PASS    |
+| U-DOM-02  | Time zone conversion `Africa/Casablanca`: Ramadan 2026 switch, permanent UTC+0 from 2026-09-20 (25-hour day), round trips | correct local↔UTC on both sides of each change; fails on tz data older than 2026c | 1     | PASS    |
+| U-DOM-03  | Price display (fixed, starting_at, on_request; DH / درهم)                                                                 | locale-correct strings                                                            | 1     | PASS    |
+| U-I18N-01 | Message catalogues `ar`/`fr`/`en` have identical key sets, no empty values                                                | no missing or extra keys                                                          | 1     | PASS    |
 | U-DOM-04  | Duration / end / buffer computation, clock-grid slot helpers                                                              | correct                                                                           | 2     | NOT RUN |
 | U-ERR-01  | RPC error code → message key mapping is total                                                                             | every code mapped in 3 languages                                                  | 2     | NOT RUN |
 | U-DOM-05  | Search filter parsing / serialisation                                                                                     | round-trips, rejects invalid values                                               | 3     | NOT RUN |
@@ -50,16 +50,16 @@ Phase = the phase that implements the test. Status = state at the time of writin
 
 | ID        | Scenario                                                                                     | Expected                                      | Phase | Status  |
 | --------- | -------------------------------------------------------------------------------------------- | --------------------------------------------- | ----- | ------- |
-| DB-SCH-01 | RLS enabled on every table in `public`                                                       | zero tables without RLS                       | 1     | NOT RUN |
-| DB-SCH-02 | Privilege audit: `anon`/`authenticated` grants match the matrix                              | no unexpected table/column/function privilege | 1     | NOT RUN |
-| DB-SCH-03 | Reference data: 12 regions, every city in a region, categories present                       | counts and FKs valid                          | 1     | NOT RUN |
-| DB-SCH-04 | Sign-up trigger creates profile from metadata; invalid metadata → defaults                   | profile row correct                           | 1     | NOT RUN |
-| DB-SCH-05 | `create_salon`: caller becomes the only owner; draft status; slug format; limit              | as specified                                  | 1     | NOT RUN |
-| DB-SCH-06 | Composite FKs forbid cross-salon staff/service/hours links                                   | FK violation                                  | 1     | NOT RUN |
-| DB-SCH-07 | Hours: `closes_at > opens_at`; overlapping intervals rejected                                | check / exclusion violation                   | 1     | NOT RUN |
-| DB-SCH-08 | Owner cannot update protected salon columns (`is_verified`, `status`, …)                     | permission denied                             | 1     | NOT RUN |
-| DB-SCH-09 | `audit_logs` is append-only (even for the table owner)                                       | update/delete raise                           | 1     | NOT RUN |
-| DB-TZ-01  | Postgres tz data includes 2026c: Casablanca +01 on 2026-06-01, +00 on 2026-11-21             | both conversions exact                        | 1     | NOT RUN |
+| DB-SCH-01 | RLS enabled on every table in `public`                                                       | zero tables without RLS                       | 1     | PASS    |
+| DB-SCH-02 | Privilege audit: `anon`/`authenticated` grants match the matrix                              | no unexpected table/column/function privilege | 1     | PASS    |
+| DB-SCH-03 | Reference data: 12 regions, every city in a region, categories present                       | counts and FKs valid                          | 1     | PASS    |
+| DB-SCH-04 | Sign-up trigger creates profile from metadata; invalid metadata → defaults                   | profile row correct                           | 1     | PASS    |
+| DB-SCH-05 | `create_salon`: caller becomes the only owner; draft status; slug format; limit              | as specified                                  | 1     | PASS    |
+| DB-SCH-06 | Composite FKs forbid cross-salon staff/service/hours links                                   | FK violation                                  | 1     | PASS    |
+| DB-SCH-07 | Hours: `closes_at > opens_at`; overlapping intervals rejected                                | check / exclusion violation                   | 1     | PASS    |
+| DB-SCH-08 | Owner cannot update protected salon columns (`is_verified`, `status`, …)                     | permission denied                             | 1     | PASS    |
+| DB-SCH-09 | `audit_logs` is append-only (even for the table owner)                                       | update/delete raise                           | 1     | PASS    |
+| DB-TZ-01  | Postgres tz data includes 2026c: Casablanca +01 on 2026-06-01, +00 on 2026-11-21             | both conversions exact                        | 1     | PASS    |
 | DB-BKG-01 | Exclusion constraint rejects overlapping active bookings, allows back-to-back                | 23P01 / success                               | 2     | NOT RUN |
 | DB-BKG-02 | Rejected/cancelled/expired bookings do not block                                             | insert succeeds                               | 2     | NOT RUN |
 | DB-BKG-03 | Transition table equals the documented state machine; forbidden ones raise                   | `INVALID_TRANSITION`                          | 2     | NOT RUN |
@@ -71,10 +71,10 @@ Phase = the phase that implements the test. Status = state at the time of writin
 
 | ID     | Scenario                                                       | Phase | Status  |
 | ------ | -------------------------------------------------------------- | ----- | ------- |
-| INT-01 | Registration creates auth user + profile                       | 1     | NOT RUN |
-| INT-02 | Sign-in / sign-out / token refresh                             | 1     | NOT RUN |
-| INT-03 | Profile update: allowed columns succeed, forbidden ones fail   | 1     | NOT RUN |
-| INT-04 | Salon creation via RPC + owner membership                      | 1     | NOT RUN |
+| INT-01 | Registration creates auth user + profile                       | 1     | PASS    |
+| INT-02 | Sign-in / sign-out / token refresh                             | 1     | PASS    |
+| INT-03 | Profile update: allowed columns succeed, forbidden ones fail   | 1     | PASS    |
+| INT-04 | Salon creation via RPC + owner membership                      | 1     | PASS    |
 | INT-05 | Staff CRUD by owner/manager; staff role cannot                 | 2     | NOT RUN |
 | INT-06 | Service CRUD; soft delete keeps history                        | 2     | NOT RUN |
 | INT-07 | Staff-service assignment (same salon only)                     | 2     | NOT RUN |
@@ -109,41 +109,41 @@ Phase = the phase that implements the test. Status = state at the time of writin
 
 ### 3.5 Security (Group H) — real sessions per role
 
-| ID     | Scenario                                                              | Phase | Status  |
-| ------ | --------------------------------------------------------------------- | ----- | ------- |
-| SEC-01 | Salon A cannot read Salon B's private data (members, exceptions, CRM) | 1–2   | NOT RUN |
-| SEC-02 | Salon A cannot modify Salon B's services/staff/hours                  | 2     | NOT RUN |
-| SEC-03 | Salon A cannot view Salon B's appointments                            | 2     | NOT RUN |
-| SEC-04 | Staff role cannot perform manager/owner actions                       | 2     | NOT RUN |
-| SEC-05 | Customers cannot read other customers' profiles or bookings           | 1–2   | NOT RUN |
-| SEC-06 | Non-admins cannot call admin RPCs or read admin tables                | 1, 6  | NOT RUN |
-| SEC-07 | Direct PostgREST calls with anon/user keys cannot bypass RLS          | 1     | NOT RUN |
-| SEC-08 | Storage paths enforce tenant/customer ownership; signed URLs expire   | 2, 4  | NOT RUN |
-| SEC-09 | RPCs ignore spoofed ids, prices, statuses                             | 2     | NOT RUN |
-| SEC-10 | Privilege escalation via `profiles`/`platform_roles` updates rejected | 1     | NOT RUN |
+| ID     | Scenario                                                              | Phase | Status               |
+| ------ | --------------------------------------------------------------------- | ----- | -------------------- |
+| SEC-01 | Salon A cannot read Salon B's private data (members, exceptions, CRM) | 1–2   | PASS (Phase 1 scope) |
+| SEC-02 | Salon A cannot modify Salon B's services/staff/hours                  | 2     | NOT RUN              |
+| SEC-03 | Salon A cannot view Salon B's appointments                            | 2     | NOT RUN              |
+| SEC-04 | Staff role cannot perform manager/owner actions                       | 2     | NOT RUN              |
+| SEC-05 | Customers cannot read other customers' profiles or bookings           | 1–2   | PASS (Phase 1 scope) |
+| SEC-06 | Non-admins cannot call admin RPCs or read admin tables                | 1, 6  | PASS (Phase 1 scope) |
+| SEC-07 | Direct PostgREST calls with anon/user keys cannot bypass RLS          | 1     | PASS                 |
+| SEC-08 | Storage paths enforce tenant/customer ownership; signed URLs expire   | 2, 4  | NOT RUN              |
+| SEC-09 | RPCs ignore spoofed ids, prices, statuses                             | 2     | NOT RUN              |
+| SEC-10 | Privilege escalation via `profiles`/`platform_roles` updates rejected | 1     | PASS                 |
 
 ### 3.6 Web E2E (Playwright)
 
 **A — Authentication (Phase 1)**
 
-| ID      | Scenario                                        | Expected                                     | Status  |
-| ------- | ----------------------------------------------- | -------------------------------------------- | ------- |
-| AUTH-01 | Register as a customer (confirm via email link) | account active, lands on account page        | NOT RUN |
-| AUTH-02 | Register as a salon owner                       | lands on dashboard onboarding                | NOT RUN |
-| AUTH-03 | Sign in                                         | session established, user menu visible       | NOT RUN |
-| AUTH-04 | Sign out                                        | session cleared; protected pages redirect    | NOT RUN |
-| AUTH-05 | Invalid credentials                             | translated error, no session                 | NOT RUN |
-| AUTH-06 | Duplicate email                                 | neutral message; still one account           | NOT RUN |
-| AUTH-07 | Password reset via email link                   | new password works, old one fails            | NOT RUN |
-| AUTH-08 | Session persistence (reload, new tab)           | still signed in                              | NOT RUN |
-| AUTH-09 | Unauthorized route access                       | redirect to sign-in, then back after sign-in | NOT RUN |
-| AUTH-10 | Role-based navigation (owner vs customer)       | dashboard entry only for salon members       | NOT RUN |
+| ID      | Scenario                                        | Expected                                     | Status |
+| ------- | ----------------------------------------------- | -------------------------------------------- | ------ |
+| AUTH-01 | Register as a customer (confirm via email link) | account active, lands on account page        | PASS   |
+| AUTH-02 | Register as a salon owner                       | lands on dashboard onboarding                | PASS   |
+| AUTH-03 | Sign in                                         | session established, user menu visible       | PASS   |
+| AUTH-04 | Sign out                                        | session cleared; protected pages redirect    | PASS   |
+| AUTH-05 | Invalid credentials                             | translated error, no session                 | PASS   |
+| AUTH-06 | Duplicate email                                 | neutral message; still one account           | PASS   |
+| AUTH-07 | Password reset via email link                   | new password works, old one fails            | PASS   |
+| AUTH-08 | Session persistence (reload, new tab)           | still signed in                              | PASS   |
+| AUTH-09 | Unauthorized route access                       | redirect to sign-in, then back after sign-in | PASS   |
+| AUTH-10 | Role-based navigation (owner vs customer)       | dashboard entry only for salon members       | PASS   |
 
 **B — Salon onboarding (Phase 4; ONB-01 in Phase 1)**
 
 | ID     | Scenario                                        | Phase | Status  |
 | ------ | ----------------------------------------------- | ----- | ------- |
-| ONB-01 | Create a salon (name, audience, category, city) | 1     | NOT RUN |
+| ONB-01 | Create a salon (name, audience, category, city) | 1     | PASS    |
 | ONB-02 | Business information (description, contacts)    | 4     | NOT RUN |
 | ONB-03 | Select salon categories                         | 4     | NOT RUN |
 | ONB-04 | Select city and neighborhood                    | 4     | NOT RUN |
@@ -161,7 +161,7 @@ Phase = the phase that implements the test. Status = state at the time of writin
 
 | ID     | Scenario                        | Phase | Status  |
 | ------ | ------------------------------- | ----- | ------- |
-| MKT-01 | Homepage renders (3 languages)  | 1     | NOT RUN |
+| MKT-01 | Homepage renders (3 languages)  | 1     | PASS    |
 | MKT-02 | Search by city                  | 3     | NOT RUN |
 | MKT-03 | Search by service               | 3     | NOT RUN |
 | MKT-04 | Filter by salon type / audience | 3     | NOT RUN |
@@ -190,22 +190,22 @@ Phase = the phase that implements the test. Status = state at the time of writin
 
 **K — Languages & RTL (Phase 1, extended every phase)**
 
-| ID      | Scenario                                                      | Status  |
-| ------- | ------------------------------------------------------------- | ------- |
-| I18N-01 | Each critical page renders in ar/fr/en with translated text   | NOT RUN |
-| I18N-02 | `lang` and `dir` attributes correct (`ar` → `rtl`)            | NOT RUN |
-| I18N-03 | Navigation and layout mirror in Arabic                        | NOT RUN |
-| I18N-04 | Forms and validation messages translated                      | NOT RUN |
-| I18N-05 | Dates and numbers localised (Latin digits for ar-MA)          | NOT RUN |
-| I18N-06 | No untranslated visible text (catalogue + DOM scan)           | NOT RUN |
-| I18N-07 | No horizontal overflow in any language                        | NOT RUN |
-| I18N-08 | Language preference persists (cookie; profile when signed in) | NOT RUN |
+| ID      | Scenario                                                      | Status |
+| ------- | ------------------------------------------------------------- | ------ |
+| I18N-01 | Each critical page renders in ar/fr/en with translated text   | PASS   |
+| I18N-02 | `lang` and `dir` attributes correct (`ar` → `rtl`)            | PASS   |
+| I18N-03 | Navigation and layout mirror in Arabic                        | PASS   |
+| I18N-04 | Forms and validation messages translated                      | PASS   |
+| I18N-05 | Dates and numbers localised (Latin digits for ar-MA)          | PASS   |
+| I18N-06 | No untranslated visible text (catalogue + DOM scan)           | PASS   |
+| I18N-07 | No horizontal overflow in any language                        | PASS   |
+| I18N-08 | Language preference persists (cookie; profile when signed in) | PASS   |
 
-**L — Responsive (Phase 1, extended):** RESP-01…06 = critical pages at 360, 390, 430, 768, 1024, 1440 px with no horizontal overflow and usable navigation; RESP-07 forms; RESP-08 dialogs/menus; RESP-09 dashboard tables (Phase 4); RESP-10 RTL at 360 px. Screenshots kept for regressions. Status: NOT RUN.
+**L — Responsive (Phase 1, extended):** RESP-01…06 = critical pages at 360, 390, 430, 768, 1024, 1440 px with no horizontal overflow and usable navigation; RESP-07 forms; RESP-08 dialogs/menus; RESP-09 dashboard tables (Phase 4); RESP-10 RTL at 360 px. Screenshots kept for regressions. Status: RESP-01…06 and RESP-10 PASS (Phase 1, public + signed-in pages); RESP-07…09 NOT RUN.
 
-**M — Accessibility (Phase 1, extended):** A11Y-01 keyboard navigation · A11Y-02 visible focus · A11Y-03 form labels · A11Y-04 accessible names · A11Y-05 colour contrast (axe) · A11Y-06 dialog semantics · A11Y-07 landmarks/headings · A11Y-08 touch targets ≥ 44 px. Status: NOT RUN.
+**M — Accessibility (Phase 1, extended):** A11Y-01 keyboard navigation · A11Y-02 visible focus · A11Y-03 form labels · A11Y-04 accessible names · A11Y-05 colour contrast (axe) · A11Y-06 dialog semantics · A11Y-07 landmarks/headings · A11Y-08 touch targets ≥ 44 px. Status: A11Y-01…05, A11Y-07, A11Y-08 PASS (Phase 1); A11Y-06 NOT RUN (no dialogs yet).
 
-**N — Errors & recovery (Phase 1 partial, then each phase):** ERR-01 network offline · ERR-02 Supabase unavailable · ERR-03 invalid server response · ERR-04 expired session · ERR-05 upload failure · ERR-06 constraint violation surfaced as message · ERR-07 duplicate submission · ERR-08 empty states · ERR-09 invalid URL → localised 404 · ERR-10 unauthorized API request. User input is never silently lost. Status: NOT RUN.
+**N — Errors & recovery (Phase 1 partial, then each phase):** ERR-01 network offline · ERR-02 Supabase unavailable · ERR-03 invalid server response · ERR-04 expired session · ERR-05 upload failure · ERR-06 constraint violation surfaced as message · ERR-07 duplicate submission · ERR-08 empty states · ERR-09 invalid URL → localised 404 · ERR-10 unauthorized API request. User input is never silently lost. Status: ERR-09 PASS (Phase 1); the others NOT RUN.
 
 ### 3.7 Mobile E2E (Phase 5, Maestro)
 
