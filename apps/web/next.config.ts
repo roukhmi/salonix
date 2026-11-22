@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   // Internal packages are TypeScript sources without a build step (AD-04).
-  transpilePackages: ["@salonix/validation", "@salonix/domain", "@salonix/types"],
+  transpilePackages: ["@salonix/validation", "@salonix/domain", "@salonix/types", "@salonix/api"],
   turbopack: {
     rules: {
       "*.css": {
