@@ -4,7 +4,7 @@
 -- (sent / skipped final; failed retries after 2^attempts minutes up to 5 attempts, then stays
 -- failed); service role only. docs/database/phase-2-contracts.md §4.7.
 begin;
-select plan(35);
+select plan(36);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('21000000-0000-4000-8000-000000000001', 'db-ntf-03-c@salonix.test', '{"locale": "ar"}'),
@@ -136,25 +136,28 @@ select throws_ok($$ select public.complete_notification_delivery(999999, 'sent')
 
 -- ---------------------------------------------------------------------------------------------
 -- Stale 'sending' rows (the worker crashed after claiming): reclaimed once updated_at is more than
--- 10 minutes old, counting as an attempt, never beyond 5 attempts. The rows are inserted with a
--- backdated updated_at (an update would be re-stamped by the updated_at trigger).
+-- 10 minutes old, counting as an attempt, never beyond 5 attempts; a stale row that already used
+-- its 5 attempts ends as failed. The rows are inserted with a backdated updated_at (an update
+-- would be re-stamped by the updated_at trigger).
 -- ---------------------------------------------------------------------------------------------
 reset role;
 insert into public.notifications (id, user_id, type, payload) values
   ('21000000-0000-4000-8000-0000000000e8', '21000000-0000-4000-8000-000000000001', 'booking_requested', '{"k": 8}'),
   ('21000000-0000-4000-8000-0000000000e9', '21000000-0000-4000-8000-000000000001', 'booking_requested', '{"k": 9}'),
-  ('21000000-0000-4000-8000-0000000000ea', '21000000-0000-4000-8000-000000000001', 'booking_requested', '{"k": 10}');
+  ('21000000-0000-4000-8000-0000000000ea', '21000000-0000-4000-8000-000000000001', 'booking_requested', '{"k": 10}'),
+  ('21000000-0000-4000-8000-0000000000eb', '21000000-0000-4000-8000-000000000001', 'booking_requested', '{"k": 11}');
 insert into public.notification_deliveries (id, notification_id, channel, status, attempts, next_attempt_at, updated_at)
 overriding system value values
   (9008, '21000000-0000-4000-8000-0000000000e8', 'email', 'sending', 2, now() - interval '30 minutes', now() - interval '11 minutes'),
   (9009, '21000000-0000-4000-8000-0000000000e9', 'email', 'sending', 1, now() - interval '30 minutes', now() - interval '5 minutes'),
-  (9010, '21000000-0000-4000-8000-0000000000ea', 'email', 'sending', 5, now() - interval '30 minutes', now() - interval '1 hour');
+  (9010, '21000000-0000-4000-8000-0000000000ea', 'email', 'sending', 5, now() - interval '30 minutes', now() - interval '11 minutes'),
+  (9011, '21000000-0000-4000-8000-0000000000eb', 'email', 'sending', 5, now() - interval '30 minutes', now() - interval '5 minutes');
 set local role service_role;
 
 select results_eq(
   $$ select delivery_id, attempts::integer, payload from public.claim_notification_deliveries() $$,
   $$ values (9008::bigint, 3, '{"k": 8}'::jsonb) $$,
-  'DB-NTF-03 a sending row untouched for more than 10 minutes is reclaimed (attempt 3); a recent one is not');
+  'DB-NTF-03 a sending row untouched for more than 10 minutes is reclaimed (attempt 3); recent and exhausted ones are not returned');
 
 select results_eq(
   $$ select status::text, attempts::integer, updated_at = now() from public.notification_deliveries where id = 9008 $$,
@@ -162,9 +165,14 @@ select results_eq(
   'DB-NTF-03 the reclaim counts as an attempt and starts a new 10-minute lease (updated_at refreshed)');
 
 select results_eq(
-  $$ select id, status::text, attempts::integer from public.notification_deliveries where id in (9009, 9010) order by id $$,
-  $$ values (9009::bigint, 'sending'::text, 1), (9010::bigint, 'sending'::text, 5) $$,
-  'DB-NTF-03 a fresh sending row and one that used its 5 attempts are left alone (never a 6th attempt)');
+  $$ select status::text, attempts::integer, last_error, next_attempt_at from public.notification_deliveries where id = 9010 $$,
+  $$ values ('failed'::text, 5, 'worker did not complete'::text, null::timestamptz) $$,
+  'DB-NTF-03 a stale sending row that used its 5 attempts becomes failed for good (worker did not complete), never a 6th attempt');
+
+select results_eq(
+  $$ select id, status::text, attempts::integer from public.notification_deliveries where id in (9009, 9011) order by id $$,
+  $$ values (9009::bigint, 'sending'::text, 1), (9011::bigint, 'sending'::text, 5) $$,
+  'DB-NTF-03 sending rows updated less than 10 minutes ago are left alone (the worker may still be sending)');
 
 select lives_ok($$ select public.complete_notification_delivery(9008, 'sent', null, 'msg-9008') $$,
   'DB-NTF-03 a reclaimed delivery is completed normally');

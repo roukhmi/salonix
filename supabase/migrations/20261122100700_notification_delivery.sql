@@ -60,7 +60,9 @@ revoke all on function private.enqueue_due_reminders() from public;
 -- attempts left, once next_attempt_at is reached — plus stale 'sending' rows whose worker crashed
 -- (updated_at more than 10 minutes old; the reclaim counts as an attempt and never goes beyond
 -- 5 attempts). Locked with skip locked, moved to 'sending' with attempts + 1 (updated_at is
--- refreshed by trigger, which starts a new 10-minute lease).
+-- refreshed by trigger, which starts a new 10-minute lease). A stale 'sending' row that already
+-- used its 5 attempts is not reclaimed: it is marked failed for good ('worker did not complete')
+-- in the same transaction, so nothing stays 'sending' forever.
 -- ---------------------------------------------------------------------------------------------
 create function public.claim_notification_deliveries(p_limit integer default 50)
 returns table (
@@ -80,6 +82,22 @@ set search_path = ''
 as $$
 #variable_conflict use_column
 begin
+  with exhausted as (
+    select d.id
+    from public.notification_deliveries d
+    where d.channel = 'email'
+      and d.status = 'sending'
+      and d.attempts >= 5
+      and d.updated_at < pg_catalog.now() - interval '10 minutes'
+    for update skip locked
+  )
+  update public.notification_deliveries d
+  set status = 'failed',
+      last_error = 'worker did not complete',
+      next_attempt_at = null
+  from exhausted
+  where d.id = exhausted.id;
+
   return query
   with due as (
     select d.id
@@ -175,7 +193,7 @@ end;
 $$;
 
 comment on function public.claim_notification_deliveries(integer) is
-  'Service role only: claims due e-mail deliveries and stale sending rows (worker gone for more than 10 minutes, at most 5 attempts) with skip locked, and marks them sending.';
+  'Service role only: claims due e-mail deliveries and stale sending rows (worker gone for more than 10 minutes, at most 5 attempts) with skip locked, and marks them sending; stale sending rows that used their 5 attempts end as failed (worker did not complete).';
 comment on function public.complete_notification_delivery(bigint, public.delivery_status, text, text) is
   'Service role only: records sent / skipped (final) or failed (retry after 2^attempts minutes, at most 5 attempts). Errors: NOT_FOUND (PT404), INVALID_TRANSITION (PT409).';
 
