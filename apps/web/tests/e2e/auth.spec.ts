@@ -14,9 +14,19 @@ const fr = M.fr;
 
 /** All authentication tests need the local Supabase stack (CI). */
 test.describe("Authentication", { tag: "@db" }, () => {
+  /**
+   * A Supabase session cookie: `sb-<ref>-auth-token`, possibly chunked (`.0`, `.1`). Sign-up also
+   * stores `sb-<ref>-auth-token-code-verifier` (PKCE), which is not a session.
+   */
   async function hasAuthCookie(page: Page) {
     const cookies = await page.context().cookies();
-    return cookies.some((cookie) => cookie.name.startsWith("sb-"));
+    return cookies.some((cookie) => /^sb-.+-auth-token(\.\d+)?$/.test(cookie.name));
+  }
+
+  /** Behavioural check: without a session, the account page sends the visitor to sign-in. */
+  async function expectSignedOut(page: Page) {
+    await page.goto("/fr/account");
+    await expect(page).toHaveURL(/\/fr\/sign-in\?next=%2Ffr%2Faccount$/);
   }
 
   async function fillSignUp(page: Page, email: string, fullName: string) {
@@ -40,7 +50,9 @@ test.describe("Authentication", { tag: "@db" }, () => {
     await fillSignUp(page, email, "Salma Test");
     await expect(page.getByTestId("sign-up-success")).toBeVisible();
     await expect(page.getByTestId("sign-up-success")).toContainText(fr.auth.signUp.successTitle);
+    // Not signed in until the email is confirmed.
     expect(await hasAuthCookie(page)).toBe(false);
+    await expectSignedOut(page);
 
     await page.goto(await waitForAuthLink(email, "email", since));
     await expect(page).toHaveURL(/\/fr\/account$/);
@@ -136,6 +148,7 @@ test.describe("Authentication", { tag: "@db" }, () => {
     await expect(page.getByTestId("sign-up-success")).toContainText(fr.auth.signUp.successTitle);
     expect(await usersWithEmail(existing.email)).toEqual([existing.id]);
     expect(await hasAuthCookie(page)).toBe(false);
+    await expectSignedOut(page);
   });
 
   test("AUTH-07 password reset by email: the new password works, the old one fails", async ({
