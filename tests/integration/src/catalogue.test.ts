@@ -475,8 +475,10 @@ describe("INT-07 staff-service assignment (same salon only)", () => {
       .select("action")
       .eq("entity_id", salon.id)
       .in("action", ["salon.published", "salon.unpublished"]);
-    expect(audit.data?.map((row) => row.action)).toContain("salon.published");
-    expect(audit.data?.map((row) => row.action)).toContain("salon.unpublished");
+    // publish, (idempotent publish: no row), unpublish, publish again — contract §9.9.
+    const actions = (audit.data ?? []).map((row) => row.action);
+    expect(actions.filter((action) => action === "salon.published")).toHaveLength(2);
+    expect(actions.filter((action) => action === "salon.unpublished")).toHaveLength(1);
 
     // An inactive staff member no longer counts.
     await owner.client.rpc("unpublish_salon", { p_salon_id: salon.id });
@@ -679,7 +681,7 @@ describe("INT-08 working hours CRUD", () => {
     const weekday = isoWeekday(day);
     const fixture = await setupSalon({
       label: "int08-slots",
-      staff: [{ name: "Toute la journée" }, { name: "Matin" }],
+      staff: [{ name: "Toute la journée" }, { name: "Matin" }, { name: "Autre jour" }],
       services: [{ name: "Coupe", durationMinutes: 30 }],
       hours: [
         { weekday, opensAt: "09:00", closesAt: "12:00" },
@@ -697,6 +699,15 @@ describe("INT-08 working hours CRUD", () => {
       ends_at: "15:00",
     });
     expect(hours.error).toBeNull();
+    const otherDay = nth(fixture.staff, 2);
+    const otherDayHours = await fixture.owner.client.from("staff_hours").insert({
+      salon_id: fixture.salon.id,
+      staff_id: otherDay.id,
+      weekday: (weekday % 7) + 1,
+      starts_at: "09:00",
+      ends_at: "16:00",
+    });
+    expect(otherDayHours.error).toBeNull();
     await publish(fixture.owner.client, fixture.salon.id);
 
     const slots = await slotsOk(anonClient(), {
@@ -726,6 +737,8 @@ describe("INT-08 working hours CRUD", () => {
     expect(times(morning.id)).toEqual(
       expected(["10:00", "10:30", "11:00", "11:30", "14:00", "14:30"]),
     );
+    // Hours on other weekdays only: off that day (no fallback to the salon's hours).
+    expect(times(otherDay.id)).toEqual([]);
 
     // The next day has no hours at all.
     const closed = await slotsOk(anonClient(), {

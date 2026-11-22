@@ -207,8 +207,20 @@ describe("CON-04 the same request ×5 with the same idempotency key", () => {
   });
 });
 
+/** Active (confirmed, or pending not expired) bookings of a customer, any salon. */
+async function activeOfCustomer(customerId: string) {
+  return sql<{ id: string; staff_id: string; start_at: Date }>(
+    `select id::text as id, staff_id::text as staff_id, start_at
+       from public.bookings
+      where customer_id = $1
+        and (status = 'confirmed' or (status = 'pending' and expires_at > now()))
+      order by start_at`,
+    [customerId],
+  );
+}
+
 describe("CON-05 double submit without a key", () => {
-  it("CON-05 the per-customer lock keeps one booking per slot and the active limit exact", async () => {
+  it("CON-05 the per-customer lock: one booking, the duplicate gets OVERLAPPING_BOOKING; the active limit stays exact", async () => {
     const day = localDate(2);
     const fixture = await setupSalon({ label: "con05", settings: { booking_mode: "automatic" } });
     const staff = nth(fixture.staff, 0);
@@ -219,7 +231,9 @@ describe("CON-05 double submit without a key", () => {
         createBooking(customer.client, request(fixture, at(day, "10:00"), { staffId: staff.id })),
       ),
     );
-    expect(tally(twice.map(outcome))).toEqual({ ok: 1, SLOT_UNAVAILABLE: 1 });
+    expect(tally(twice.map(outcome))).toEqual({ ok: 1, OVERLAPPING_BOOKING: 1 });
+    for (const result of twice) if (result.error) expectRpcError(result, "OVERLAPPING_BOOKING");
+    expect(await activeOfCustomer(customer.id)).toHaveLength(1);
 
     // Five different slots at once: the limit of 3 active future bookings holds exactly.
     const other = await createCustomer("con05-burst");
@@ -240,7 +254,7 @@ describe("CON-05 double submit without a key", () => {
     expect(await overlappingActivePairs([staff.id])).toBe(0);
   });
 
-  it("CON-05 'any staff' double submit: serialised, never two bookings on one staff member", async () => {
+  it("CON-05 'any staff' double submit: exactly one booking, the other OVERLAPPING_BOOKING (never two overlapping bookings for one customer)", async () => {
     const day = localDate(2);
     const fixture = await setupSalon({
       label: "con05-any",
@@ -248,19 +262,18 @@ describe("CON-05 double submit without a key", () => {
       settings: { booking_mode: "automatic" },
     });
     const customer = await createCustomer("con05-any");
-    const twice = await Promise.all(
-      [1, 2].map(() => createBooking(customer.client, request(fixture, at(day, "10:00")))),
-    );
-    const outcomes = tally(twice.map(outcome));
-    // The contract has no per-customer overlap rule: the second request may take the other staff
-    // member. What must hold is the per-staff invariant (and the observation is reported).
-    console.info(`CON-05 'any staff' double submit without a key: ${JSON.stringify(outcomes)}`);
-    for (const result of twice) {
-      if (result.error) expectRpcError(result, "SLOT_UNAVAILABLE");
+    // Two rounds (a third would meet TOO_MANY_PENDING first: 3 active bookings at this salon).
+    for (const time of ["10:00", "12:00"]) {
+      const twice = await Promise.all(
+        [1, 2].map(() => createBooking(customer.client, request(fixture, at(day, time)))),
+      );
+      expect(tally(twice.map(outcome)), time).toEqual({ ok: 1, OVERLAPPING_BOOKING: 1 });
+      for (const result of twice) if (result.error) expectRpcError(result, "OVERLAPPING_BOOKING");
     }
-    const winners = twice.flatMap((result) => (result.data ? [result.data.staff_id] : []));
-    expect(new Set(winners).size).toBe(winners.length);
-    expect(winners.length).toBeGreaterThanOrEqual(1);
+    const mine = await activeOfCustomer(customer.id);
+    expect(mine.map((row) => row.start_at.toISOString())).toEqual(
+      ["10:00", "12:00"].map((time) => at(day, time).toISOString()),
+    );
     expect(await overlappingActivePairs(fixture.staff.map((member) => member.id))).toBe(0);
   });
 });

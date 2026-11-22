@@ -263,6 +263,8 @@ describe("SEC-04 the staff role cannot perform manager/owner actions", () => {
     expect(visible.data?.map((row) => row.id).sort()).toEqual([pending.id, confirmed.id].sort());
 
     expectRpcError(await transition(staff, pending.id, "confirmed"), "NOT_AUTHORIZED", "approve");
+    // Even asking for the current status is refused to plain staff (contract §9.8).
+    expectRpcError(await transition(staff, pending.id, "pending"), "NOT_AUTHORIZED", "same status");
     expectRpcError(
       await transition(staff, pending.id, "rejected", "Non"),
       "NOT_AUTHORIZED",
@@ -678,14 +680,23 @@ describe("SEC-09 RPCs ignore spoofed ids, prices and statuses", () => {
       total_duration_minutes: 40,
     });
 
-    // Foreign ids.
+    // Foreign ids (at a time the customer has free: overlap is checked before the staff).
+    const free = at(day, "12:00");
     expectRpcError(
-      await createBooking(customer.client, { ...valid, staffId: nth(other.staff, 0).id }),
+      await createBooking(customer.client, {
+        ...valid,
+        startAt: free,
+        staffId: nth(other.staff, 0).id,
+      }),
       "STAFF_NOT_ELIGIBLE",
       "another salon's staff",
     );
     expectRpcError(
-      await createBooking(customer.client, { ...valid, serviceIds: [nth(other.services, 0).id] }),
+      await createBooking(customer.client, {
+        ...valid,
+        startAt: free,
+        serviceIds: [nth(other.services, 0).id],
+      }),
       "SERVICE_NOT_AVAILABLE",
       "another salon's service",
     );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookOk, transition, transitionOk } from "./helpers/booking";
+import { bookOk, salonBookOk, transition, transitionOk } from "./helpers/booking";
 import { backdateBookingCreation, makePendingOverdue, moveBooking, sql } from "./helpers/db";
 import { createCustomer, loginOf, nth, publish, setupSalon } from "./helpers/salon";
 import {
@@ -326,6 +326,16 @@ describe("INT-19 notification rows + outbox rows per event", () => {
     await moveBooking(missed.booking.id, at(localDate(-1), "12:00"));
     await transitionOk(fixture.owner.client, missed.booking.id, "no_show");
     expect(await typesOf(missed.booking.id)).toEqual(beforeNoShow);
+
+    // A booking entered by the salon notifies nobody (contract §9.5), customer or salon.
+    const walkIn = await salonBookOk(fixture.owner.client, {
+      salonId: fixture.salon.id,
+      serviceIds: [nth(fixture.services, 0).id],
+      startAt: at(day, "15:00"),
+      staffId: assigned.id,
+      clientName: "Client au comptoir",
+    });
+    expect(await notificationsOf(walkIn.id)).toEqual([]);
   });
 
   it("INT-19 reminders: 2 h before and 24 h before (only for bookings made earlier), once per kind, confirmed bookings only", async () => {

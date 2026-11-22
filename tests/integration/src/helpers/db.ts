@@ -88,3 +88,28 @@ export async function backdateBookingCreation(bookingId: string, createdAt: Date
   ]);
   if (rows.length !== 1) throw new Error(`booking ${bookingId} not found`);
 }
+
+/**
+ * Test hygiene for the shared CI database: marks the e-mail outbox rows still queued for test users
+ * (`int+…@salonix.test`) as skipped once a suite has asserted them. The deliver-notifications worker
+ * drains the queue oldest first, 50 rows per call, so hundreds of leftover test e-mails would
+ * otherwise sit in front of the rows a later suite (INT-20) queues and expects to be sent.
+ */
+export async function skipQueuedTestEmails(): Promise<number> {
+  const rows = await sql<{ skipped: number }>(
+    `with skipped as (
+       update public.notification_deliveries d
+          set status = 'skipped',
+              next_attempt_at = null,
+              last_error = 'integration test cleanup: not sent'
+         from public.notifications n
+         join auth.users u on u.id = n.user_id
+        where d.notification_id = n.id
+          and d.status = 'pending'
+          and u.email like 'int+%@salonix.test'
+       returning d.id
+     )
+     select count(*)::int as skipped from skipped`,
+  );
+  return rows[0]?.skipped ?? 0;
+}

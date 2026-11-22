@@ -20,6 +20,7 @@ import { makePendingOverdue, moveBooking, sql } from "./helpers/db";
 import {
   ALL_DAY_HOURS,
   addService,
+  assign,
   createCustomer,
   loginOf,
   nth,
@@ -369,6 +370,13 @@ describe("INT-10 booking creation, automatic mode → confirmed", () => {
       .from("services")
       .update({ deleted_at: new Date().toISOString() })
       .eq("id", deleted.id);
+    // 30 minutes + 15 minutes of clean-up: the buffer must fit in the working window too (§9.3).
+    const colour = await addService(owner, salonId, {
+      name: "Couleur",
+      durationMinutes: 30,
+      bufferMinutes: 15,
+    });
+    await assign(owner, salonId, a.id, colour.id);
     const closure = await owner.from("availability_exceptions").insert({
       salon_id: salonId,
       kind: "closure",
@@ -453,6 +461,11 @@ describe("INT-10 booking creation, automatic mode → confirmed", () => {
       ["unknown staff", { ...base, staffId: crypto.randomUUID() }, "STAFF_NOT_ELIGIBLE"],
       ["before opening", { ...base, startAt: at(day, "08:00") }, "OUTSIDE_WORKING_HOURS"],
       ["ending after closing", { ...base, startAt: at(day, "18:45") }, "OUTSIDE_WORKING_HOURS"],
+      [
+        "clean-up buffer past closing",
+        { ...base, serviceIds: [colour.id], startAt: at(day, "18:30") },
+        "OUTSIDE_WORKING_HOURS",
+      ],
       ["during a closure", { ...base, startAt: at(day, "14:30") }, "OUTSIDE_WORKING_HOURS"],
       [
         "any staff, before opening",
@@ -576,11 +589,11 @@ describe("INT-10 booking creation, automatic mode → confirmed", () => {
     expect(replay.error).toBeNull();
     expect(replay.data?.id).toBe(first.id);
 
-    // Per salon: another salon still accepts the customer.
+    // Per salon: another salon still accepts the customer (at a time that overlaps nothing).
     await bookOk(customer.client, {
       salonId: other.salon.id,
       serviceIds: [nth(other.services, 0).id],
-      startAt: at(day, "10:00"),
+      startAt: at(day, "16:00"),
     });
 
     // A cancelled booking frees a place; so does an appointment that is no longer in the future.
@@ -589,6 +602,97 @@ describe("INT-10 booking creation, automatic mode → confirmed", () => {
     expectRpcError(await createBooking(customer.client, request("14:00")), "TOO_MANY_PENDING");
     await moveBooking(second.id, at(localDate(-1), "11:00")); // trusted setup: now in the past
     await bookOk(customer.client, request("14:00"));
+  });
+
+  it("INT-10 OVERLAPPING_BOOKING: one customer never holds two overlapping active bookings, at any salon", async () => {
+    const day = localDate(3);
+    const home = await setupSalon({
+      label: "int10-overlap-home",
+      services: [{ name: "Coupe", durationMinutes: 30, bufferMinutes: 15 }],
+      hours: ALL_DAY_HOURS,
+      settings: { booking_mode: "automatic" },
+    });
+    const away = await setupSalon({
+      label: "int10-overlap-away",
+      staff: [{ name: "B1" }, { name: "B2" }],
+      services: [
+        { name: "Brushing", durationMinutes: 30 },
+        { name: "Sur demande", durationMinutes: 30, bookingModeOverride: "manual" },
+      ],
+      settings: { booking_mode: "automatic" },
+    });
+    const customer = await createCustomer("int10-overlap");
+    const homeRequest = (time: string, extra: Partial<CreateBookingInput> = {}) => ({
+      salonId: home.salon.id,
+      serviceIds: [nth(home.services, 0).id],
+      startAt: at(day, time),
+      ...extra,
+    });
+    const awayRequest = (time: string, extra: Partial<CreateBookingInput> = {}) => ({
+      salonId: away.salon.id,
+      serviceIds: [nth(away.services, 0).id],
+      startAt: at(day, time),
+      ...extra,
+    });
+
+    const key = crypto.randomUUID();
+    // [10:00, 10:30) with a 15-minute clean-up buffer (blocked until 10:45).
+    const held = await bookOk(customer.client, homeRequest("10:00", { idempotencyKey: key }));
+    const early = await bookOk(customer.client, homeRequest("08:00")); // home opens around the clock
+
+    const refused: [string, CreateBookingInput][] = [
+      ["same time at another salon", awayRequest("10:00")],
+      ["partial overlap", awayRequest("09:45")],
+      ["same salon (before SLOT_UNAVAILABLE)", homeRequest("10:15")],
+      ["before STAFF_NOT_ELIGIBLE", awayRequest("10:15", { staffId: nth(home.staff, 0).id })],
+      ["before OUTSIDE_WORKING_HOURS (away opens at 09:00)", awayRequest("08:00")],
+    ];
+    for (const [label, input] of refused) {
+      expectRpcError(await createBooking(customer.client, input), "OVERLAPPING_BOOKING", label);
+    }
+
+    // An idempotent replay answers with the stored booking, not with an overlap error.
+    const replay = await createBooking(
+      customer.client,
+      homeRequest("10:00", { idempotencyKey: key }),
+    );
+    expect(replay.error).toBeNull();
+    expect(replay.data?.id).toBe(held.id);
+
+    // BEYOND_BOOKING_HORIZON is checked first (booking moved past the horizon: trusted setup).
+    const farDay = localDate(61);
+    await moveBooking(early.id, at(farDay, "10:00"));
+    expectRpcError(
+      await createBooking(customer.client, {
+        ...awayRequest("10:00"),
+        startAt: at(farDay, "10:00"),
+      }),
+      "BEYOND_BOOKING_HORIZON",
+      "BEYOND_BOOKING_HORIZON before OVERLAPPING_BOOKING",
+    );
+
+    // Back-to-back is not an overlap, and the salon's clean-up buffer is not the customer's time.
+    expect((await bookOk(customer.client, awayRequest("10:30"))).status).toBe("confirmed");
+    // Inactive bookings do not count: a cancelled one…
+    await transitionOk(customer.client, held.id, "cancelled");
+    expect((await bookOk(customer.client, awayRequest("10:00"))).status).toBe("confirmed");
+    // …and a pending request past its expiry; a live one does count.
+    const pending = await bookOk(
+      customer.client,
+      awayRequest("13:00", { serviceIds: [nth(away.services, 1).id] }),
+    );
+    expect(pending.status).toBe("pending");
+    expectRpcError(
+      await createBooking(customer.client, homeRequest("13:00")),
+      "OVERLAPPING_BOOKING",
+      "live pending request",
+    );
+    await makePendingOverdue(pending.id);
+    expect((await bookOk(customer.client, homeRequest("13:00"))).status).toBe("confirmed");
+
+    // Other customers are not affected by this customer's bookings.
+    const someoneElse = await createCustomer("int10-overlap-other");
+    expect((await bookOk(someoneElse.client, awayRequest("10:00"))).status).toBe("confirmed");
   });
 
   it("INT-10 RATE_LIMITED: an 11th creation within an hour is refused; replays still answer", async () => {
@@ -943,26 +1047,61 @@ describe("INT-11 booking creation, manual mode → pending → approval", () => 
     expect(await eventsOf(booking.id)).toHaveLength(2);
   });
 
-  it("INT-11 a service overriding the mode to manual makes requests pending in an automatic salon", async () => {
+  it("INT-11 effective mode: each service's override else the salon's mode; manual if any selected service is manual", async () => {
     const day = localDate(2);
-    const fixture = await setupSalon({
-      label: "int11-override",
-      services: [{ name: "Coupe" }, { name: "Mariée", bookingModeOverride: "manual" }],
-      settings: { booking_mode: "automatic" },
-    });
-    const [plain, manualService] = [nth(fixture.services, 0), nth(fixture.services, 1)];
-    const book = async (label: string, serviceIds: string[], time: string) => {
-      const customer = await createCustomer(`int11-override-${label}`);
+    const book = async (
+      fixture: Awaited<ReturnType<typeof setupSalon>>,
+      label: string,
+      serviceIds: string[],
+      time: string,
+    ) => {
+      const customer = await createCustomer(`int11-mode-${label}`);
       return bookOk(customer.client, {
         salonId: fixture.salon.id,
         serviceIds,
         startAt: at(day, time),
       });
     };
-    expect((await book("auto", [plain.id], "10:00")).status).toBe("confirmed");
-    const manual = await book("manual", [manualService.id], "11:00");
-    expect(manual).toMatchObject({ status: "pending", booking_mode: "manual" });
-    expect((await book("mixed", [plain.id, manualService.id], "13:00")).status).toBe("pending");
+
+    // Automatic salon: a manual override makes the booking a request.
+    const auto = await setupSalon({
+      label: "int11-mode-auto",
+      services: [{ name: "Coupe" }, { name: "Mariée", bookingModeOverride: "manual" }],
+      settings: { booking_mode: "automatic" },
+    });
+    const [plain, manualService] = [nth(auto.services, 0), nth(auto.services, 1)];
+    expect(await book(auto, "auto-plain", [plain.id], "10:00")).toMatchObject({
+      status: "confirmed",
+      booking_mode: "automatic",
+    });
+    expect(await book(auto, "auto-manual", [manualService.id], "11:00")).toMatchObject({
+      status: "pending",
+      booking_mode: "manual",
+    });
+    expect((await book(auto, "auto-mixed", [plain.id, manualService.id], "13:00")).status).toBe(
+      "pending",
+    );
+
+    // Manual salon (lead decision 2026-11-22): an automatic override works on its own, but a
+    // service without override follows the salon, so mixing it with one makes a request.
+    const manual = await setupSalon({
+      label: "int11-mode-manual",
+      services: [{ name: "Express", bookingModeOverride: "automatic" }, { name: "Coupe" }],
+      settings: { booking_mode: "manual" },
+    });
+    const [express, followsSalon] = [nth(manual.services, 0), nth(manual.services, 1)];
+    expect(await book(manual, "manual-auto", [express.id], "10:00")).toMatchObject({
+      status: "confirmed",
+      booking_mode: "automatic",
+      expires_at: null,
+    });
+    expect(await book(manual, "manual-plain", [followsSalon.id], "11:00")).toMatchObject({
+      status: "pending",
+      booking_mode: "manual",
+    });
+    expect(
+      (await book(manual, "manual-mixed", [express.id, followsSalon.id], "13:00")).status,
+    ).toBe("pending");
   });
 
   it("INT-11 the pending expiry is capped at the appointment start", async () => {

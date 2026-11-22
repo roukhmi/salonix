@@ -22,7 +22,7 @@ describe("INT-16 customer history / CRM rows", () => {
 
     const b1 = await book(first, "10:00");
     const b2 = await book(first, "12:00");
-    const b3 = await book(second, "10:00");
+    const b3 = await book(second, "15:00");
     expect(b2.client_profile_id).toBe(b1.client_profile_id);
     expect(b3.client_profile_id).not.toBe(b1.client_profile_id);
 
@@ -82,8 +82,10 @@ describe("INT-16 customer history / CRM rows", () => {
     const w1 = await walkIn("10:00", "Ahmed", "+212600000101");
     const w2 = await walkIn("11:00", "Ahmed B.", "+212600000101");
     expect(w2.client_profile_id).toBe(w1.client_profile_id);
+    // The reused profile keeps its name (contract §9.7).
     expect(await clientProfile(w1.client_profile_id)).toMatchObject({
       customer_id: null,
+      display_name: "Ahmed",
       phone: "+212600000101",
     });
 

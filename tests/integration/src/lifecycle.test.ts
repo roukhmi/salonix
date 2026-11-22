@@ -128,15 +128,19 @@ describe("INT-13 cancellation (customer before/after cutoff; salon with reason)"
     });
     expect((await transitionOk(customer.client, later.id, "cancelled")).status).toBe("cancelled");
 
-    // A pending request inside the window can always be withdrawn.
-    const pending = await bookOk(customer.client, {
+    // A pending request inside the window can always be withdrawn (another customer: one customer
+    // never holds two overlapping bookings).
+    const requester = await createCustomer("int13-cutoff-pending");
+    const pending = await bookOk(requester.client, {
       salonId: fixture.salon.id,
       serviceIds: [nth(fixture.services, 1).id],
       startAt: soon,
       staffId: staffB.id,
     });
     expect(pending.status).toBe("pending");
-    expect((await transitionOk(customer.client, pending.id, "cancelled")).status).toBe("cancelled");
+    expect((await transitionOk(requester.client, pending.id, "cancelled")).status).toBe(
+      "cancelled",
+    );
 
     // The salon still cancels inside the window (with a reason).
     const bySalon = await transitionOk(
