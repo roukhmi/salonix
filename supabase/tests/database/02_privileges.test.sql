@@ -1,7 +1,8 @@
 -- DB-SCH-02: privilege audit. The table, column, function, sequence and schema privileges of anon
--- and authenticated equal docs/security/rls-matrix.md exactly: nothing missing, nothing extra.
+-- and authenticated equal docs/security/rls-matrix.md and docs/database/phase-2-contracts.md §3–4
+-- exactly: nothing missing, nothing extra. service_role (trusted jobs only) is audited too.
 begin;
-select plan(17);
+select plan(27);
 
 -- ---------------------------------------------------------------------------------------------
 -- Table-level privileges (information_schema.role_table_grants lists table-level grants only)
@@ -16,15 +17,26 @@ select set_eq(
     select t as table_name, 'anon' as grantee, 'SELECT' as privilege_type
     from unnest(array[
       'regions', 'cities', 'neighborhoods', 'salon_categories', 'service_categories',
-      'salons', 'salon_category_links', 'services', 'staff_services', 'salon_hours', 'staff_hours'
+      'salons', 'salon_category_links', 'services', 'staff_services', 'salon_hours', 'staff_hours',
+      -- Phase 2
+      'booking_status_transitions', 'media'
     ]) as t
     union all
     select t, 'authenticated', p
-    from unnest(array['regions', 'cities', 'neighborhoods', 'salon_categories', 'service_categories']) as t,
+    from unnest(array[
+      'regions', 'cities', 'neighborhoods', 'salon_categories', 'service_categories',
+      -- Phase 2
+      'notification_preferences'
+    ]) as t,
       unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE']) as p
     union all
     select t, 'authenticated', 'SELECT'
-    from unnest(array['profiles', 'platform_roles', 'salons', 'audit_logs']) as t
+    from unnest(array[
+      'profiles', 'platform_roles', 'salons', 'audit_logs',
+      -- Phase 2
+      'bookings', 'booking_services', 'booking_events', 'booking_status_transitions',
+      'client_salon_profiles', 'notifications'
+    ]) as t
     union all
     select t, 'authenticated', p
     from unnest(array['salon_category_links', 'staff_services']) as t,
@@ -32,7 +44,9 @@ select set_eq(
     union all
     select t, 'authenticated', p
     from unnest(array[
-      'salon_members', 'staff', 'services', 'salon_hours', 'staff_hours', 'availability_exceptions'
+      'salon_members', 'staff', 'services', 'salon_hours', 'staff_hours', 'availability_exceptions',
+      -- Phase 2
+      'client_service_history', 'media'
     ]) as t,
       unnest(array['SELECT', 'DELETE']) as p
   $$,
@@ -118,6 +132,26 @@ select set_eq(
     union all
     select 'availability_exceptions', c, 'authenticated', 'UPDATE'
     from unnest(array['staff_id', 'kind', 'starts_at', 'ends_at', 'note']) as c
+    -- Phase 2 (phase-2-contracts.md §3)
+    union all
+    select 'client_salon_profiles', c, 'authenticated', 'UPDATE'
+    from unnest(array['display_name', 'phone', 'email', 'notes', 'preferences']) as c
+    union all
+    select 'client_service_history', c, 'authenticated', 'INSERT'
+    from unnest(array[
+      'salon_id', 'client_profile_id', 'booking_id', 'staff_id', 'notes', 'shared_with_client'
+    ]) as c
+    union all
+    select 'client_service_history', c, 'authenticated', 'UPDATE'
+    from unnest(array['notes', 'shared_with_client']) as c
+    union all
+    select 'notifications', 'read_at', 'authenticated', 'UPDATE'
+    union all
+    select 'media', c, 'authenticated', 'INSERT'
+    from unnest(array[
+      'bucket', 'object_path', 'salon_id', 'purpose', 'booking_id', 'client_history_id', 'mime_type',
+      'size_bytes', 'width', 'height'
+    ]) as c
   $$,
   'DB-SCH-02 column-level privileges of anon/authenticated/PUBLIC match the RLS matrix'
 );
@@ -154,7 +188,25 @@ select set_eq(
       ('private.is_salon_member(uuid)'::regprocedure::text, 'authenticated'),
       ('private.has_salon_role(uuid, public.salon_member_role[])'::regprocedure::text, 'authenticated'),
       ('private.is_platform_admin()'::regprocedure::text, 'authenticated'),
-      ('public.create_salon(text, public.salon_audience, uuid, uuid[], uuid)'::regprocedure::text, 'authenticated')
+      ('public.create_salon(text, public.salon_audience, uuid, uuid[], uuid)'::regprocedure::text, 'authenticated'),
+      -- Phase 2 RPCs (rls-matrix.md §4)
+      ('public.get_available_slots(uuid, uuid[], date, uuid)'::regprocedure::text, 'anon'),
+      ('public.get_available_slots(uuid, uuid[], date, uuid)'::regprocedure::text, 'authenticated'),
+      ('public.create_booking(uuid, uuid[], timestamptz, uuid, text, uuid, public.booking_source)'::regprocedure::text, 'authenticated'),
+      ('public.create_salon_booking(uuid, uuid[], timestamptz, uuid, text, text, text, uuid)'::regprocedure::text, 'authenticated'),
+      ('public.transition_booking(uuid, public.booking_status, text)'::regprocedure::text, 'authenticated'),
+      ('public.publish_salon(uuid)'::regprocedure::text, 'authenticated'),
+      ('public.unpublish_salon(uuid)'::regprocedure::text, 'authenticated'),
+      -- Phase 2 RLS / storage policy helpers
+      ('private.is_own_client_profile(uuid)'::regprocedure::text, 'authenticated'),
+      ('private.is_booking_salon_member(uuid)'::regprocedure::text, 'authenticated'),
+      ('private.is_shared_client_history(uuid)'::regprocedure::text, 'authenticated'),
+      ('private.can_insert_media(text, text, uuid, public.media_purpose, uuid, uuid)'::regprocedure::text, 'authenticated'),
+      ('private.storage_salon_public_can_read(text)'::regprocedure::text, 'anon'),
+      ('private.storage_salon_public_can_read(text)'::regprocedure::text, 'authenticated'),
+      ('private.storage_salon_public_can_write(text)'::regprocedure::text, 'authenticated'),
+      ('private.storage_private_media_can_read(text)'::regprocedure::text, 'authenticated'),
+      ('private.storage_private_media_can_write(text)'::regprocedure::text, 'authenticated')
   $$,
   'DB-SCH-02 anon/authenticated can execute exactly the RPCs and RLS helpers of the matrix'
 );
@@ -216,6 +268,83 @@ select is_empty(
       and not coalesce('search_path=""' = any (p.proconfig), false)
   $$,
   'DB-SCH-02 every security definer function sets search_path = '''''
+);
+
+-- Phase 2: every function in public/private pins its search_path (definer or not).
+select is_empty(
+  $$
+    select p.oid::regprocedure::text
+    from pg_catalog.pg_proc p
+    join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+    where n.nspname in ('public', 'private')
+      and p.prolang <> (select l.oid from pg_catalog.pg_language l where l.lanname = 'internal')
+      and not exists (
+        select 1 from pg_catalog.pg_depend d
+        where d.classid = 'pg_catalog.pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e'
+      )
+      and not coalesce('search_path=""' = any (p.proconfig), false)
+  $$,
+  'DB-SCH-02 every function in public/private sets search_path = '''''
+);
+
+-- ---------------------------------------------------------------------------------------------
+-- service_role (Edge Functions, test setup): EXECUTE on every public RPC (Supabase default
+-- privileges) and on nothing in private; the outbox RPCs are service-role only.
+-- ---------------------------------------------------------------------------------------------
+select set_eq(
+  $$
+    select p.oid::regprocedure::text
+    from pg_catalog.pg_proc p
+    join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+    where n.nspname in ('public', 'private')
+      and not exists (
+        select 1 from pg_catalog.pg_depend d
+        where d.classid = 'pg_catalog.pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e'
+      )
+      and not (
+        p.prolang = (select l.oid from pg_catalog.pg_language l where l.lanname = 'internal')
+        and exists (
+          select 1 from pg_catalog.pg_range rg where p.prorettype in (rg.rngtypid, rg.rngmultitypid)
+        )
+      )
+      and has_function_privilege('service_role', p.oid, 'EXECUTE')
+  $$,
+  $$
+    values
+      ('public.create_salon(text, public.salon_audience, uuid, uuid[], uuid)'::regprocedure::text),
+      ('public.get_available_slots(uuid, uuid[], date, uuid)'::regprocedure::text),
+      ('public.create_booking(uuid, uuid[], timestamptz, uuid, text, uuid, public.booking_source)'::regprocedure::text),
+      ('public.create_salon_booking(uuid, uuid[], timestamptz, uuid, text, text, text, uuid)'::regprocedure::text),
+      ('public.transition_booking(uuid, public.booking_status, text)'::regprocedure::text),
+      ('public.publish_salon(uuid)'::regprocedure::text),
+      ('public.unpublish_salon(uuid)'::regprocedure::text),
+      ('public.claim_notification_deliveries(integer)'::regprocedure::text),
+      ('public.complete_notification_delivery(bigint, public.delivery_status, text, text)'::regprocedure::text)
+  $$,
+  'DB-SCH-02 service_role can execute exactly the public RPCs (nothing in private)'
+);
+
+select ok(
+  has_function_privilege('service_role', 'public.claim_notification_deliveries(integer)', 'EXECUTE')
+  and has_function_privilege('service_role', 'public.complete_notification_delivery(bigint, public.delivery_status, text, text)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.claim_notification_deliveries(integer)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.claim_notification_deliveries(integer)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.complete_notification_delivery(bigint, public.delivery_status, text, text)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.complete_notification_delivery(bigint, public.delivery_status, text, text)', 'EXECUTE'),
+  'DB-SCH-02 the outbox RPCs are executable by service_role only (routine grant check)'
+);
+
+select is_empty(
+  $$
+    select c.relname::text, p.privilege
+    from pg_catalog.pg_class c
+    join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+    cross join unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE']) as p (privilege)
+    where n.nspname = 'public'
+      and c.relkind in ('r', 'p')
+      and not has_table_privilege('service_role', c.oid, p.privilege)
+  $$,
+  'DB-SCH-02 service_role keeps select/insert/update/delete on every public table (trusted jobs)'
 );
 
 -- ---------------------------------------------------------------------------------------------
@@ -332,6 +461,47 @@ select throws_ok(
   '42501',
   null,
   'DB-SCH-02 anon has no access to availability_exceptions'
+);
+
+-- Phase 2 tables
+select throws_ok(
+  $$ select id from public.bookings limit 1 $$,
+  '42501', null, 'DB-SCH-02 anon has no access to bookings'
+);
+
+select throws_ok(
+  $$ select id from public.client_salon_profiles limit 1 $$,
+  '42501', null, 'DB-SCH-02 anon has no access to client_salon_profiles'
+);
+
+select throws_ok(
+  $$ select id from public.notifications limit 1 $$,
+  '42501', null, 'DB-SCH-02 anon has no access to notifications'
+);
+
+select is(
+  (select count(*)::integer from public.booking_status_transitions),
+  10,
+  'DB-SCH-02 anon reads the booking state machine (reference data)'
+);
+
+reset role;
+
+-- authenticated never writes bookings or the outbox directly (booking-engine.md §3 #3).
+set local role authenticated;
+
+select throws_ok(
+  $$ insert into public.bookings (salon_id, staff_id, client_profile_id, start_at, end_at, blocked_until,
+       status, booking_mode, source, total_duration_minutes)
+     values ('02000000-0000-4000-8000-0000000000a1', '02000000-0000-4000-8000-0000000000b1', gen_random_uuid(),
+       now(), now() + interval '30 minutes', now() + interval '30 minutes', 'confirmed', 'automatic',
+       'marketplace_web', 30) $$,
+  '42501', null, 'DB-SCH-02 authenticated cannot insert bookings directly'
+);
+
+select throws_ok(
+  $$ select id from public.notification_deliveries limit 1 $$,
+  '42501', null, 'DB-SCH-02 authenticated has no access to notification_deliveries'
 );
 
 reset role;
