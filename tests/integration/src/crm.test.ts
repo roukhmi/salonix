@@ -41,11 +41,13 @@ describe("INT-16 customer history / CRM rows", () => {
         group by salon_id order by salon_id`,
       [customer.id],
     );
-    expect(perSalon).toEqual(
+    const bySalon = (a: { salon_id: string }, b: { salon_id: string }) =>
+      a.salon_id < b.salon_id ? -1 : 1;
+    expect([...perSalon].sort(bySalon)).toEqual(
       [
         { salon_id: first.salon.id, n: 1 },
         { salon_id: second.salon.id, n: 1 },
-      ].sort((a, b) => (a.salon_id < b.salon_id ? -1 : 1)),
+      ].sort(bySalon),
     );
 
     // Without a full name the snapshot falls back to the e-mail's local part.
