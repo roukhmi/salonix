@@ -68,11 +68,15 @@ describe("U-DOM-04 booking helpers", () => {
     expect(() => bookingTiming([{ durationMinutes: 12.5, bufferMinutes: 0 }])).toThrow(RangeError);
   });
 
-  it("uses the salon mode unless a service overrides it; manual wins", () => {
+  it("each service follows its override or the salon; manual as soon as one is manual", () => {
     expect(effectiveBookingMode("automatic", [])).toBe("automatic");
     expect(effectiveBookingMode("manual", [null, undefined])).toBe("manual");
+    // An automatic override works on a manual salon…
     expect(effectiveBookingMode("manual", ["automatic"])).toBe("automatic");
+    // …but a second service without override follows the manual salon.
+    expect(effectiveBookingMode("manual", ["automatic", null])).toBe("manual");
     expect(effectiveBookingMode("automatic", ["manual", null])).toBe("manual");
+    expect(effectiveBookingMode("automatic", ["automatic", null])).toBe("automatic");
     expect(effectiveBookingMode("automatic", ["automatic", "manual"])).toBe("manual");
   });
 

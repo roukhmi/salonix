@@ -66,16 +66,18 @@ export function bookingTiming(services: readonly ServiceTiming[]): ServiceTiming
 export type BookingMode = "automatic" | "manual";
 
 /**
- * The salon's mode unless a selected service overrides it; when services disagree, `manual`
- * wins (the salon keeps control). Decides "request" vs "book" wording in the UI.
+ * Same rule as `create_booking` (phase-2-contracts.md §4.3): each selected service follows its
+ * own override, or the salon's mode when it has none; the booking is `manual` as soon as one
+ * selected service is manual. Decides "request" vs "book" wording in the UI.
  */
 export function effectiveBookingMode(
   salonMode: BookingMode,
   serviceOverrides: readonly (BookingMode | null | undefined)[],
 ): BookingMode {
-  const overrides = serviceOverrides.filter((mode): mode is BookingMode => Boolean(mode));
-  if (overrides.length === 0) return salonMode;
-  return overrides.includes("manual") ? "manual" : "automatic";
+  if (serviceOverrides.length === 0) return salonMode;
+  return serviceOverrides.some((override) => (override ?? salonMode) === "manual")
+    ? "manual"
+    : "automatic";
 }
 
 const LOCAL_TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;

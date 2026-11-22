@@ -166,7 +166,7 @@ public.complete_notification_delivery(p_delivery_id bigint, p_status public.deli
 -- execute granted to service_role only
 ```
 
-- Claim: `pending` or retryable `failed` rows with `next_attempt_at <= now()`, plus **stale `sending` rows whose `updated_at` is more than 10 minutes old** (a worker that crashed after claiming; counts as an attempt), channel `email`, `for update skip locked`, sets `status = 'sending'`, `attempts = attempts + 1`. Rows that already used their 5 attempts are not reclaimed.
+- Claim: `pending` or retryable `failed` rows with `next_attempt_at <= now()`, plus **stale `sending` rows whose `updated_at` is more than 10 minutes old** (a worker that crashed after claiming; counts as an attempt), channel `email`, `for update skip locked`, sets `status = 'sending'`, `attempts = attempts + 1`. A stale `sending` row that already used its 5 attempts is not reclaimed: the claim marks it `failed` (final, `last_error = 'worker did not complete'`) so it never stays `sending`.
 - Complete: `sent` / `skipped` are final; `failed` schedules `next_attempt_at = now() + 2^attempts minutes` up to 5 attempts, then stays `failed`.
 
 ## 5. Notifications written by the engine
