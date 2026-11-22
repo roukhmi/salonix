@@ -45,7 +45,7 @@ Database, integration and E2E suites run automatically in GitHub Actions on ever
 
 - [Phase 0 audit](docs/phase-0-audit.md)
 - [Architecture](docs/architecture/overview.md)
-- [Database ERD](docs/database/erd.md) · [Booking engine](docs/database/booking-engine.md)
+- [Database ERD](docs/database/erd.md) · [Booking engine](docs/database/booking-engine.md) · [Phase 2 contracts](docs/database/phase-2-contracts.md)
 - [Security & RLS matrix](docs/security/rls-matrix.md)
 - [Test plan & E2E matrix](docs/testing/test-plan.md)
 - [CI/CD](docs/devops/ci-cd.md)

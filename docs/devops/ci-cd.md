@@ -63,7 +63,7 @@ Compatibility: Netlify's Next.js runtime runs `proxy.ts` at the edge. The proxy 
 
 Per environment: auth site URL and redirect allow-list including `<site>/auth/confirm` (preview wildcard `https://*--salonix.netlify.app/**` for staging), email templates from `supabase/templates`, SMTP, phone/SMS autoconfirm **off** (keeps duplicate sign-ups neutral), pg_cron jobs. After the first migration push to staging or production, run `DB-TZ-01` and `DB-SCH-02` against that database (tz data and default privileges can differ from the local image).
 
-CI starts a minimal stack (`npm run db:start:ci`: no Studio, Storage, Realtime, Edge Runtime, analytics, pooler or postgres-meta) and redacts the keys printed by `supabase start`. Phase 1 E2E therefore must not use uploads; Storage joins the CI stack in Phase 2 with the buckets. Integration tests create `int+…@salonix.test` users (some with admin rights): never run them against a shared environment.
+CI starts a reduced stack (`npm run db:start:ci`: database, Auth, REST, Storage, Edge Runtime and Mailpit; no Studio, imgproxy, Realtime, analytics, pooler or postgres-meta) and redacts the keys printed by `supabase start`. Storage and the Edge Runtime joined in Phase 2 for bucket policies and notification e-mails. Integration tests create `int+…@salonix.test` users (some with admin rights): never run them against a shared environment.
 
 ## 5. Migration workflow
 
