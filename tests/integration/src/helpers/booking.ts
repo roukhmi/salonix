@@ -65,6 +65,10 @@ export function tally(outcomes: string[]): Record<string, number> {
 
 export const iso = (instant: Date | string) => new Date(instant).toISOString();
 
+/** Dates are sent as UTC ISO strings; strings are sent verbatim (e.g. an explicit `+01:00` form). */
+const instantArg = (instant: Date | string) =>
+  typeof instant === "string" ? instant : instant.toISOString();
+
 export interface CreateBookingInput {
   salonId: string;
   serviceIds: string[];
@@ -79,7 +83,7 @@ export function createBookingArgs(input: CreateBookingInput) {
   return {
     p_salon_id: input.salonId,
     p_service_ids: input.serviceIds,
-    p_start_at: iso(input.startAt),
+    p_start_at: instantArg(input.startAt),
     ...(input.staffId !== undefined && input.staffId !== null ? { p_staff_id: input.staffId } : {}),
     ...(input.note !== undefined && input.note !== null ? { p_customer_note: input.note } : {}),
     ...(input.idempotencyKey ? { p_idempotency_key: input.idempotencyKey } : {}),
@@ -116,7 +120,7 @@ export function createSalonBooking(client: Client, input: SalonBookingInput) {
   return client.rpc("create_salon_booking", {
     p_salon_id: input.salonId,
     p_service_ids: input.serviceIds,
-    p_start_at: iso(input.startAt),
+    p_start_at: instantArg(input.startAt),
     p_staff_id: input.staffId,
     p_client_name: input.clientName,
     ...(input.clientPhone ? { p_client_phone: input.clientPhone } : {}),

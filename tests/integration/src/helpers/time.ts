@@ -60,6 +60,26 @@ export function nextGridStart(
   return at(local.date, hhmm(aligned), timeZone);
 }
 
+/**
+ * A start soon after now for salons open 00:00–23:59 every day (`ALL_DAY_HOURS`): the first grid
+ * start at or after `now + minutesFromNow` whose `[start, start + duration)` stays inside the local
+ * day, else 00:00 the next day. Lets tests book near "now" whatever time CI runs.
+ */
+export function soonStart(
+  minutesFromNow: number,
+  intervalMinutes: number,
+  durationMinutes: number,
+  timeZone = SALON_TZ,
+): Date {
+  const start = nextGridStart(minutesFromNow, intervalMinutes, timeZone);
+  const local = utcToZoned(start, timeZone);
+  const [hours, minutes] = local.time.split(":").map(Number);
+  if ((hours ?? 0) * 60 + (minutes ?? 0) + durationMinutes > 23 * 60 + 59) {
+    return at(addDays(local.date, 1), "00:00", timeZone);
+  }
+  return start;
+}
+
 /** `HH:MM` for a minute of the day. */
 export function hhmm(minuteOfDay: number): string {
   const pad = (n: number) => String(n).padStart(2, "0");

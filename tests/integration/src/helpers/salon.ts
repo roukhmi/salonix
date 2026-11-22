@@ -89,6 +89,13 @@ export const EVERY_DAY_9_TO_19: HoursSpec[] = [1, 2, 3, 4, 5, 6, 7].map((weekday
   closesAt: "19:00",
 }));
 
+/** Open around the clock (00:00–23:59, overnight opening is not supported in v1). */
+export const ALL_DAY_HOURS: HoursSpec[] = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+  weekday,
+  opensAt: "00:00",
+  closesAt: "23:59",
+}));
+
 function fail(step: string, error: { message: string; code?: string } | null): never {
   throw new Error(`fixture ${step} failed: ${error?.code ?? ""} ${error?.message ?? "no data"}`);
 }
@@ -275,6 +282,12 @@ export async function setupSalon(options: SalonOptions = {}): Promise<SalonFixtu
     salon = await publish(owner.client, created.id);
   }
   return { salon, owner, managers, staff, services };
+}
+
+/** The login of a staff member created with `account: true`. */
+export function loginOf(member: StaffMember): TestUser {
+  if (!member.user) throw new Error(`staff ${member.id} has no login`);
+  return member.user;
 }
 
 /** The `index`-th element or a thrown error (keeps `noUncheckedIndexedAccess` honest). */

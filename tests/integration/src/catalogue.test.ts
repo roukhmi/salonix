@@ -9,6 +9,7 @@ import {
   assign,
   createCustomer,
   nth,
+  publish,
   setupSalon,
 } from "./helpers/salon";
 import {
@@ -696,7 +697,7 @@ describe("INT-08 working hours CRUD", () => {
       ends_at: "15:00",
     });
     expect(hours.error).toBeNull();
-    await fixture.owner.client.rpc("publish_salon", { p_salon_id: fixture.salon.id });
+    await publish(fixture.owner.client, fixture.salon.id);
 
     const slots = await slotsOk(anonClient(), {
       salonId: fixture.salon.id,
