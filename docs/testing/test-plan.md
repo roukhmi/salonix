@@ -29,7 +29,7 @@ Rules:
 
 ## 3. Matrix
 
-Phase = the phase that implements the test. Status = latest phase report ([reports/phase-1.md](reports/phase-1.md), 2026-11-22, CI run 45006924347).
+Phase = the phase that implements the test. Status = latest phase report ([reports/phase-2.md](reports/phase-2.md), 2026-11-22, CI run 45018296521; Phase 1: [reports/phase-1.md](reports/phase-1.md)).
 
 ### 3.1 Unit
 
@@ -42,30 +42,39 @@ Phase = the phase that implements the test. Status = latest phase report ([repor
 | U-DOM-02  | Time zone conversion `Africa/Casablanca`: Ramadan 2026 switch, permanent UTC+0 from 2026-09-20 (25-hour day), round trips | correct local↔UTC on both sides of each change; fails on tz data older than 2026c | 1     | PASS    |
 | U-DOM-03  | Price display (fixed, starting_at, on_request; DH / درهم)                                                                 | locale-correct strings                                                            | 1     | PASS    |
 | U-I18N-01 | Message catalogues `ar`/`fr`/`en` have identical key sets, no empty values                                                | no missing or extra keys                                                          | 1     | PASS    |
-| U-DOM-04  | Duration / end / buffer computation, clock-grid slot helpers                                                              | correct                                                                           | 2     | NOT RUN |
-| U-ERR-01  | RPC error code → message key mapping is total                                                                             | every code mapped in 3 languages                                                  | 2     | NOT RUN |
+| U-DOM-04  | Duration / end / buffer computation, clock-grid slot helpers                                                              | correct                                                                           | 2     | PASS    |
+| U-ERR-01  | RPC error code → message key mapping is total                                                                             | every code mapped in 3 languages                                                  | 2     | PASS    |
+| U-API-01  | `@salonix/api` booking wrappers: argument mapping, omitted optionals, idempotency key always sent, error codes            | exact RPC calls; `ApiResult` codes                                                | 2     | PASS    |
 | U-DOM-05  | Search filter parsing / serialisation                                                                                     | round-trips, rejects invalid values                                               | 3     | NOT RUN |
 
 ### 3.2 Database (pgTAP)
 
-| ID        | Scenario                                                                                     | Expected                                      | Phase | Status  |
-| --------- | -------------------------------------------------------------------------------------------- | --------------------------------------------- | ----- | ------- |
-| DB-SCH-01 | RLS enabled on every table in `public`                                                       | zero tables without RLS                       | 1     | PASS    |
-| DB-SCH-02 | Privilege audit: `anon`/`authenticated` grants match the matrix                              | no unexpected table/column/function privilege | 1     | PASS    |
-| DB-SCH-03 | Reference data: 12 regions, every city in a region, categories present                       | counts and FKs valid                          | 1     | PASS    |
-| DB-SCH-04 | Sign-up trigger creates profile from metadata; invalid metadata → defaults                   | profile row correct                           | 1     | PASS    |
-| DB-SCH-05 | `create_salon`: caller becomes the only owner; draft status; slug format; limit              | as specified                                  | 1     | PASS    |
-| DB-SCH-06 | Composite FKs forbid cross-salon staff/service/hours links                                   | FK violation                                  | 1     | PASS    |
-| DB-SCH-07 | Hours: `closes_at > opens_at`; overlapping intervals rejected                                | check / exclusion violation                   | 1     | PASS    |
-| DB-SCH-08 | Owner cannot update protected salon columns (`is_verified`, `status`, …)                     | permission denied                             | 1     | PASS    |
-| DB-SCH-09 | `audit_logs` is append-only (even for the table owner)                                       | update/delete raise                           | 1     | PASS    |
-| DB-TZ-01  | Postgres tz data includes 2026c: Casablanca +01 on 2026-06-01, +00 on 2026-11-21             | both conversions exact                        | 1     | PASS    |
-| DB-BKG-01 | Exclusion constraint rejects overlapping active bookings, allows back-to-back                | 23P01 / success                               | 2     | NOT RUN |
-| DB-BKG-02 | Rejected/cancelled/expired bookings do not block                                             | insert succeeds                               | 2     | NOT RUN |
-| DB-BKG-03 | Transition table equals the documented state machine; forbidden ones raise                   | `INVALID_TRANSITION`                          | 2     | NOT RUN |
-| DB-BKG-04 | Availability: hours ∩ staff hours, split shifts, exceptions, extra hours, buffer             | expected slot list                            | 2     | NOT RUN |
-| DB-BKG-05 | Availability on dates before/after an offset change (2026-09-19 vs 2026-09-21; change night) | wall-clock slots unchanged, UTC shifts by 1 h | 2     | NOT RUN |
-| DB-BKG-06 | `expire_due_bookings` idempotent and concurrent-safe                                         | second run changes 0 rows                     | 2     | NOT RUN |
+| ID        | Scenario                                                                                                      | Expected                                      | Phase | Status |
+| --------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ----- | ------ |
+| DB-SCH-01 | RLS enabled on every table in `public`                                                                        | zero tables without RLS                       | 1     | PASS   |
+| DB-SCH-02 | Privilege audit: `anon`/`authenticated` grants match the matrix                                               | no unexpected table/column/function privilege | 1     | PASS   |
+| DB-SCH-03 | Reference data: 12 regions, every city in a region, categories present                                        | counts and FKs valid                          | 1     | PASS   |
+| DB-SCH-04 | Sign-up trigger creates profile from metadata; invalid metadata → defaults                                    | profile row correct                           | 1     | PASS   |
+| DB-SCH-05 | `create_salon`: caller becomes the only owner; draft status; slug format; limit                               | as specified                                  | 1     | PASS   |
+| DB-SCH-06 | Composite FKs forbid cross-salon staff/service/hours links                                                    | FK violation                                  | 1     | PASS   |
+| DB-SCH-07 | Hours: `closes_at > opens_at`; overlapping intervals rejected                                                 | check / exclusion violation                   | 1     | PASS   |
+| DB-SCH-08 | Owner cannot update protected salon columns (`is_verified`, `status`, …)                                      | permission denied                             | 1     | PASS   |
+| DB-SCH-09 | `audit_logs` is append-only (even for the table owner)                                                        | update/delete raise                           | 1     | PASS   |
+| DB-TZ-01  | Postgres tz data includes 2026c: Casablanca +01 on 2026-06-01, +00 on 2026-11-21                              | both conversions exact                        | 1     | PASS   |
+| DB-BKG-01 | Exclusion constraint rejects overlapping active bookings, allows back-to-back                                 | 23P01 / success                               | 2     | PASS   |
+| DB-BKG-02 | Rejected/cancelled/expired bookings do not block                                                              | insert succeeds                               | 2     | PASS   |
+| DB-BKG-03 | Transition table equals the documented state machine; forbidden ones raise                                    | `INVALID_TRANSITION`                          | 2     | PASS   |
+| DB-BKG-04 | Availability: hours ∩ staff hours, split shifts, exceptions, extra hours, buffer                              | expected slot list                            | 2     | PASS   |
+| DB-BKG-05 | Availability on dates before/after an offset change (2026-09-19 vs 2026-09-21; change night)                  | wall-clock slots unchanged, UTC shifts by 1 h | 2     | PASS   |
+| DB-BKG-06 | `expire_due_bookings` idempotent and concurrent-safe                                                          | second run changes 0 rows                     | 2     | PASS   |
+| DB-BKG-07 | `create_booking`: check order, idempotency, limits, effective mode, `OVERLAPPING_BOOKING`, any-staff fallback | contract §4.3                                 | 2     | PASS   |
+| DB-BKG-08 | `create_salon_booking`: walk-ins, past starts, client profile reuse                                           | contract §4.4                                 | 2     | PASS   |
+| DB-PUB-01 | `publish_salon` / `unpublish_salon`: roles, completeness, suspension, idempotence                             | contract §4.1                                 | 2     | PASS   |
+| DB-NTF-01 | `notify_booking`: recipients, payload (incl. `start_local`), preferences                                      | contract §5                                   | 2     | PASS   |
+| DB-NTF-02 | Reminders queued once per booking and kind                                                                    | contract §4.6                                 | 2     | PASS   |
+| DB-NTF-03 | Outbox claim/complete state machine, retries, stale `sending` reclaim                                         | contract §4.7                                 | 2     | PASS   |
+| DB-SCH-10 | Phase 2 RLS per role (bookings, CRM, history, notifications, media)                                           | rls-matrix §3                                 | 2     | PASS   |
+| DB-STO-01 | Storage buckets and `storage.objects` policies                                                                | rls-matrix §5                                 | 2     | PASS   |
 
 ### 3.3 Integration — real sessions (Vitest)
 
@@ -75,52 +84,52 @@ Phase = the phase that implements the test. Status = latest phase report ([repor
 | INT-02 | Sign-in / sign-out / token refresh                             | 1     | PASS    |
 | INT-03 | Profile update: allowed columns succeed, forbidden ones fail   | 1     | PASS    |
 | INT-04 | Salon creation via RPC + owner membership                      | 1     | PASS    |
-| INT-05 | Staff CRUD by owner/manager; staff role cannot                 | 2     | NOT RUN |
-| INT-06 | Service CRUD; soft delete keeps history                        | 2     | NOT RUN |
-| INT-07 | Staff-service assignment (same salon only)                     | 2     | NOT RUN |
-| INT-08 | Working hours CRUD                                             | 2     | NOT RUN |
-| INT-09 | Availability exceptions CRUD                                   | 2     | NOT RUN |
-| INT-10 | Booking creation, automatic mode → `confirmed`                 | 2     | NOT RUN |
-| INT-11 | Booking creation, manual mode → `pending` → approval           | 2     | NOT RUN |
-| INT-12 | Rejection                                                      | 2     | NOT RUN |
-| INT-13 | Cancellation (customer before/after cutoff; salon with reason) | 2     | NOT RUN |
-| INT-14 | Completion and no-show (time guards, assigned staff)           | 2     | NOT RUN |
-| INT-15 | Pending expiry releases the slot                               | 2     | NOT RUN |
-| INT-16 | Customer history / CRM rows                                    | 2     | NOT RUN |
+| INT-05 | Staff CRUD by owner/manager; staff role cannot                 | 2     | PASS    |
+| INT-06 | Service CRUD; soft delete keeps history                        | 2     | PASS    |
+| INT-07 | Staff-service assignment (same salon only)                     | 2     | PASS    |
+| INT-08 | Working hours CRUD                                             | 2     | PASS    |
+| INT-09 | Availability exceptions CRUD                                   | 2     | PASS    |
+| INT-10 | Booking creation, automatic mode → `confirmed`                 | 2     | PASS    |
+| INT-11 | Booking creation, manual mode → `pending` → approval           | 2     | PASS    |
+| INT-12 | Rejection                                                      | 2     | PASS    |
+| INT-13 | Cancellation (customer before/after cutoff; salon with reason) | 2     | PASS    |
+| INT-14 | Completion and no-show (time guards, assigned staff)           | 2     | PASS    |
+| INT-15 | Pending expiry releases the slot                               | 2     | PASS    |
+| INT-16 | Customer history / CRM rows                                    | 2     | PASS    |
 | INT-17 | Reviews (completed bookings only, once)                        | 3     | NOT RUN |
 | INT-18 | Favorites                                                      | 3     | NOT RUN |
-| INT-19 | Notification rows + outbox rows per event                      | 2     | NOT RUN |
-| INT-20 | Email delivery through Mailpit (Edge Function)                 | 2     | NOT RUN |
+| INT-19 | Notification rows + outbox rows per event                      | 2     | PASS    |
+| INT-20 | Email delivery through Mailpit (Edge Function)                 | 2     | PASS    |
 
 ### 3.4 Concurrency (Group G) — real database, independent clients
 
-| ID     | Scenario                                                  | Expected                                              | Phase | Status  |
-| ------ | --------------------------------------------------------- | ----------------------------------------------------- | ----- | ------- |
-| CON-01 | 2 customers, same staff + slot, simultaneously            | exactly 1 success, 1 `SLOT_UNAVAILABLE`               | 2     | NOT RUN |
-| CON-02 | 10 customers, same staff + slot                           | exactly 1 success                                     | 2     | NOT RUN |
-| CON-03 | 10 customers, "any staff", 3 eligible staff               | exactly 3 successes, no overlap per staff             | 2     | NOT RUN |
-| CON-04 | Same request ×5 with the same idempotency key             | 1 booking; all responses return the same id           | 2     | NOT RUN |
-| CON-05 | Double submit without key (UI always sends one; API case) | per-customer lock + limits; never overlapping         | 2     | NOT RUN |
-| CON-06 | Retry after client timeout (same key)                     | original booking returned, no duplicate               | 2     | NOT RUN |
-| CON-07 | Two managers approve the same pending booking             | one `confirmed` event; second call idempotent         | 2     | NOT RUN |
-| CON-08 | Cancellation racing a new booking for the same slot       | serialised; at most one active booking                | 2     | NOT RUN |
-| CON-09 | Pending expiry racing a new booking                       | new booking succeeds only once the pending is expired | 2     | NOT RUN |
-| CON-10 | Partial overlaps and exact boundaries under concurrency   | no overlapping active rows (verified by SQL)          | 2     | NOT RUN |
+| ID     | Scenario                                                  | Expected                                              | Phase | Status |
+| ------ | --------------------------------------------------------- | ----------------------------------------------------- | ----- | ------ |
+| CON-01 | 2 customers, same staff + slot, simultaneously            | exactly 1 success, 1 `SLOT_UNAVAILABLE`               | 2     | PASS   |
+| CON-02 | 10 customers, same staff + slot                           | exactly 1 success                                     | 2     | PASS   |
+| CON-03 | 10 customers, "any staff", 3 eligible staff               | exactly 3 successes, no overlap per staff             | 2     | PASS   |
+| CON-04 | Same request ×5 with the same idempotency key             | 1 booking; all responses return the same id           | 2     | PASS   |
+| CON-05 | Double submit without key (UI always sends one; API case) | per-customer lock + limits; never overlapping         | 2     | PASS   |
+| CON-06 | Retry after client timeout (same key)                     | original booking returned, no duplicate               | 2     | PASS   |
+| CON-07 | Two managers approve the same pending booking             | one `confirmed` event; second call idempotent         | 2     | PASS   |
+| CON-08 | Cancellation racing a new booking for the same slot       | serialised; at most one active booking                | 2     | PASS   |
+| CON-09 | Pending expiry racing a new booking                       | new booking succeeds only once the pending is expired | 2     | PASS   |
+| CON-10 | Partial overlaps and exact boundaries under concurrency   | no overlapping active rows (verified by SQL)          | 2     | PASS   |
 
 ### 3.5 Security (Group H) — real sessions per role
 
-| ID     | Scenario                                                              | Phase | Status               |
-| ------ | --------------------------------------------------------------------- | ----- | -------------------- |
-| SEC-01 | Salon A cannot read Salon B's private data (members, exceptions, CRM) | 1–2   | PASS (Phase 1 scope) |
-| SEC-02 | Salon A cannot modify Salon B's services/staff/hours                  | 2     | NOT RUN              |
-| SEC-03 | Salon A cannot view Salon B's appointments                            | 2     | NOT RUN              |
-| SEC-04 | Staff role cannot perform manager/owner actions                       | 2     | NOT RUN              |
-| SEC-05 | Customers cannot read other customers' profiles or bookings           | 1–2   | PASS (Phase 1 scope) |
-| SEC-06 | Non-admins cannot call admin RPCs or read admin tables                | 1, 6  | PASS (Phase 1 scope) |
-| SEC-07 | Direct PostgREST calls with anon/user keys cannot bypass RLS          | 1     | PASS                 |
-| SEC-08 | Storage paths enforce tenant/customer ownership; signed URLs expire   | 2, 4  | NOT RUN              |
-| SEC-09 | RPCs ignore spoofed ids, prices, statuses                             | 2     | NOT RUN              |
-| SEC-10 | Privilege escalation via `profiles`/`platform_roles` updates rejected | 1     | PASS                 |
+| ID     | Scenario                                                              | Phase | Status                                      |
+| ------ | --------------------------------------------------------------------- | ----- | ------------------------------------------- |
+| SEC-01 | Salon A cannot read Salon B's private data (members, exceptions, CRM) | 1–2   | PASS                                        |
+| SEC-02 | Salon A cannot modify Salon B's services/staff/hours                  | 2     | PASS                                        |
+| SEC-03 | Salon A cannot view Salon B's appointments                            | 2     | PASS                                        |
+| SEC-04 | Staff role cannot perform manager/owner actions                       | 2     | PASS                                        |
+| SEC-05 | Customers cannot read other customers' profiles or bookings           | 1–2   | PASS                                        |
+| SEC-06 | Non-admins cannot call admin RPCs or read admin tables                | 1, 6  | PASS (Phase 2 scope; admin RPCs in Phase 6) |
+| SEC-07 | Direct PostgREST calls with anon/user keys cannot bypass RLS          | 1     | PASS                                        |
+| SEC-08 | Storage paths enforce tenant/customer ownership; signed URLs expire   | 2, 4  | PASS                                        |
+| SEC-09 | RPCs ignore spoofed ids, prices, statuses                             | 2     | PASS                                        |
+| SEC-10 | Privilege escalation via `profiles`/`platform_roles` updates rejected | 1     | PASS                                        |
 
 ### 3.6 Web E2E (Playwright)
 
