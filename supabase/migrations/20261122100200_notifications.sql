@@ -51,6 +51,9 @@ create table public.notification_deliveries (
 
 create index notification_deliveries_due_idx on public.notification_deliveries (next_attempt_at)
   where status in ('pending', 'failed');
+-- Stale 'sending' rows (crashed worker) are reclaimed after 10 minutes.
+create index notification_deliveries_sending_idx on public.notification_deliveries (updated_at)
+  where status = 'sending';
 
 create trigger notification_deliveries_set_updated_at
   before update on public.notification_deliveries

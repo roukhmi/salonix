@@ -56,9 +56,11 @@ $$;
 revoke all on function private.enqueue_due_reminders() from public;
 
 -- ---------------------------------------------------------------------------------------------
--- claim_notification_deliveries (service role): due e-mail deliveries (pending, or failed with
--- attempts left and next_attempt_at reached), locked with skip locked, moved to 'sending' with
--- attempts + 1.
+-- claim_notification_deliveries (service role): due e-mail deliveries — pending, or failed with
+-- attempts left, once next_attempt_at is reached — plus stale 'sending' rows whose worker crashed
+-- (updated_at more than 10 minutes old; the reclaim counts as an attempt and never goes beyond
+-- 5 attempts). Locked with skip locked, moved to 'sending' with attempts + 1 (updated_at is
+-- refreshed by trigger, which starts a new 10-minute lease).
 -- ---------------------------------------------------------------------------------------------
 create function public.claim_notification_deliveries(p_limit integer default 50)
 returns table (
@@ -83,9 +85,13 @@ begin
     select d.id
     from public.notification_deliveries d
     where d.channel = 'email'
-      and d.next_attempt_at <= pg_catalog.now()
-      and (d.status = 'pending' or (d.status = 'failed' and d.attempts < 5))
-    order by d.next_attempt_at, d.id
+      and (
+        (d.status = 'pending' and d.next_attempt_at <= pg_catalog.now())
+        or (d.status = 'failed' and d.attempts < 5 and d.next_attempt_at <= pg_catalog.now())
+        or (d.status = 'sending' and d.attempts < 5
+            and d.updated_at < pg_catalog.now() - interval '10 minutes')
+      )
+    order by coalesce(d.next_attempt_at, d.updated_at), d.id
     limit least(greatest(coalesce(p_limit, 50), 0), 500)
     for update skip locked
   ),
@@ -169,7 +175,7 @@ end;
 $$;
 
 comment on function public.claim_notification_deliveries(integer) is
-  'Service role only: claims due e-mail deliveries (skip locked) and marks them sending.';
+  'Service role only: claims due e-mail deliveries and stale sending rows (worker gone for more than 10 minutes, at most 5 attempts) with skip locked, and marks them sending.';
 comment on function public.complete_notification_delivery(bigint, public.delivery_status, text, text) is
   'Service role only: records sent / skipped (final) or failed (retry after 2^attempts minutes, at most 5 attempts). Errors: NOT_FOUND (PT404), INVALID_TRANSITION (PT409).';
 

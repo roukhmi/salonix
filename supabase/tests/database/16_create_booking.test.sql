@@ -1,12 +1,16 @@
 -- DB-BKG-07: create_booking — error codes in the documented order, pending/confirmed by effective
--- mode, snapshots, client profile upsert, idempotency (replay / IDEMPOTENCY_KEY_REUSED), limits
--- (RATE_LIMITED, TOO_MANY_PENDING), "any staff" fallback and load balancing, in-transaction
--- expiry of stale pending rows, notifications. docs/database/phase-2-contracts.md §4.3,
--- docs/database/booking-engine.md §3.1.
+-- mode (per-service override, else the salon's mode; manual if any is manual), snapshots, client
+-- profile upsert, idempotency (replay / IDEMPOTENCY_KEY_REUSED), limits (RATE_LIMITED,
+-- TOO_MANY_PENDING), OVERLAPPING_BOOKING (one appointment at a time per customer, any salon),
+-- "any staff" fallback and load balancing, in-transaction expiry of stale pending rows,
+-- notifications. docs/database/phase-2-contracts.md §4.3, docs/database/booking-engine.md §3.1.
 begin;
-select plan(46);
+select plan(55);
 
 insert into auth.users (id, email, raw_user_meta_data, is_anonymous, deleted_at) values
+  ('16000000-0000-4000-8000-00000000000b', 'db-bkg-07-l@salonix.test', '{"full_name": "Client L"}', false, null),
+  ('16000000-0000-4000-8000-00000000000c', 'db-bkg-07-n@salonix.test', '{"full_name": "Client N"}', false, null),
+  ('16000000-0000-4000-8000-00000000000d', 'db-bkg-07-p@salonix.test', '{"full_name": "Client P"}', false, null),
   ('16000000-0000-4000-8000-000000000001', 'db-bkg-07-owner@salonix.test', '{"full_name": "Owner"}', false, null),
   ('16000000-0000-4000-8000-000000000002', 'db-bkg-07-staff@salonix.test', '{"full_name": "Staff A"}', false, null),
   ('16000000-0000-4000-8000-000000000003', 'db-bkg-07-c@salonix.test', '{"full_name": "Client Test"}', false, null),
@@ -25,11 +29,14 @@ insert into public.salons (id, slug, name, audience, city_id, status, published_
   ('16000000-0000-4000-8000-0000000000a1', 'db-bkg-07', 'DB-BKG-07', 'unisex',
     (select id from public.cities where slug = 'rabat'), 'published', now(), 'manual', 30, 60, 30, 15),
   ('16000000-0000-4000-8000-0000000000a2', 'db-bkg-07-draft', 'DB-BKG-07 Draft', 'unisex',
-    (select id from public.cities where slug = 'rabat'), 'draft', null, 'manual', 30, 60, 30, 15);
+    (select id from public.cities where slug = 'rabat'), 'draft', null, 'manual', 30, 60, 30, 15),
+  ('16000000-0000-4000-8000-0000000000a3', 'db-bkg-07-other', 'DB-BKG-07 Other', 'unisex',
+    (select id from public.cities where slug = 'fes'), 'published', now(), 'automatic', 30, 60, 30, 15);
 
 insert into public.salon_hours (salon_id, weekday, opens_at, closes_at)
 select s, d, '09:00', '18:00'
-from unnest(array['16000000-0000-4000-8000-0000000000a1', '16000000-0000-4000-8000-0000000000a2']::uuid[]) s,
+from unnest(array['16000000-0000-4000-8000-0000000000a1', '16000000-0000-4000-8000-0000000000a2',
+  '16000000-0000-4000-8000-0000000000a3']::uuid[]) s,
   generate_series(1, 7) d;
 
 insert into public.salon_members (salon_id, user_id, role) values
@@ -39,10 +46,11 @@ insert into public.salon_members (salon_id, user_id, role) values
 insert into public.staff (id, salon_id, user_id, display_name, sort_order) values
   ('16000000-0000-4000-8000-0000000000b1', '16000000-0000-4000-8000-0000000000a1', '16000000-0000-4000-8000-000000000002', 'A', 1),
   ('16000000-0000-4000-8000-0000000000b2', '16000000-0000-4000-8000-0000000000a1', null, 'B', 2),
-  ('16000000-0000-4000-8000-0000000000b9', '16000000-0000-4000-8000-0000000000a2', null, 'Draft staff', 1);
+  ('16000000-0000-4000-8000-0000000000b9', '16000000-0000-4000-8000-0000000000a2', null, 'Draft staff', 1),
+  ('16000000-0000-4000-8000-0000000000b3', '16000000-0000-4000-8000-0000000000a3', null, 'Other staff', 1);
 
 -- X 30 min (A, B) · Y 45+15 (A) · V 30+15 (A) · W inactive · R on request (A, B) · M manual
--- override (A, B) · T draft salon.
+-- override (A, B) · U automatic override (A, B) · T draft salon · O other salon.
 insert into public.services (id, salon_id, name, price_type, price_minor, duration_minutes, buffer_minutes,
   booking_mode_override, is_active) values
   ('16000000-0000-4000-8000-0000000000f1', '16000000-0000-4000-8000-0000000000a1', 'X', 'fixed', 8000, 30, 0, null, true),
@@ -51,7 +59,9 @@ insert into public.services (id, salon_id, name, price_type, price_minor, durati
   ('16000000-0000-4000-8000-0000000000f4', '16000000-0000-4000-8000-0000000000a1', 'W', 'fixed', 3000, 30, 0, null, false),
   ('16000000-0000-4000-8000-0000000000f5', '16000000-0000-4000-8000-0000000000a1', 'R', 'on_request', null, 30, 0, null, true),
   ('16000000-0000-4000-8000-0000000000f6', '16000000-0000-4000-8000-0000000000a1', 'M', 'fixed', 1000, 30, 0, 'manual', true),
-  ('16000000-0000-4000-8000-0000000000f9', '16000000-0000-4000-8000-0000000000a2', 'T', 'fixed', 1000, 30, 0, null, true);
+  ('16000000-0000-4000-8000-0000000000f7', '16000000-0000-4000-8000-0000000000a1', 'U', 'fixed', 2000, 30, 0, 'automatic', true),
+  ('16000000-0000-4000-8000-0000000000f9', '16000000-0000-4000-8000-0000000000a2', 'T', 'fixed', 1000, 30, 0, null, true),
+  ('16000000-0000-4000-8000-0000000000f8', '16000000-0000-4000-8000-0000000000a3', 'O', 'fixed', 1000, 30, 0, null, true);
 
 insert into public.staff_services (salon_id, staff_id, service_id) values
   ('16000000-0000-4000-8000-0000000000a1', '16000000-0000-4000-8000-0000000000b1', '16000000-0000-4000-8000-0000000000f1'),
@@ -63,7 +73,10 @@ insert into public.staff_services (salon_id, staff_id, service_id) values
   ('16000000-0000-4000-8000-0000000000a1', '16000000-0000-4000-8000-0000000000b2', '16000000-0000-4000-8000-0000000000f5'),
   ('16000000-0000-4000-8000-0000000000a1', '16000000-0000-4000-8000-0000000000b1', '16000000-0000-4000-8000-0000000000f6'),
   ('16000000-0000-4000-8000-0000000000a1', '16000000-0000-4000-8000-0000000000b2', '16000000-0000-4000-8000-0000000000f6'),
-  ('16000000-0000-4000-8000-0000000000a2', '16000000-0000-4000-8000-0000000000b9', '16000000-0000-4000-8000-0000000000f9');
+  ('16000000-0000-4000-8000-0000000000a1', '16000000-0000-4000-8000-0000000000b1', '16000000-0000-4000-8000-0000000000f7'),
+  ('16000000-0000-4000-8000-0000000000a1', '16000000-0000-4000-8000-0000000000b2', '16000000-0000-4000-8000-0000000000f7'),
+  ('16000000-0000-4000-8000-0000000000a2', '16000000-0000-4000-8000-0000000000b9', '16000000-0000-4000-8000-0000000000f9'),
+  ('16000000-0000-4000-8000-0000000000a3', '16000000-0000-4000-8000-0000000000b3', '16000000-0000-4000-8000-0000000000f8');
 
 -- Local wall-clock instant p_days after today (salon time zone).
 create function pg_temp.at(p_days integer, p_time time)
@@ -209,7 +222,7 @@ select is(
      array['16000000-0000-4000-8000-0000000000f1', '16000000-0000-4000-8000-0000000000f1']::uuid[], pg_temp.at(2, '10:00'),
      null, 'Merci', 'e1600000-0000-4000-8000-000000000001')).id,
   (select id from ids where label = 'c1'),
-  'DB-BKG-07 replay with the same key and the same (normalised) request returns the stored booking');
+  'DB-BKG-07 replay with the same key and the same (normalised) request returns the stored booking (before OVERLAPPING_BOOKING)');
 
 select throws_ok(
   $$ select public.create_booking('16000000-0000-4000-8000-0000000000a1', array['16000000-0000-4000-8000-0000000000f1']::uuid[],
@@ -250,8 +263,84 @@ select is(
 
 select throws_ok(
   $$ select public.create_booking('16000000-0000-4000-8000-0000000000a1', array['16000000-0000-4000-8000-0000000000f1']::uuid[],
+       pg_temp.at(2, '14:00'), '16000000-0000-4000-8000-0000000000b1') $$,
+  'PT409', 'OVERLAPPING_BOOKING',
+  'DB-BKG-07 the same customer cannot hold a second appointment at the same time, even with another free staff member');
+
+select pg_temp.as_user('07');
+select throws_ok(
+  $$ select public.create_booking('16000000-0000-4000-8000-0000000000a1', array['16000000-0000-4000-8000-0000000000f1']::uuid[],
        pg_temp.at(2, '10:00')) $$,
   'PT409', 'SLOT_UNAVAILABLE', 'DB-BKG-07 every candidate is taken → SLOT_UNAVAILABLE');
+
+-- ---------------------------------------------------------------------------------------------
+-- Effective mode while the salon is manual: per-service override, else the salon's mode
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.as_user('0b');
+select results_eq(
+  $$ select status::text, booking_mode::text, expires_at from public.create_booking('16000000-0000-4000-8000-0000000000a1',
+       array['16000000-0000-4000-8000-0000000000f7']::uuid[], pg_temp.at(7, '10:00')) $$,
+  $$ values ('confirmed'::text, 'automatic'::text, null::timestamptz) $$,
+  'DB-BKG-07 an automatic service override wins over a manual salon → confirmed');
+
+select pg_temp.as_user('0c');
+select results_eq(
+  $$ select status::text, booking_mode::text from public.create_booking('16000000-0000-4000-8000-0000000000a1',
+       array['16000000-0000-4000-8000-0000000000f7', '16000000-0000-4000-8000-0000000000f1']::uuid[], pg_temp.at(7, '11:00')) $$,
+  $$ values ('pending'::text, 'manual'::text) $$,
+  'DB-BKG-07 automatic override + a service following the manual salon → manual (any manual wins)');
+
+-- ---------------------------------------------------------------------------------------------
+-- OVERLAPPING_BOOKING: one appointment at a time per customer, at any salon (customer P)
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.as_user('0d');
+select lives_ok(
+  $$ insert into ids select 'p1', (public.create_booking('16000000-0000-4000-8000-0000000000a1',
+       array['16000000-0000-4000-8000-0000000000f3']::uuid[], pg_temp.at(8, '10:00'))).id $$,
+  'DB-BKG-07 customer P books a 30-minute service with a 15-minute buffer (staff A)');
+
+select throws_ok(
+  $$ select public.create_booking('16000000-0000-4000-8000-0000000000a1', array['16000000-0000-4000-8000-0000000000f1']::uuid[],
+       pg_temp.at(8, '10:00'), '16000000-0000-4000-8000-0000000000b2') $$,
+  'PT409', 'OVERLAPPING_BOOKING', 'DB-BKG-07 a second request at the same time with another (free) staff member → OVERLAPPING_BOOKING');
+
+select throws_ok(
+  $$ select public.create_booking('16000000-0000-4000-8000-0000000000a3', array['16000000-0000-4000-8000-0000000000f8']::uuid[],
+       pg_temp.at(8, '10:00')) $$,
+  'PT409', 'OVERLAPPING_BOOKING', 'DB-BKG-07 the overlap rule applies across salons');
+
+select throws_ok(
+  $$ select public.create_booking('16000000-0000-4000-8000-0000000000a1', array['16000000-0000-4000-8000-0000000000f2']::uuid[],
+       pg_temp.at(8, '10:00'), '16000000-0000-4000-8000-0000000000b2') $$,
+  'PT409', 'OVERLAPPING_BOOKING', 'DB-BKG-07 OVERLAPPING_BOOKING is checked before STAFF_NOT_ELIGIBLE');
+
+select is(
+  right((public.create_booking('16000000-0000-4000-8000-0000000000a1', array['16000000-0000-4000-8000-0000000000f1']::uuid[],
+     pg_temp.at(8, '10:30'))).staff_id::text, 2),
+  'b2',
+  'DB-BKG-07 back-to-back is allowed: the customer''s time excludes the buffer (A stays blocked until 10:45, B takes 10:30)');
+
+reset role;
+-- P's cancelled and stale pending bookings at the other salon do not count.
+insert into public.client_salon_profiles (id, salon_id, customer_id, display_name) values
+  ('16000000-0000-4000-8000-0000000000dd', '16000000-0000-4000-8000-0000000000a3', '16000000-0000-4000-8000-00000000000d', 'Client P');
+insert into public.bookings (salon_id, staff_id, client_profile_id, customer_id, start_at, end_at, blocked_until,
+  status, booking_mode, source, total_duration_minutes, expires_at, created_by) values
+  ('16000000-0000-4000-8000-0000000000a3', '16000000-0000-4000-8000-0000000000b3', '16000000-0000-4000-8000-0000000000dd',
+    '16000000-0000-4000-8000-00000000000d', pg_temp.at(9, '10:00'), pg_temp.at(9, '10:30'), pg_temp.at(9, '10:30'),
+    'cancelled', 'automatic', 'marketplace_web', 30, null, '16000000-0000-4000-8000-00000000000d'),
+  ('16000000-0000-4000-8000-0000000000a3', '16000000-0000-4000-8000-0000000000b3', '16000000-0000-4000-8000-0000000000dd',
+    '16000000-0000-4000-8000-00000000000d', pg_temp.at(9, '11:00'), pg_temp.at(9, '11:30'), pg_temp.at(9, '11:30'),
+    'pending', 'manual', 'marketplace_web', 30, now() - interval '1 minute', '16000000-0000-4000-8000-00000000000d');
+set local role authenticated;
+select pg_temp.as_user('0d');
+
+select lives_ok(
+  $$ select public.create_booking('16000000-0000-4000-8000-0000000000a1', array['16000000-0000-4000-8000-0000000000f1']::uuid[],
+       pg_temp.at(9, '10:00')),
+     public.create_booking('16000000-0000-4000-8000-0000000000a3', array['16000000-0000-4000-8000-0000000000f8']::uuid[],
+       pg_temp.at(9, '11:00')) $$,
+  'DB-BKG-07 the customer''s own cancelled and stale pending bookings do not count as overlapping');
 
 -- ---------------------------------------------------------------------------------------------
 -- Automatic mode, override, on-request price, several services (customers K and G)

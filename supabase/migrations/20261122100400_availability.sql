@@ -53,6 +53,9 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 -- Validates the selected services (1–5 distinct, active, not deleted, of this salon) and sums them
 -- up. Raises SERVICE_NOT_AVAILABLE. service_ids keeps the caller's order (first occurrence).
+-- effective_mode (phase-2-contracts.md §4.3, lead decision 2026-11-22): each service's mode is its
+-- booking_mode_override when set, otherwise the salon's booking_mode; the booking is manual if any
+-- selected service's mode is manual, automatic otherwise.
 -- ---------------------------------------------------------------------------------------------
 create function private.check_booking_services(
   p_salon_id uuid,
@@ -62,7 +65,7 @@ create function private.check_booking_services(
   out buffer_minutes integer,
   out total_price_minor integer,
   out currency text,
-  out has_manual_override boolean
+  out effective_mode public.booking_mode
 )
 language plpgsql
 stable
@@ -103,9 +106,10 @@ begin
       else sum(sv.price_minor)::integer
     end,
     min(sv.currency)::text,
-    coalesce(bool_or(sv.booking_mode_override = 'manual'), false)
+    coalesce(bool_or(coalesce(sv.booking_mode_override, s.booking_mode) = 'manual'), false)
   into v_found, v_duration, v_buffer, v_price, v_currency, v_manual
   from public.services sv
+  join public.salons s on s.id = sv.salon_id
   where sv.id = any (v_ids)
     and sv.salon_id = p_salon_id
     and sv.is_active
@@ -120,7 +124,7 @@ begin
   buffer_minutes := v_buffer;
   total_price_minor := v_price;
   currency := v_currency;
-  has_manual_override := v_manual;
+  effective_mode := case when v_manual then 'manual' else 'automatic' end;
 end;
 $$;
 

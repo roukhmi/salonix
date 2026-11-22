@@ -2,8 +2,8 @@
 -- create_salon_booking and transition_booking.
 -- Contract: docs/database/phase-2-contracts.md §4.3–4.6 and §5, docs/database/booking-engine.md.
 --
--- Concurrency (booking-engine.md §3):
---   * per-creator advisory lock (limits and idempotency checks cannot race);
+-- Concurrency (booking-engine.md §3, phase-2-contracts.md §9.1):
+--   * per-creator advisory lock (limits, idempotency and OVERLAPPING_BOOKING checks cannot race);
 --   * exclusion constraint bookings_no_overlap, each candidate insert in a sub-block catching
 --     exclusion_violation (23P01), default READ COMMITTED;
 --   * transition_booking locks the booking row (select … for update);
@@ -576,6 +576,27 @@ begin
     raise sqlstate 'PT422' using message = 'BEYOND_BOOKING_HORIZON';
   end if;
 
+  v_new.salon_id := p_salon_id;
+  v_new.customer_id := v_uid;
+  v_new.start_at := p_start_at;
+  v_new.end_at := p_start_at + make_interval(mins => v_services.duration_minutes);
+  v_new.blocked_until := v_new.end_at + make_interval(mins => v_services.buffer_minutes);
+
+  -- The caller cannot hold two appointments at the same time, at any salon (customer time, buffer
+  -- excluded). Checked under the per-customer lock taken above, so concurrent double submits
+  -- (no idempotency key, any staff) cannot both pass.
+  if exists (
+    select 1
+    from public.bookings b
+    where b.customer_id = v_uid
+      and b.status in ('pending', 'confirmed')
+      and (b.status = 'confirmed' or b.expires_at > pg_catalog.now())
+      and b.start_at < v_new.end_at
+      and b.end_at > v_new.start_at
+  ) then
+    raise sqlstate 'PT409' using message = 'OVERLAPPING_BOOKING';
+  end if;
+
   v_eligible := private.eligible_staff(p_salon_id, v_services.service_ids);
   if p_staff_id is not null then
     if not (p_staff_id = any (v_eligible)) then
@@ -583,12 +604,6 @@ begin
     end if;
     v_eligible := array[p_staff_id];
   end if;
-
-  v_new.salon_id := p_salon_id;
-  v_new.customer_id := v_uid;
-  v_new.start_at := p_start_at;
-  v_new.end_at := p_start_at + make_interval(mins => v_services.duration_minutes);
-  v_new.blocked_until := v_new.end_at + make_interval(mins => v_services.buffer_minutes);
 
   v_candidates := private.booking_candidates(
     p_salon_id, v_eligible, v_local_date, v_new.start_at, v_new.blocked_until);
@@ -599,11 +614,9 @@ begin
   perform private.lock_booking_staff(v_candidates);
   perform private.expire_overlapping_pending(v_candidates, v_new.start_at, v_new.blocked_until);
 
-  -- Effective mode: manual when any selected service overrides to manual, else the salon's mode.
-  v_new.booking_mode := case
-    when v_services.has_manual_override then 'manual'::public.booking_mode
-    else v_salon.booking_mode
-  end;
+  -- Effective mode (private.check_booking_services): manual if any selected service's mode —
+  -- its override, else the salon's mode — is manual.
+  v_new.booking_mode := v_services.effective_mode;
   if v_new.booking_mode = 'manual' then
     v_new.status := 'pending';
     v_new.expires_at := least(
@@ -661,7 +674,7 @@ end;
 $$;
 
 comment on function public.create_booking(uuid, uuid[], timestamptz, uuid, text, uuid, public.booking_source) is
-  'Customer booking. Errors (first failing check wins): NOT_AUTHORIZED (PT403), IDEMPOTENCY_KEY_REUSED (PT409), RATE_LIMITED, TOO_MANY_PENDING (PT429), SALON_NOT_BOOKABLE, SERVICE_NOT_AVAILABLE, INVALID_NOTE, INVALID_START, LEAD_TIME_VIOLATION, BEYOND_BOOKING_HORIZON, STAFF_NOT_ELIGIBLE, OUTSIDE_WORKING_HOURS (PT422), SLOT_UNAVAILABLE (PT409).';
+  'Customer booking. Errors (first failing check wins): NOT_AUTHORIZED (PT403), IDEMPOTENCY_KEY_REUSED (PT409), RATE_LIMITED, TOO_MANY_PENDING (PT429), SALON_NOT_BOOKABLE, SERVICE_NOT_AVAILABLE, INVALID_NOTE, INVALID_START, LEAD_TIME_VIOLATION, BEYOND_BOOKING_HORIZON (PT422), OVERLAPPING_BOOKING (PT409), STAFF_NOT_ELIGIBLE, OUTSIDE_WORKING_HOURS (PT422), SLOT_UNAVAILABLE (PT409).';
 
 revoke all on function public.create_booking(uuid, uuid[], timestamptz, uuid, text, uuid, public.booking_source)
   from public, anon, authenticated;
@@ -802,10 +815,8 @@ begin
 
   v_new.customer_id := null;
   v_new.status := 'confirmed';
-  v_new.booking_mode := case
-    when v_services.has_manual_override then 'manual'::public.booking_mode
-    else v_salon.booking_mode
-  end;
+  -- Snapshot of the effective mode (informational: salon bookings are always confirmed).
+  v_new.booking_mode := v_services.effective_mode;
   v_new.source := 'salon_dashboard';
   v_new.customer_note := v_note;
   v_new.total_price_minor := v_services.total_price_minor;
