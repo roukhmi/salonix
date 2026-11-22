@@ -96,9 +96,9 @@ public.create_booking(
 ```
 
 - `p_source = 'salon_dashboard'` is refused (`NOT_AUTHORIZED`).
-- Order of checks and errors (first failing check wins): `NOT_AUTHORIZED` → idempotent replay (same `created_by` + key: same request hash ⇒ return the stored booking unchanged, no event/notification; different hash ⇒ `IDEMPOTENCY_KEY_REUSED` PT409) → `RATE_LIMITED` (PT429: > 10 bookings created by the caller in the last hour) → `TOO_MANY_PENDING` (PT429: ≥ 3 active future bookings of the caller at this salon) → `SALON_NOT_BOOKABLE` → `SERVICE_NOT_AVAILABLE` → `INVALID_NOTE` (PT422) → `INVALID_START` (PT422: not on the slot grid) → `LEAD_TIME_VIOLATION` (PT422) → `BEYOND_BOOKING_HORIZON` (PT422) → `STAFF_NOT_ELIGIBLE` → `OUTSIDE_WORKING_HOURS` (PT422: no eligible candidate works the whole `[start, end)` and is free of exceptions) → `SLOT_UNAVAILABLE` (PT409: every candidate is taken).
+- Order of checks and errors (first failing check wins): `NOT_AUTHORIZED` → idempotent replay (same `created_by` + key: same request hash ⇒ return the stored booking unchanged, no event/notification; different hash ⇒ `IDEMPOTENCY_KEY_REUSED` PT409) → `RATE_LIMITED` (PT429: > 10 bookings created by the caller in the last hour) → `TOO_MANY_PENDING` (PT429: ≥ 3 active future bookings of the caller at this salon) → `SALON_NOT_BOOKABLE` → `SERVICE_NOT_AVAILABLE` → `INVALID_NOTE` (PT422) → `INVALID_START` (PT422: not on the slot grid) → `LEAD_TIME_VIOLATION` (PT422) → `BEYOND_BOOKING_HORIZON` (PT422) → `OVERLAPPING_BOOKING` (PT409: the caller already holds an active booking — confirmed, or pending and not expired — at **any** salon whose `[start_at, end_at)` overlaps the requested `[start, end)`; checked under the per-customer lock, so concurrent double submits cannot both pass) → `STAFF_NOT_ELIGIBLE` → `OUTSIDE_WORKING_HOURS` (PT422: no eligible candidate works the whole `[start, end + buffer)` and is free of exceptions) → `SLOT_UNAVAILABLE` (PT409: every candidate is taken).
 - The request hash covers `salon_id, sorted service_ids, start_at, staff_id, customer_note, source`.
-- Status: `pending` if the effective mode is manual (any selected service with `booking_mode_override = 'manual'`, else the salon's mode), `confirmed` otherwise. `expires_at = least(now() + pending_expiry_minutes, start_at)` for pending.
+- Status: `pending` if the effective mode is manual, `confirmed` otherwise. **Effective mode (lead decision 2026-11-22):** each selected service's mode is its `booking_mode_override` when set, otherwise the salon's `booking_mode`; the booking is `manual` if any selected service's mode is manual, `automatic` otherwise. So an `automatic` override works on a manual salon, and a service without override follows the salon. `expires_at = least(now() + pending_expiry_minutes, start_at)` for pending.
 - Client profile: upsert `client_salon_profiles (salon_id, customer_id)` with a contact snapshot (`display_name` = profile full name, else the e-mail's local part; `phone` = profile phone; `email` = auth e-mail); `first_visit_at` untouched (set on completion), `last_visit_at` untouched.
 - Writes `booking_services` (snapshots), `booking_events (null → status, actor_kind = 'customer')`, and notifications (§5). Concurrency: booking-engine.md §3.
 
@@ -166,7 +166,7 @@ public.complete_notification_delivery(p_delivery_id bigint, p_status public.deli
 -- execute granted to service_role only
 ```
 
-- Claim: `pending` or retryable `failed` rows with `next_attempt_at <= now()`, channel `email`, `for update skip locked`, sets `status = 'sending'`, `attempts = attempts + 1`.
+- Claim: `pending` or retryable `failed` rows with `next_attempt_at <= now()`, plus **stale `sending` rows whose `updated_at` is more than 10 minutes old** (a worker that crashed after claiming; counts as an attempt), channel `email`, `for update skip locked`, sets `status = 'sending'`, `attempts = attempts + 1`. Rows that already used their 5 attempts are not reclaimed.
 - Complete: `sent` / `skipped` are final; `failed` schedules `next_attempt_at = now() + 2^attempts minutes` up to 5 attempts, then stays `failed`.
 
 ## 5. Notifications written by the engine
@@ -201,8 +201,25 @@ Buckets created **by migration** (works in every environment): `salon-public` (p
 
 ## 7. Error codes added in Phase 2
 
-`INVALID_START`, `INVALID_NOTE`, `INVALID_CLIENT`, `INVALID_REASON`, `REASON_REQUIRED`, `APPOINTMENT_NOT_STARTED`, `SALON_SUSPENDED`, `SALON_INCOMPLETE`, `NOT_FOUND` — in addition to booking-engine.md §5. `packages/api` exports the full list as a TypeScript union, and the web catalogues translate every code (`U-ERR-01`).
+`INVALID_START`, `INVALID_NOTE`, `INVALID_CLIENT`, `INVALID_REASON`, `REASON_REQUIRED`, `APPOINTMENT_NOT_STARTED`, `SALON_SUSPENDED`, `SALON_INCOMPLETE`, `NOT_FOUND`, `OVERLAPPING_BOOKING` (PT409) — in addition to booking-engine.md §5. `packages/api` exports the full list as a TypeScript union, and the web catalogues translate every code (`U-ERR-01`).
 
 ## 8. CI
 
 The CI stack now also starts Storage and the Edge Runtime (`scripts/db-start-ci.mjs`); Studio, imgproxy, Realtime, analytics, pooler and postgres-meta stay off.
+
+## 9. Behaviour settled during implementation
+
+Points the text above left open, decided by the implementation and accepted by the lead (tested in pgTAP):
+
+1. **Locks:** create paths take the per-customer advisory lock, then per-staff advisory locks in sorted order; `transition_booking` to `confirmed` takes the staff lock before the row lock. Order everywhere: creator → staff → booking rows. This avoids deadlocks (`40P01`) between conflicting inserts on the exclusion constraint, so racing requests get `SLOT_UNAVAILABLE`, never a deadlock error.
+2. **In-transaction expiry** uses `private.expire_overlapping_pending` (filtered to the candidates and the requested range), sharing `private.apply_booking_expiry` (events + notifications) with the cron job.
+3. **Buffer inside working hours:** the clean-up buffer must also fit in the working window (`[start, end + buffer)`), per booking-engine.md §2 (free ranges are inside working windows).
+4. **Day boundaries:** a slot must end within the salon's local day (no overnight). A staff member with no `staff_hours` at all inherits the salon's hours; one with rows only on other weekdays is off that day. Salon-wide `extra_hours` apply to every staff member.
+5. **Notifications:** an in-app row is always written; e-mail outbox rows only for `requested`, `confirmed`, `rejected`, `cancelled`, `reminder` (booking-engine.md §6), gated by preferences. Salon-entered bookings (`create_salon_booking`) and `no_show` notify nobody. `confirmed` notifies the salon only for automatic customer bookings; `cancelled` notifies the other party (both when an admin cancels).
+6. **Limits:** `RATE_LIMITED` = 11th marketplace booking in a rolling hour (salon-dashboard bookings excluded); `TOO_MANY_PENDING` = 4th active future booking at the same salon.
+7. **`create_salon_booking`:** no rate limits; `INVALID_CLIENT` right after `INVALID_NOTE`; with a phone, reuses the oldest client profile with that phone (keeping its name).
+8. **`transition_booking`:** plain staff get `NOT_AUTHORIZED` even for the current status; reasons are trimmed (blank = missing); completion sets `first_visit_at = least(…)`, `last_visit_at = greatest(…)`.
+9. **Publication:** deleted salon → `NOT_AUTHORIZED`; already in the target state → returned unchanged, no audit row; `SALON_INCOMPLETE` details are a comma list in the order `hours,services,staff` (`error.details`).
+10. **`complete_notification_delivery`:** unknown delivery → `NOT_FOUND`; target not in `sent|skipped|failed` or delivery not `sending` → `INVALID_TRANSITION`.
+11. **Media:** strict paths (`salon-public` folder must match the purpose; `profile_avatar` under `customers/{uid}/` in `private-media`); owners/managers can delete salon media but not customers' reference photos. Like `staff.user_id`, `media.owner_id` is readable on public rows (Phase 3: public views).
+12. **`client_salon_profiles.display_name`** is null only when the customer has neither a profile name nor an e-mail.
