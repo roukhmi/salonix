@@ -275,6 +275,88 @@ describe("SEC-08 storage paths enforce tenant/customer ownership; signed URLs ex
     expect(await canDownload(customer.client, "private-media", byStaff)).toBe(false);
   });
 
+  it("SEC-08 media rows: public purposes of published salons for everyone; private rows only for the uploader and the linked salon", async () => {
+    const day = localDate(2);
+    const salon = await setupSalon({
+      label: "sec08-media",
+      settings: { booking_mode: "automatic" },
+    });
+    const other = await setupSalon({ label: "sec08-media-other" });
+    const customer = await createCustomer("sec08-media-customer");
+    const stranger = await createCustomer("sec08-media-stranger");
+    const book = (who: typeof customer, time: string) =>
+      bookOk(who.client, {
+        salonId: salon.salon.id,
+        serviceIds: [nth(salon.services, 0).id],
+        startAt: at(day, time),
+      });
+    const booking = await book(customer, "10:00");
+    const strangerBooking = await book(stranger, "11:00");
+    const image = { mime_type: "image/png", size_bytes: PNG.length };
+
+    const logoPath = `${salon.salon.id}/logo/${crypto.randomUUID()}.png`;
+    expect((await upload(salon.owner.client, "salon-public", logoPath)).error).toBeNull();
+    const logo = await salon.owner.client
+      .from("media")
+      .insert({
+        bucket: "salon-public",
+        object_path: logoPath,
+        salon_id: salon.salon.id,
+        purpose: "salon_logo",
+        ...image,
+      })
+      .select("id")
+      .single();
+    expect(logo.error).toBeNull();
+    const foreign = await other.owner.client.from("media").insert({
+      bucket: "salon-public",
+      object_path: `${salon.salon.id}/cover/${crypto.randomUUID()}.png`,
+      salon_id: salon.salon.id,
+      purpose: "salon_cover",
+      ...image,
+    });
+    expect(foreign.error?.code).toBe("42501");
+
+    const photoPath = `customers/${customer.id}/${crypto.randomUUID()}.png`;
+    expect((await upload(customer.client, "private-media", photoPath)).error).toBeNull();
+    const photo = await customer.client
+      .from("media")
+      .insert({
+        bucket: "private-media",
+        object_path: photoPath,
+        salon_id: salon.salon.id,
+        purpose: "booking_reference",
+        booking_id: booking.id,
+        ...image,
+      })
+      .select("id")
+      .single();
+    expect(photo.error).toBeNull();
+    // A photo can only be attached to one's own booking.
+    const wrongBooking = await customer.client.from("media").insert({
+      bucket: "private-media",
+      object_path: `customers/${customer.id}/${crypto.randomUUID()}.png`,
+      salon_id: salon.salon.id,
+      purpose: "booking_reference",
+      booking_id: strangerBooking.id,
+      ...image,
+    });
+    expect(wrongBooking.error?.code).toBe("42501");
+
+    const ids = [logo.data?.id ?? "", photo.data?.id ?? ""];
+    const visible = async (client: Client) => {
+      const { data, error } = await client.from("media").select("id").in("id", ids);
+      expect(error).toBeNull();
+      return (data ?? []).map((row) => row.id).sort();
+    };
+    const onlyLogo = [logo.data?.id ?? ""];
+    expect(await visible(anonClient())).toEqual(onlyLogo);
+    expect(await visible(stranger.client)).toEqual(onlyLogo);
+    expect(await visible(other.owner.client)).toEqual(onlyLogo);
+    expect(await visible(salon.owner.client)).toEqual([...ids].sort());
+    expect(await visible(customer.client)).toEqual([...ids].sort());
+  });
+
   it("SEC-08 private objects are only served through signed URLs, which expire", async () => {
     const customer = await createCustomer("sec08-signed");
     const photo = `customers/${customer.id}/${crypto.randomUUID()}.png`;
