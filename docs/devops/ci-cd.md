@@ -61,11 +61,13 @@ Compatibility: Netlify's Next.js runtime runs `proxy.ts` at the edge. The proxy 
 | Staging     | `salonix-staging` (D2)   | `db-deploy-staging.yml` (manual)              | SMTP provider (D10), test domain |
 | Production  | `salonix-prod` (Phase 8) | `db-deploy-production.yml` (manual, approved) | SMTP provider, real domain       |
 
-Per environment: auth site URL and redirect allow-list (preview wildcard `https://*--salonix.netlify.app/**` for staging), email templates from `supabase/templates`, SMTP, pg_cron jobs.
+Per environment: auth site URL and redirect allow-list including `<site>/auth/confirm` (preview wildcard `https://*--salonix.netlify.app/**` for staging), email templates from `supabase/templates`, SMTP, phone/SMS autoconfirm **off** (keeps duplicate sign-ups neutral), pg_cron jobs. After the first migration push to staging or production, run `DB-TZ-01` and `DB-SCH-02` against that database (tz data and default privileges can differ from the local image).
+
+CI starts a minimal stack (`npm run db:start:ci`: no Studio, Storage, Realtime, Edge Runtime, analytics, pooler or postgres-meta) and redacts the keys printed by `supabase start`. Phase 1 E2E therefore must not use uploads; Storage joins the CI stack in Phase 2 with the buckets. Integration tests create `int+…@salonix.test` users (some with admin rights): never run them against a shared environment.
 
 ## 5. Migration workflow
 
-1. `pnpm supabase migration new <name>`; write forward-only SQL.
+1. `npx supabase migration new <name>`; write forward-only SQL.
 2. Local or CI: `db reset` → pgTAP → integration → E2E.
 3. PR review → merge to `main`.
 4. Manual staging push (dry-run first) → staging E2E.

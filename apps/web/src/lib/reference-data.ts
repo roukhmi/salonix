@@ -1,0 +1,134 @@
+import "server-only";
+import { INTL_LOCALES, type Locale } from "@salonix/validation";
+import { createClient } from "@/lib/supabase/server";
+
+/** Rows of the trilingual reference tables (regions, cities, categories). */
+interface Named {
+  name_ar: string;
+  name_fr: string;
+  name_en: string;
+}
+
+interface RegionRow extends Named {
+  id: string;
+  code: string;
+  sort_order: number | null;
+}
+
+interface CityRow extends Named {
+  id: string;
+  region_id: string;
+  slug: string;
+}
+
+interface CategoryRow extends Named {
+  id: string;
+  slug: string;
+  sort_order: number | null;
+}
+
+export interface NamedOption {
+  id: string;
+  name: string;
+}
+
+export interface RegionWithCities extends NamedOption {
+  cities: NamedOption[];
+}
+
+/** The name of a reference row in the active language. */
+export function nameIn(row: Named, locale: Locale): string {
+  return row[`name_${locale}`];
+}
+
+function byName(locale: Locale) {
+  const collator = new Intl.Collator(INTL_LOCALES[locale]);
+  return (a: NamedOption, b: NamedOption) => collator.compare(a.name, b.name);
+}
+
+/** Regions in their documented order, each with its cities sorted by name; empty regions dropped. */
+function groupCities(regions: RegionRow[], cities: CityRow[], locale: Locale): RegionWithCities[] {
+  const sorted = [...regions].sort(
+    (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.code.localeCompare(b.code),
+  );
+  return sorted
+    .map((region) => ({
+      id: region.id,
+      name: nameIn(region, locale),
+      cities: cities
+        .filter((city) => city.region_id === region.id)
+        .map((city) => ({ id: city.id, name: nameIn(city, locale) }))
+        .sort(byName(locale)),
+    }))
+    .filter((region) => region.cities.length > 0);
+}
+
+/**
+ * Regions with their featured cities for the home page. Returns null (and logs) when the
+ * database cannot be reached, so the page renders without that section.
+ */
+export async function getFeaturedCitiesByRegion(
+  locale: Locale,
+): Promise<RegionWithCities[] | null> {
+  try {
+    const supabase = await createClient();
+    const [regions, cities] = await Promise.all([
+      supabase.from("regions").select("id, code, name_ar, name_fr, name_en, sort_order"),
+      supabase
+        .from("cities")
+        .select("id, region_id, slug, name_ar, name_fr, name_en")
+        .eq("is_featured", true),
+    ]);
+    if (regions.error || cities.error) {
+      console.error(
+        "[home] reference data query failed",
+        regions.error?.message ?? cities.error?.message,
+      );
+      return null;
+    }
+    return groupCities(
+      (regions.data ?? []) as RegionRow[],
+      (cities.data ?? []) as CityRow[],
+      locale,
+    );
+  } catch (error) {
+    console.error("[home] reference data query failed", error);
+    return null;
+  }
+}
+
+export interface SalonFormOptions {
+  regions: RegionWithCities[];
+  categories: NamedOption[];
+}
+
+/** Every active city (grouped by region) and salon category, for the create-salon form. */
+export async function getSalonFormOptions(locale: Locale): Promise<SalonFormOptions | null> {
+  try {
+    const supabase = await createClient();
+    const [regions, cities, categories] = await Promise.all([
+      supabase.from("regions").select("id, code, name_ar, name_fr, name_en, sort_order"),
+      supabase.from("cities").select("id, region_id, slug, name_ar, name_fr, name_en"),
+      supabase.from("salon_categories").select("id, slug, name_ar, name_fr, name_en, sort_order"),
+    ]);
+    const error = regions.error ?? cities.error ?? categories.error;
+    if (error) {
+      console.error("[dashboard] salon form options query failed", error.message);
+      return null;
+    }
+    const categoryRows = [...((categories.data ?? []) as CategoryRow[])].sort(
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.slug.localeCompare(b.slug),
+    );
+    return {
+      regions: groupCities(
+        (regions.data ?? []) as RegionRow[],
+        (cities.data ?? []) as CityRow[],
+        locale,
+      ),
+      categories: categoryRows.map((row) => ({ id: row.id, name: nameIn(row, locale) })),
+    };
+  } catch (error) {
+    console.error("[dashboard] salon form options query failed", error);
+    return null;
+  }
+}

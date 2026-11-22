@@ -19,19 +19,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
       - name: Build web app (placeholder public env, build validation only)
         if: hashFiles('apps/web/package.json') != ''
-        run: pnpm build
+        run: npm run build
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-build-placeholder
@@ -54,19 +53,17 @@ jobs:
             echo "No supabase/config.toml yet — database job has nothing to run."
           fi
 
-      - uses: pnpm/action-setup@v4
-        if: steps.detect.outputs.supabase == 'true'
       - uses: actions/setup-node@v5
         if: steps.detect.outputs.supabase == 'true'
         with:
           node-version-file: .nvmrc
-          cache: pnpm
+          cache: npm
       - if: steps.detect.outputs.supabase == 'true'
-        run: pnpm install --frozen-lockfile
+        run: npm ci
 
       - name: Start Supabase (minimal services)
         if: steps.detect.outputs.supabase == 'true'
-        run: pnpm db:start:ci
+        run: npm run db:start:ci
 
       - name: Export local Supabase environment
         if: steps.detect.outputs.supabase == 'true'
@@ -74,14 +71,14 @@ jobs:
 
       - name: Database tests (pgTAP)
         if: steps.detect.outputs.supabase == 'true'
-        run: pnpm test:db
+        run: npm run test:db
 
       - name: Generated database types are up to date
         if: steps.detect.outputs.supabase == 'true'
         run: |
-          pnpm db:types
+          npm run db:types
           git diff --exit-code -- packages/types/src/database.ts || {
-            echo "::error::packages/types/src/database.ts is stale. Run 'pnpm db:types' and commit the result (the regenerated file is uploaded as an artifact)."
+            echo "::error::packages/types/src/database.ts is stale. Run 'npm run db:types' and commit the result (the regenerated file is uploaded as an artifact)."
             exit 1
           }
 
@@ -95,19 +92,19 @@ jobs:
 
       - name: Integration tests (real sessions)
         if: steps.detect.outputs.supabase == 'true' && hashFiles('tests/integration/package.json') != ''
-        run: pnpm test:integration
+        run: npm run test:integration
 
       - name: Install Playwright browser
         if: steps.detect.outputs.supabase == 'true' && hashFiles('apps/web/package.json') != ''
-        run: pnpm --filter @salonix/web exec playwright install --with-deps chromium
+        run: npm exec -w @salonix/web -- playwright install --with-deps chromium
 
       - name: Build web app against local Supabase
         if: steps.detect.outputs.supabase == 'true' && hashFiles('apps/web/package.json') != ''
-        run: pnpm build
+        run: npm run build
 
       - name: Web E2E (Playwright)
         if: steps.detect.outputs.supabase == 'true' && hashFiles('apps/web/package.json') != ''
-        run: pnpm test:e2e
+        run: npm run test:e2e
 
       - name: Upload Playwright report and traces
         if: failure() && hashFiles('apps/web/package.json') != ''

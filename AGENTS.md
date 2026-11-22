@@ -22,9 +22,9 @@ Do not edit files you don't own. If you need a change elsewhere (a new shared sc
 
 ## This machine
 
-- **Docker blocks this laptop.** Never start Docker while an install, build or other heavy task runs. Database, integration and E2E suites run in GitHub Actions. If a local run is unavoidable: start, run the targeted suite, then immediately `pnpm db:stop`, `docker desktop stop`, `wsl --shutdown`. Never leave Docker running.
+- **Docker blocks this laptop.** Never start Docker while an install, build or other heavy task runs. Database, integration and E2E suites run in GitHub Actions. If a local run is unavoidable: start, run the targeted suite, then immediately `npm run db:stop`, `docker desktop stop`, `wsl --shutdown`. Never leave Docker running.
 - Bash heredocs containing backticks can fail to parse in this Windows environment: write files with the editor tools.
-- pnpm only (`pnpm@12`); never npm/yarn lockfiles.
+- npm workspaces only (npm 10, `package-lock.json`); never pnpm/yarn lockfiles. Run a workspace script with `npm run <script> -w <package>`. (pnpm 12 was dropped on 2026-11-22 after repeated install failures on this machine.)
 
 ## Code rules
 

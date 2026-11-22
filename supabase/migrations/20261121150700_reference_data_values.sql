@@ -1,0 +1,168 @@
+-- Phase 1 reference data for every environment (docs/database/erd.md §2 seed policy): Morocco's
+-- 12 regions (2015 division), the main cities of each region, salon and service categories.
+-- City coordinates stay NULL until verified (never guessed). Admins add cities later (Phase 6).
+
+insert into public.regions (code, name_fr, name_ar, name_en, sort_order) values
+  ('MA-01', 'Tanger-Tétouan-Al Hoceïma', 'طنجة تطوان الحسيمة', 'Tangier-Tetouan-Al Hoceima', 1),
+  ('MA-02', 'L''Oriental', 'الشرق', 'Oriental', 2),
+  ('MA-03', 'Fès-Meknès', 'فاس مكناس', 'Fez-Meknes', 3),
+  ('MA-04', 'Rabat-Salé-Kénitra', 'الرباط سلا القنيطرة', 'Rabat-Sale-Kenitra', 4),
+  ('MA-05', 'Béni Mellal-Khénifra', 'بني ملال خنيفرة', 'Beni Mellal-Khenifra', 5),
+  ('MA-06', 'Casablanca-Settat', 'الدار البيضاء سطات', 'Casablanca-Settat', 6),
+  ('MA-07', 'Marrakech-Safi', 'مراكش آسفي', 'Marrakesh-Safi', 7),
+  ('MA-08', 'Drâa-Tafilalet', 'درعة تافيلالت', 'Draa-Tafilalet', 8),
+  ('MA-09', 'Souss-Massa', 'سوس ماسة', 'Souss-Massa', 9),
+  ('MA-10', 'Guelmim-Oued Noun', 'كلميم واد نون', 'Guelmim-Oued Noun', 10),
+  ('MA-11', 'Laâyoune-Sakia El Hamra', 'العيون الساقية الحمراء', 'Laayoune-Sakia El Hamra', 11),
+  ('MA-12', 'Dakhla-Oued Ed-Dahab', 'الداخلة وادي الذهب', 'Dakhla-Oued Ed-Dahab', 12);
+
+insert into public.cities (region_id, slug, name_fr, name_ar, name_en, is_featured)
+select r.id, v.slug, v.name_fr, v.name_ar, v.name_en, v.is_featured
+from (
+  values
+    -- MA-01 Tanger-Tétouan-Al Hoceïma
+    ('MA-01', 'tanger', 'Tanger', 'طنجة', 'Tangier', true),
+    ('MA-01', 'tetouan', 'Tétouan', 'تطوان', 'Tetouan', true),
+    ('MA-01', 'al-hoceima', 'Al Hoceïma', 'الحسيمة', 'Al Hoceima', false),
+    ('MA-01', 'larache', 'Larache', 'العرائش', 'Larache', false),
+    ('MA-01', 'ksar-el-kebir', 'Ksar El Kébir', 'القصر الكبير', 'Ksar El Kebir', false),
+    ('MA-01', 'chefchaouen', 'Chefchaouen', 'شفشاون', 'Chefchaouen', false),
+    ('MA-01', 'asilah', 'Asilah', 'أصيلة', 'Asilah', false),
+    ('MA-01', 'mdiq', 'M''diq', 'المضيق', 'M''diq', false),
+    ('MA-01', 'fnideq', 'Fnideq', 'الفنيدق', 'Fnideq', false),
+    ('MA-01', 'martil', 'Martil', 'مرتيل', 'Martil', false),
+    ('MA-01', 'ouazzane', 'Ouazzane', 'وزان', 'Ouazzane', false),
+    -- MA-02 L'Oriental
+    ('MA-02', 'oujda', 'Oujda', 'وجدة', 'Oujda', true),
+    ('MA-02', 'nador', 'Nador', 'الناظور', 'Nador', true),
+    ('MA-02', 'berkane', 'Berkane', 'بركان', 'Berkane', false),
+    ('MA-02', 'taourirt', 'Taourirt', 'تاوريرت', 'Taourirt', false),
+    ('MA-02', 'jerada', 'Jerada', 'جرادة', 'Jerada', false),
+    ('MA-02', 'guercif', 'Guercif', 'جرسيف', 'Guercif', false),
+    ('MA-02', 'figuig', 'Figuig', 'فجيج', 'Figuig', false),
+    ('MA-02', 'driouch', 'Driouch', 'الدريوش', 'Driouch', false),
+    ('MA-02', 'zaio', 'Zaïo', 'زايو', 'Zaio', false),
+    ('MA-02', 'ahfir', 'Ahfir', 'أحفير', 'Ahfir', false),
+    ('MA-02', 'bouarfa', 'Bouarfa', 'بوعرفة', 'Bouarfa', false),
+    ('MA-02', 'saidia', 'Saïdia', 'السعيدية', 'Saidia', false),
+    -- MA-03 Fès-Meknès
+    ('MA-03', 'fes', 'Fès', 'فاس', 'Fez', true),
+    ('MA-03', 'meknes', 'Meknès', 'مكناس', 'Meknes', true),
+    ('MA-03', 'taza', 'Taza', 'تازة', 'Taza', false),
+    ('MA-03', 'sefrou', 'Sefrou', 'صفرو', 'Sefrou', false),
+    ('MA-03', 'ifrane', 'Ifrane', 'إفران', 'Ifrane', false),
+    ('MA-03', 'el-hajeb', 'El Hajeb', 'الحاجب', 'El Hajeb', false),
+    ('MA-03', 'azrou', 'Azrou', 'أزرو', 'Azrou', false),
+    ('MA-03', 'taounate', 'Taounate', 'تاونات', 'Taounate', false),
+    ('MA-03', 'moulay-yacoub', 'Moulay Yacoub', 'مولاي يعقوب', 'Moulay Yacoub', false),
+    ('MA-03', 'boulemane', 'Boulemane', 'بولمان', 'Boulemane', false),
+    ('MA-03', 'missour', 'Missour', 'ميسور', 'Missour', false),
+    -- MA-04 Rabat-Salé-Kénitra
+    ('MA-04', 'rabat', 'Rabat', 'الرباط', 'Rabat', true),
+    ('MA-04', 'sale', 'Salé', 'سلا', 'Sale', true),
+    ('MA-04', 'kenitra', 'Kénitra', 'القنيطرة', 'Kenitra', true),
+    ('MA-04', 'temara', 'Témara', 'تمارة', 'Temara', true),
+    ('MA-04', 'skhirat', 'Skhirat', 'الصخيرات', 'Skhirat', false),
+    ('MA-04', 'khemisset', 'Khémisset', 'الخميسات', 'Khemisset', false),
+    ('MA-04', 'sidi-kacem', 'Sidi Kacem', 'سيدي قاسم', 'Sidi Kacem', false),
+    ('MA-04', 'sidi-slimane', 'Sidi Slimane', 'سيدي سليمان', 'Sidi Slimane', false),
+    ('MA-04', 'tiflet', 'Tiflet', 'تيفلت', 'Tiflet', false),
+    ('MA-04', 'sidi-yahya-el-gharb', 'Sidi Yahya El Gharb', 'سيدي يحيى الغرب', 'Sidi Yahya El Gharb', false),
+    -- MA-05 Béni Mellal-Khénifra
+    ('MA-05', 'beni-mellal', 'Béni Mellal', 'بني ملال', 'Beni Mellal', true),
+    ('MA-05', 'khouribga', 'Khouribga', 'خريبكة', 'Khouribga', false),
+    ('MA-05', 'khenifra', 'Khénifra', 'خنيفرة', 'Khenifra', false),
+    ('MA-05', 'fquih-ben-salah', 'Fquih Ben Salah', 'الفقيه بن صالح', 'Fquih Ben Salah', false),
+    ('MA-05', 'azilal', 'Azilal', 'أزيلال', 'Azilal', false),
+    ('MA-05', 'kasba-tadla', 'Kasba Tadla', 'قصبة تادلة', 'Kasba Tadla', false),
+    ('MA-05', 'oued-zem', 'Oued Zem', 'وادي زم', 'Oued Zem', false),
+    ('MA-05', 'souk-sebt-oulad-nemma', 'Souk Sebt Oulad Nemma', 'سوق السبت أولاد النمة', 'Souk Sebt Oulad Nemma', false),
+    -- MA-06 Casablanca-Settat
+    ('MA-06', 'casablanca', 'Casablanca', 'الدار البيضاء', 'Casablanca', true),
+    ('MA-06', 'mohammedia', 'Mohammédia', 'المحمدية', 'Mohammedia', true),
+    ('MA-06', 'el-jadida', 'El Jadida', 'الجديدة', 'El Jadida', true),
+    ('MA-06', 'settat', 'Settat', 'سطات', 'Settat', false),
+    ('MA-06', 'berrechid', 'Berrechid', 'برشيد', 'Berrechid', false),
+    ('MA-06', 'benslimane', 'Benslimane', 'بنسليمان', 'Benslimane', false),
+    ('MA-06', 'sidi-bennour', 'Sidi Bennour', 'سيدي بنور', 'Sidi Bennour', false),
+    ('MA-06', 'azemmour', 'Azemmour', 'أزمور', 'Azemmour', false),
+    ('MA-06', 'bouskoura', 'Bouskoura', 'بوسكورة', 'Bouskoura', false),
+    ('MA-06', 'mediouna', 'Médiouna', 'مديونة', 'Mediouna', false),
+    ('MA-06', 'nouaceur', 'Nouaceur', 'النواصر', 'Nouaceur', false),
+    ('MA-06', 'had-soualem', 'Had Soualem', 'حد السوالم', 'Had Soualem', false),
+    ('MA-06', 'dar-bouazza', 'Dar Bouazza', 'دار بوعزة', 'Dar Bouazza', false),
+    -- MA-07 Marrakech-Safi
+    ('MA-07', 'marrakech', 'Marrakech', 'مراكش', 'Marrakesh', true),
+    ('MA-07', 'safi', 'Safi', 'آسفي', 'Safi', true),
+    ('MA-07', 'essaouira', 'Essaouira', 'الصويرة', 'Essaouira', false),
+    ('MA-07', 'el-kelaa-des-sraghna', 'El Kelâa des Sraghna', 'قلعة السراغنة', 'El Kelaa des Sraghna', false),
+    ('MA-07', 'youssoufia', 'Youssoufia', 'اليوسفية', 'Youssoufia', false),
+    ('MA-07', 'ben-guerir', 'Ben Guerir', 'ابن جرير', 'Ben Guerir', true),
+    ('MA-07', 'chichaoua', 'Chichaoua', 'شيشاوة', 'Chichaoua', false),
+    ('MA-07', 'tamansourt', 'Tamansourt', 'تامنصورت', 'Tamansourt', false),
+    ('MA-07', 'ait-ourir', 'Aït Ourir', 'أيت أورير', 'Ait Ourir', false),
+    -- MA-08 Drâa-Tafilalet
+    ('MA-08', 'errachidia', 'Errachidia', 'الرشيدية', 'Errachidia', false),
+    ('MA-08', 'ouarzazate', 'Ouarzazate', 'ورزازات', 'Ouarzazate', true),
+    ('MA-08', 'zagora', 'Zagora', 'زاكورة', 'Zagora', false),
+    ('MA-08', 'tinghir', 'Tinghir', 'تنغير', 'Tinghir', false),
+    ('MA-08', 'midelt', 'Midelt', 'ميدلت', 'Midelt', false),
+    ('MA-08', 'erfoud', 'Erfoud', 'أرفود', 'Erfoud', false),
+    ('MA-08', 'rissani', 'Rissani', 'الريصاني', 'Rissani', false),
+    ('MA-08', 'goulmima', 'Goulmima', 'كلميمة', 'Goulmima', false),
+    ('MA-08', 'kelaat-mgouna', 'Kelâat M''Gouna', 'قلعة مكونة', 'Kelaat M''Gouna', false),
+    ('MA-08', 'boumalne-dades', 'Boumalne Dadès', 'بومالن دادس', 'Boumalne Dades', false),
+    -- MA-09 Souss-Massa
+    ('MA-09', 'agadir', 'Agadir', 'أكادير', 'Agadir', true),
+    ('MA-09', 'inezgane', 'Inezgane', 'إنزكان', 'Inezgane', true),
+    ('MA-09', 'ait-melloul', 'Aït Melloul', 'أيت ملول', 'Ait Melloul', false),
+    ('MA-09', 'taroudant', 'Taroudant', 'تارودانت', 'Taroudant', false),
+    ('MA-09', 'tiznit', 'Tiznit', 'تيزنيت', 'Tiznit', false),
+    ('MA-09', 'tata', 'Tata', 'طاطا', 'Tata', false),
+    ('MA-09', 'biougra', 'Biougra', 'بيوكرى', 'Biougra', false),
+    ('MA-09', 'oulad-teima', 'Oulad Teïma', 'أولاد تايمة', 'Oulad Teima', false),
+    ('MA-09', 'dcheira-el-jihadia', 'Dcheira El Jihadia', 'الدشيرة الجهادية', 'Dcheira El Jihadia', false),
+    ('MA-09', 'taghazout', 'Taghazout', 'تغازوت', 'Taghazout', false),
+    -- MA-10 Guelmim-Oued Noun
+    ('MA-10', 'guelmim', 'Guelmim', 'كلميم', 'Guelmim', false),
+    ('MA-10', 'tan-tan', 'Tan-Tan', 'طانطان', 'Tan-Tan', false),
+    ('MA-10', 'sidi-ifni', 'Sidi Ifni', 'سيدي إفني', 'Sidi Ifni', false),
+    ('MA-10', 'assa', 'Assa', 'أسا', 'Assa', false),
+    -- MA-11 Laâyoune-Sakia El Hamra
+    ('MA-11', 'laayoune', 'Laâyoune', 'العيون', 'Laayoune', true),
+    ('MA-11', 'boujdour', 'Boujdour', 'بوجدور', 'Boujdour', false),
+    ('MA-11', 'tarfaya', 'Tarfaya', 'طرفاية', 'Tarfaya', false),
+    ('MA-11', 'smara', 'Es-Semara', 'السمارة', 'Smara', false),
+    -- MA-12 Dakhla-Oued Ed-Dahab
+    ('MA-12', 'dakhla', 'Dakhla', 'الداخلة', 'Dakhla', true)
+) as v (region_code, slug, name_fr, name_ar, name_en, is_featured)
+join public.regions r on r.code = v.region_code;
+
+insert into public.salon_categories (slug, name_fr, name_ar, name_en, sort_order) values
+  ('hair-salon', 'Salon de coiffure', 'صالون تصفيف الشعر', 'Hair salon', 1),
+  ('barbershop', 'Barbier', 'حلاق', 'Barbershop', 2),
+  ('beauty-institute', 'Institut de beauté', 'مركز التجميل', 'Beauty institute', 3),
+  ('nail-salon', 'Onglerie', 'صالون العناية بالأظافر', 'Nail salon', 4),
+  ('spa-hammam', 'Spa & hammam', 'سبا وحمام', 'Spa & hammam', 5),
+  ('makeup-studio', 'Maquillage', 'استوديو المكياج', 'Makeup studio', 6);
+
+insert into public.service_categories (slug, name_fr, name_ar, name_en, sort_order) values
+  ('haircut', 'Coupe de cheveux', 'قص الشعر', 'Haircut', 1),
+  ('kids-haircut', 'Coupe enfant', 'حلاقة الأطفال', 'Kids'' haircut', 2),
+  ('beard', 'Barbe', 'تشذيب اللحية', 'Beard trim', 3),
+  ('shave', 'Rasage', 'حلاقة الذقن', 'Shave', 4),
+  ('blow-dry', 'Brushing', 'تجفيف وتصفيف الشعر', 'Blow-dry', 5),
+  ('hair-coloring', 'Coloration', 'صباغة الشعر', 'Hair colouring', 6),
+  ('highlights', 'Mèches', 'خصلات (ميش)', 'Highlights', 7),
+  ('hair-treatment', 'Soin capillaire', 'علاج الشعر', 'Hair treatment', 8),
+  ('straightening', 'Lissage & kératine', 'تمليس الشعر والكيراتين', 'Straightening & keratin', 9),
+  ('hairstyle-event', 'Coiffure de soirée & mariée', 'تسريحات المناسبات والعروس', 'Event & bridal hairstyle', 10),
+  ('makeup', 'Maquillage', 'مكياج', 'Makeup', 11),
+  ('henna', 'Henné', 'حناء', 'Henna', 12),
+  ('waxing', 'Épilation', 'إزالة الشعر', 'Waxing', 13),
+  ('eyebrows', 'Sourcils', 'الحواجب', 'Eyebrows', 14),
+  ('facial', 'Soin du visage', 'العناية بالوجه', 'Facial', 15),
+  ('manicure', 'Manucure', 'مانيكير', 'Manicure', 16),
+  ('pedicure', 'Pédicure', 'باديكير', 'Pedicure', 17),
+  ('hammam', 'Hammam', 'حمام', 'Hammam', 18),
+  ('massage', 'Massage', 'تدليك', 'Massage', 19);

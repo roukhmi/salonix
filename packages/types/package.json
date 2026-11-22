@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@salonix/config": "workspace:*",
+    "@salonix/config": "*",
     "typescript": "5.9.3"
   }
 }

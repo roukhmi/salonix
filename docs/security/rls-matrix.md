@@ -56,6 +56,14 @@ S = select · I = insert · U = update · D = delete · RPC = only through the n
 
 ¹ Owner/manager-updatable salon columns: `name, description, audience, city_id, neighborhood_id, address_line, latitude, longitude, phone, whatsapp, email, logo_path, cover_path, booking_mode, pending_expiry_minutes, min_lead_time_minutes, max_advance_days, cancellation_cutoff_minutes, slot_interval_minutes`. `status`, `published_at`, `is_verified`, `verified_at`, `suspended_at`, `suspension_reason`, `slug`, `timezone`, `created_by` and `deleted_at` are changed only by RPCs (`publish_salon`, admin moderation).
 
+Implementation notes (Phase 1, verified by `DB-SCH-02`):
+
+- `staff_services` is a pure link table (the whole row is the key): owner/manager get insert/delete, no update.
+- Inserts/updates on catalogue, schedule and member tables are column-scoped: clients never set ids, timestamps, `created_by`, or move a row to another `salon_id`.
+- `staff`: anon sees only the public columns (column grants). Column grants cannot vary per row, so `authenticated` has all `staff` columns; signed-in users can therefore see `staff.user_id` (a UUID, no profile access) on public staff rows. A public view without `user_id` replaces this when the marketplace ships (Phase 3).
+- The range-type constructors of `private.timerange` are owned by the bootstrap superuser, so their default `PUBLIC` execute cannot be revoked by migrations. They are pure functions in the unexposed `private` schema; the privilege audit lists them as the only exception.
+- Salon owners can currently insert member rows for any user id (as the matrix allows); a consent-based invitation RPC replaces direct inserts in Phase 4.
+
 ## 4. RPC execute grants
 
 | Function                          | anon | authenticated | extra checks inside                                    |
@@ -82,7 +90,8 @@ Private files are only served through **signed URLs** created server-side after 
 
 - Supabase Auth, email + password (decision D6), email confirmation required, minimum password length 8 (max 72, bcrypt limit).
 - Confirmation and recovery emails link to `/auth/confirm?token_hash=…&type=…` (token-hash flow, works across devices). Templates are trilingual (`supabase/templates`).
-- Duplicate sign-up shows a **neutral** message ("check your inbox") so account existence is not revealed. Tests assert that no second account is created.
+- Duplicate sign-up shows a **neutral** message ("check your inbox") so account existence is not revealed. Tests assert that no second account is created. This requires SMS/phone autoconfirm to be **off** (with it on, Supabase Auth answers "User already registered"): `[auth.sms] enable_confirmations = true` locally, and the same setting in every cloud project.
+- `emailRedirectTo`/`redirectTo` is always exactly `<site>/auth/confirm` (no query string): templates append `?token_hash=…&type=email|recovery|email_change`, and Supabase falls back to the site root for URLs missing from the allow-list.
 - Sessions: HTTP-only cookies managed by `@supabase/ssr`; `proxy.ts` refreshes them. Server code authenticates with `auth.getClaims()`/`auth.getUser()`, never with an unverified `getSession()`.
 - Admin access: `private.is_platform_admin()` in RLS and RPCs, plus server-side checks in every admin layout and action. The first admin is granted by a documented SQL runbook (audited).
 
