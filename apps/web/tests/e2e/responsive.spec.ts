@@ -13,18 +13,17 @@ import {
   type TestLocale,
 } from "./support/ui";
 
+// Outside Playwright's output folder, which is emptied at the start of every run.
 const REVIEW_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../test-results/review",
+  "../../review-screenshots",
 );
 
 /** The navigation is reachable and every link fits inside the viewport. */
 async function expectUsableNavigation(page: Page, locale: TestLocale, signedIn: boolean) {
   const width = page.viewportSize()!.width;
   const nav = await openNavigation(page);
-  const names = signedIn
-    ? [M[locale].nav.account]
-    : [M[locale].nav.signIn, M[locale].nav.signUp];
+  const names = signedIn ? [M[locale].nav.account] : [M[locale].nav.signIn, M[locale].nav.signUp];
   for (const name of names) {
     const link = nav.getByRole("link", { name, exact: true });
     await expect(link).toBeVisible();

@@ -28,11 +28,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <section aria-labelledby="hero-title" className="relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pattern-zellige absolute inset-0 [mask-image:linear-gradient(to_bottom,black_20%,transparent_90%)]"
+          className="absolute inset-0 pattern-zellige [mask-image:linear-gradient(to_bottom,black_20%,transparent_90%)]"
         />
         <div className="relative container-page grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-24">
           <div className="motion-safe:animate-rise">
-            <p className="eyebrow inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-primary-soft-foreground">
+            <p className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 eyebrow text-primary-soft-foreground">
               <Khatam className="size-3.5 text-primary" />
               {t("hero.eyebrow")}
             </p>
@@ -96,7 +96,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         aria-labelledby="business-title"
         className="inverse relative overflow-hidden bg-inverse text-inverse-foreground"
       >
-        <div aria-hidden="true" className="pattern-zellige-inverse absolute inset-0 opacity-70" />
+        <div aria-hidden="true" className="absolute inset-0 pattern-zellige-inverse opacity-70" />
         <div className="relative container-page grid items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
           <div>
             <p className="eyebrow text-inverse-accent">{t("business.eyebrow")}</p>
@@ -131,7 +131,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <section aria-labelledby="final-title" className="py-16 lg:py-24">
         <div className="container-page">
           <div className="relative overflow-hidden rounded-3xl bg-primary-soft px-6 py-12 text-center sm:px-12">
-            <div aria-hidden="true" className="pattern-zellige absolute inset-0 opacity-80" />
+            <div aria-hidden="true" className="absolute inset-0 pattern-zellige opacity-80" />
             <div className="relative">
               <h2 id="final-title" className="text-display-xl font-semibold">
                 {t("finalCta.title")}

@@ -1,7 +1,8 @@
 import { expect, type Page } from "@playwright/test";
-import ar from "../../../messages/ar.json";
-import en from "../../../messages/en.json";
-import fr from "../../../messages/fr.json";
+// Playwright loads specs as native ES modules, where JSON imports need an import attribute.
+import ar from "../../../messages/ar.json" with { type: "json" };
+import en from "../../../messages/en.json" with { type: "json" };
+import fr from "../../../messages/fr.json" with { type: "json" };
 
 export const LOCALES = ["ar", "fr", "en"] as const;
 export type TestLocale = (typeof LOCALES)[number];

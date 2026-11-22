@@ -82,7 +82,12 @@ describe("U-I18N-01 message catalogues", () => {
   });
 
   it("Arabic messages are written in Arabic script (apart from brand and language names)", () => {
-    const latinAllowed = new Set(["common.brand", "common.copyright", "language.names.fr", "language.names.en"]);
+    const latinAllowed = new Set([
+      "common.brand",
+      "common.copyright",
+      "language.names.fr",
+      "language.names.en",
+    ]);
     for (const [key, value] of flat.ar) {
       if (latinAllowed.has(key)) continue;
       expect(value, `ar:${key}`).toMatch(/[؀-ۿ]/);

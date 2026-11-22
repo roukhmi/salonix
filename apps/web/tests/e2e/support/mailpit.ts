@@ -74,7 +74,9 @@ export async function waitForAuthLink(
     }
     await new Promise((resolve) => setTimeout(resolve, 1_000));
   }
-  throw new Error(`No ${type} email with an /auth/confirm link reached ${to} within ${timeoutMs} ms`);
+  throw new Error(
+    `No ${type} email with an /auth/confirm link reached ${to} within ${timeoutMs} ms`,
+  );
 }
 
 /** Number of emails received by `to` since `since` (used to check neutral flows). */

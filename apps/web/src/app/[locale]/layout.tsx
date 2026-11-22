@@ -37,14 +37,19 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   // suppressHydrationWarning: browser extensions add attributes to <html>/<body> before React
   // loads; this only ignores attribute differences on these two elements.
   return (
-    <html lang={locale} dir={directionOf(locale)} className={fontVariables} suppressHydrationWarning>
+    <html
+      lang={locale}
+      dir={directionOf(locale)}
+      className={fontVariables}
+      suppressHydrationWarning
+    >
       <body
         className="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased"
         suppressHydrationWarning
       >
         <a
           href="#main"
-          className="sr-only rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-50"
+          className="sr-only rounded-full bg-primary font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:px-5 focus:py-3"
         >
           {t("skipToContent")}
         </a>

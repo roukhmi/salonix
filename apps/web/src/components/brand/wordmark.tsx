@@ -3,7 +3,13 @@ import { cn } from "@/lib/utils";
 import { Khatam } from "./khatam";
 
 /** "Salonix" set in Fraunces next to the khatam mark. The name stays in Latin script. */
-export function Wordmark({ className, inverse = false }: { className?: string; inverse?: boolean }) {
+export function Wordmark({
+  className,
+  inverse = false,
+}: {
+  className?: string;
+  inverse?: boolean;
+}) {
   const t = useTranslations("common");
   return (
     <span

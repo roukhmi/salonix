@@ -12,7 +12,12 @@ const CATALOGUES: Record<Locale, typeof en> = { ar, fr, en };
  * Last-resort error page, used only when the locale layout itself fails. No translation
  * provider is available here, so it shows the message from each catalogue.
  */
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   return (
     <html lang="fr" dir="ltr">
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">

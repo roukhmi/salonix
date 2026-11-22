@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-.pnpm-store/
 
 # Builds
 .next/
@@ -25,6 +24,9 @@ playwright-report/
 test-results/
 blob-report/
 playwright/.auth/
+apps/web/review-screenshots/
+# Local-only Playwright config that runs the suite in the installed Edge
+apps/web/playwright.edge.local.ts
 
 # Supabase CLI local state
 supabase/.branches/

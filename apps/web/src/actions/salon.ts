@@ -37,7 +37,8 @@ export async function createSalonAction(input: unknown): Promise<CreateSalonResu
     p_audience: parsed.data.audience,
     p_city_id: parsed.data.cityId,
     p_category_ids: parsed.data.categoryIds,
-    p_neighborhood_id: parsed.data.neighborhoodId ?? null,
+    // Optional argument with a SQL default of null: omit it rather than sending null.
+    p_neighborhood_id: parsed.data.neighborhoodId ?? undefined,
   });
   if (error) {
     const failure = createSalonFailureFrom(error);

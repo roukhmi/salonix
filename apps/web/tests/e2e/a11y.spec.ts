@@ -24,7 +24,16 @@ async function focusIndicator(page: Page) {
     const style = getComputedStyle(target);
     const outline = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2;
     const ring = style.boxShadow !== "none" && style.boxShadow !== "";
-    return { visible: outline || ring, tag: `${active.tagName}#${active.id}` };
+    // A key unique per control (many links have no id), so each one is checked once.
+    const label = (
+      active.getAttribute("aria-label") ||
+      active.textContent ||
+      active.getAttribute("name") ||
+      ""
+    )
+      .trim()
+      .slice(0, 40);
+    return { visible: outline || ring, tag: `${active.tagName}#${active.id} "${label}"` };
   });
 }
 
@@ -190,7 +199,10 @@ test.describe("Accessibility", () => {
           );
         expect(levels[0], `${locale}${pagePath} starts with h1`).toBe(1);
         for (let i = 1; i < levels.length; i += 1) {
-          expect(levels[i]! - levels[i - 1]!, `${locale}${pagePath} skips a level`).toBeLessThanOrEqual(1);
+          expect(
+            levels[i]! - levels[i - 1]!,
+            `${locale}${pagePath} skips a level`,
+          ).toBeLessThanOrEqual(1);
         }
       }
     }

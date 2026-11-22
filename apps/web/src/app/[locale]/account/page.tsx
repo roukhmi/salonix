@@ -14,7 +14,10 @@ export async function generateMetadata({
   return { title: t("title") };
 }
 
-export default async function AccountPage({ params, searchParams }: PageProps<"/[locale]/account">) {
+export default async function AccountPage({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/account">) {
   const locale = await pageLocale(params);
   const viewer = await requireViewer(locale, `/${locale}/account`);
   const { status } = await searchParams;

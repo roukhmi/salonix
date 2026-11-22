@@ -46,15 +46,19 @@ describe("public environment validation", () => {
   });
 
   it("rejects a blank publishable key", () => {
-    expect(() =>
-      parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "   " }),
-    ).toThrow("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
+    expect(() => parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "   " })).toThrow(
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    );
   });
 
   it("never echoes variable values in the error", () => {
     const secretLooking = "sb_publishable_should_not_leak";
     try {
-      parsePublicEnv({ ...valid, NEXT_PUBLIC_SITE_URL: "nope", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: secretLooking });
+      parsePublicEnv({
+        ...valid,
+        NEXT_PUBLIC_SITE_URL: "nope",
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: secretLooking,
+      });
       expect.unreachable();
     } catch (error) {
       expect(String(error)).not.toContain(secretLooking);

@@ -9,7 +9,18 @@ const MAX_LENGTH = 512;
  * Whitespace, control characters and backslashes. URL parsers strip or reinterpret them
  * (`/\tevil.com`, `/\evil.com` become `//evil.com`), so any path containing one is refused.
  */
-const UNSAFE_CHARACTERS = /[\u0000- \u007f-   \\]/;
+const WHITESPACE = /\s/u;
+const BACKSLASH = 0x5c;
+
+/** Checked by code point, so this source file needs no invisible characters or escapes. */
+function hasUnsafeCharacter(value: string): boolean {
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    if (code < 0x20 || (code >= 0x7f && code <= 0x9f) || code === BACKSLASH) return true;
+    if (WHITESPACE.test(char)) return true; // spaces, NBSP, U+2028/2029 and other Unicode spaces
+  }
+  return false;
+}
 
 /** Encoded `/` or `\`: another layer might decode them into `//host`. */
 const ENCODED_SEPARATORS = /%(?:2f|5c)/i;
@@ -24,7 +35,7 @@ const AUTH_SEGMENTS = new Set(["sign-in", "sign-up", "forgot-password", "reset-p
  */
 export function safeRelativePath(value: unknown): string | null {
   if (typeof value !== "string" || value.length === 0 || value.length > MAX_LENGTH) return null;
-  if (UNSAFE_CHARACTERS.test(value)) return null;
+  if (hasUnsafeCharacter(value)) return null;
   if (!value.startsWith("/") || value.startsWith("//")) return null;
 
   let url: URL;

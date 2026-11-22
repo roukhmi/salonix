@@ -111,7 +111,11 @@ export async function referenceData(): Promise<Reference> {
   const client = publicClient();
   const [cities, categories] = await Promise.all([
     client.from("cities").select("id, name_ar, name_fr, name_en").limit(1),
-    client.from("salon_categories").select("id, name_ar, name_fr, name_en").order("sort_order").limit(2),
+    client
+      .from("salon_categories")
+      .select("id, name_ar, name_fr, name_en")
+      .order("sort_order")
+      .limit(2),
   ]);
   const city = cities.data?.[0];
   if (cities.error || !city) throw new Error(`no city: ${cities.error?.message}`);

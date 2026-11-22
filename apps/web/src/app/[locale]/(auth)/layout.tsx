@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         {children}
       </div>
       <div className="inverse relative hidden overflow-hidden rounded-3xl bg-inverse p-10 text-inverse-foreground lg:flex lg:flex-col lg:justify-between">
-        <div aria-hidden="true" className="pattern-zellige-inverse absolute inset-0 opacity-70" />
+        <div aria-hidden="true" className="absolute inset-0 pattern-zellige-inverse opacity-70" />
         <HeroArt className="relative mx-auto max-w-[15rem]" />
         <div className="relative mt-10">
           <p className="font-display text-display-lg font-semibold">{t("title")}</p>

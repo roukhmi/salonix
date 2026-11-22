@@ -51,7 +51,10 @@ test.describe("Marketplace home", () => {
       const client = publicClient();
       const [regions, cities] = await Promise.all([
         client.from("regions").select("id, name_ar, name_fr, name_en"),
-        client.from("cities").select("region_id, name_ar, name_fr, name_en").eq("is_featured", true),
+        client
+          .from("cities")
+          .select("region_id, name_ar, name_fr, name_en")
+          .eq("is_featured", true),
       ]);
       expect(regions.error).toBeNull();
       expect(cities.error).toBeNull();

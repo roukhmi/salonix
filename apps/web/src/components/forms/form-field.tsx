@@ -40,7 +40,15 @@ interface FormFieldProps {
  * Label + control + hint + error. The control receives its id and `aria-describedby` /
  * `aria-invalid`, so hints and errors are read with the field.
  */
-export function FormField({ id, label, hint, error, optional, className, children }: FormFieldProps) {
+export function FormField({
+  id,
+  label,
+  hint,
+  error,
+  optional,
+  className,
+  children,
+}: FormFieldProps) {
   const t = useTranslations("common");
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;

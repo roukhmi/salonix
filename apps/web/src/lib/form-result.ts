@@ -11,8 +11,7 @@ export type FieldErrors<Field extends string> = Partial<Record<Field, Validation
  * failures carry translatable keys only, never raw server messages.
  */
 export type ActionResult<Field extends string = string> =
-  | { ok: true }
-  | { ok: false; formError?: FormErrorKey; fieldErrors?: FieldErrors<Field> };
+  { ok: true } | { ok: false; formError?: FormErrorKey; fieldErrors?: FieldErrors<Field> };
 
 interface IssueLike {
   path: readonly PropertyKey[];

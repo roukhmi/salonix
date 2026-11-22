@@ -49,10 +49,16 @@ test.describe("Authentication", { tag: "@db" }, () => {
     const [id] = await usersWithEmail(email);
     expect(id).toBeTruthy();
     const profile = await profileOf(id!);
-    expect(profile).toMatchObject({ full_name: "Salma Test", locale: "fr", account_type: "customer" });
+    expect(profile).toMatchObject({
+      full_name: "Salma Test",
+      locale: "fr",
+      account_type: "customer",
+    });
   });
 
-  test("AUTH-02 register as a salon owner and land on the dashboard onboarding", async ({ page }) => {
+  test("AUTH-02 register as a salon owner and land on the dashboard onboarding", async ({
+    page,
+  }) => {
     const email = uniqueEmail();
     const since = new Date();
     await page.goto("/fr/sign-up?type=business");
@@ -104,7 +110,9 @@ test.describe("Authentication", { tag: "@db" }, () => {
   }) => {
     const user = await createConfirmedUser({ accountType: "customer" });
     await signInViaUi(page, "fr", user.email, "wrong-password-123");
-    await expect(page.getByRole("main").getByRole("alert")).toHaveText(fr.formErrors.invalidCredentials);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      fr.formErrors.invalidCredentials,
+    );
     await expect(page).toHaveURL(/\/fr\/sign-in$/);
     expect(await hasAuthCookie(page)).toBe(false);
     // The typed email is kept after the error.
@@ -112,7 +120,9 @@ test.describe("Authentication", { tag: "@db" }, () => {
 
     // An unknown address gets exactly the same message (no account enumeration).
     await signInViaUi(page, "ar", uniqueEmail(), "wrong-password-123");
-    await expect(page.getByRole("main").getByRole("alert")).toHaveText(M.ar.formErrors.invalidCredentials);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      M.ar.formErrors.invalidCredentials,
+    );
     expect(await hasAuthCookie(page)).toBe(false);
   });
 
@@ -152,7 +162,9 @@ test.describe("Authentication", { tag: "@db" }, () => {
     await expect(page).toHaveURL(/\/fr$/);
 
     await signInViaUi(page, "fr", user.email, user.password);
-    await expect(page.getByRole("main").getByRole("alert")).toHaveText(fr.formErrors.invalidCredentials);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      fr.formErrors.invalidCredentials,
+    );
 
     await signInViaUi(page, "fr", user.email, newPassword);
     await expect(page).toHaveURL(/\/fr\/account$/);

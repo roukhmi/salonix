@@ -17,9 +17,7 @@ export async function generateMetadata({
 }
 
 /** Reached through the recovery email (/auth/confirm signs the user in first). */
-export default async function ResetPasswordPage({
-  params,
-}: PageProps<"/[locale]/reset-password">) {
+export default async function ResetPasswordPage({ params }: PageProps<"/[locale]/reset-password">) {
   const locale = await pageLocale(params);
   const t = await getTranslations({ locale, namespace: "auth.reset" });
   const viewer = await getViewer();

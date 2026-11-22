@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-interface ChoiceCardProps extends Omit<ComponentProps<"input">, "type"> {
+// `title` is the visible card heading (a node), not the HTML title attribute.
+interface ChoiceCardProps extends Omit<ComponentProps<"input">, "type" | "title"> {
   type: "radio" | "checkbox";
   title: ReactNode;
   description?: ReactNode;
