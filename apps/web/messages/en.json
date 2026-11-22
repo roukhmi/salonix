@@ -288,6 +288,11 @@
     "IDEMPOTENCY_KEY_REUSED": "This request was already sent with different details. Please try again.",
     "TOO_MANY_PENDING": "You already have several upcoming appointments at this salon.",
     "RATE_LIMITED": "Too many bookings in a short time. Please try again later.",
+    "INVALID_FILTER": "This search filter isn’t valid.",
+    "INVALID_RATING": "Choose a rating from 1 to 5 stars.",
+    "INVALID_COMMENT": "Your comment is too long (1000 characters max).",
+    "REVIEW_NOT_ALLOWED": "You can leave a review within 90 days of a completed appointment.",
+    "ALREADY_REVIEWED": "You’ve already reviewed this appointment.",
     "UNKNOWN": "Something went wrong. Please try again in a moment."
   }
 }

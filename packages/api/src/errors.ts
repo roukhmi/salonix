@@ -36,6 +36,12 @@ export const API_ERROR_STATUS = {
   IDEMPOTENCY_KEY_REUSED: 409,
   TOO_MANY_PENDING: 429,
   RATE_LIMITED: 429,
+  // Marketplace, reviews (Phase 3 — docs/database/phase-3-contracts.md §4)
+  INVALID_FILTER: 422,
+  INVALID_RATING: 422,
+  INVALID_COMMENT: 422,
+  REVIEW_NOT_ALLOWED: 409,
+  ALREADY_REVIEWED: 409,
 } as const satisfies Record<string, number>;
 
 export type ApiErrorCode = keyof typeof API_ERROR_STATUS;

@@ -288,6 +288,11 @@
     "IDEMPOTENCY_KEY_REUSED": "Cette demande a déjà été envoyée avec d’autres informations. Réessayez.",
     "TOO_MANY_PENDING": "Vous avez déjà plusieurs rendez-vous à venir dans ce salon.",
     "RATE_LIMITED": "Trop de réservations en peu de temps. Réessayez plus tard.",
+    "INVALID_FILTER": "Ce filtre de recherche n’est pas valide.",
+    "INVALID_RATING": "Choisissez une note de 1 à 5 étoiles.",
+    "INVALID_COMMENT": "Votre commentaire est trop long (1000 caractères maximum).",
+    "REVIEW_NOT_ALLOWED": "Vous pouvez laisser un avis dans les 90 jours qui suivent un rendez-vous terminé.",
+    "ALREADY_REVIEWED": "Vous avez déjà laissé un avis pour ce rendez-vous.",
     "UNKNOWN": "Une erreur est survenue. Réessayez dans un instant."
   }
 }
