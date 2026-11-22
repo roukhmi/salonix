@@ -107,12 +107,23 @@ export function SalonLogo({
 }
 
 /** A team member's photo or initial. */
-export function StaffAvatar({ path, name }: { path: string | null; name: string }) {
+export function StaffAvatar({
+  path,
+  name,
+  size = "md",
+}: {
+  path: string | null;
+  name: string;
+  size?: "sm" | "md";
+}) {
   const url = salonMediaUrl(path);
   return (
     <span
       aria-hidden="true"
-      className="relative inline-flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-soft font-display text-xl font-semibold text-accent-soft-foreground"
+      className={cn(
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-soft font-display font-semibold text-accent-soft-foreground",
+        size === "sm" ? "size-8 text-sm" : "size-14 text-xl",
+      )}
     >
       {url ? (
         <Image src={url} alt="" fill unoptimized sizes="56px" className="object-cover" />
