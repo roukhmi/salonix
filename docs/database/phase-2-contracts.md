@@ -184,6 +184,7 @@ public.complete_notification_delivery(p_delivery_id bigint, p_status public.deli
   "start_at": "2027-01-15T10:00:00Z",
   "end_at": "2027-01-15T10:45:00Z",
   "timezone": "Africa/Casablanca",
+  "start_local": "2027-01-15T10:00",
   "services": ["Coupe homme"],
   "client_name": "…  (salon recipients only)",
   "reason": "… (cancel/reject only)",
@@ -191,6 +192,8 @@ public.complete_notification_delivery(p_delivery_id bigint, p_status public.deli
   "audience": "customer | salon"
 }
 ```
+
+`start_local` is the salon wall-clock start computed by Postgres (`to_char(start_at at time zone salons.timezone, 'YYYY-MM-DD"T"HH24:MI')`). E-mail rendering uses it as-is and never converts time zones itself: the Edge Runtime's tz data may predate Morocco's 2026-09-20 change, while Postgres is verified by `DB-TZ-01`.
 
 ## 6. Storage
 
