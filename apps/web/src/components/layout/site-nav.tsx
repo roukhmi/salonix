@@ -62,7 +62,7 @@ function itemClassName(item: NavItem, extra?: string) {
   );
 }
 
-/** Inline navigation from 768 px. */
+/** Inline navigation from 1024 px. */
 export function DesktopNav({ items, signedIn, locale }: NavProps) {
   const t = useTranslations("nav");
   const pathname = usePathname();
@@ -90,7 +90,7 @@ export function DesktopNav({ items, signedIn, locale }: NavProps) {
   );
 }
 
-/** Menu button + panel below 768 px. */
+/** Menu button + panel below 1024 px. */
 export function MobileNav({ items, signedIn, locale }: NavProps) {
   const t = useTranslations("nav");
   const pathname = usePathname();

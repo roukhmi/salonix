@@ -22,10 +22,10 @@ export async function expectNoHorizontalOverflow(page: Page) {
   expect(scrollWidth, "page must not scroll horizontally").toBeLessThanOrEqual(clientWidth);
 }
 
-/** Opens the mobile menu when the viewport is below 768 px; returns the visible nav. */
+/** Opens the mobile menu below 1024 px; returns the visible nav. */
 export async function openNavigation(page: Page) {
   const width = page.viewportSize()?.width ?? 1280;
-  if (width < 768) {
+  if (width < 1024) {
     const button = page.getByTestId("menu-button");
     await expect(button).toBeVisible();
     await button.click();
