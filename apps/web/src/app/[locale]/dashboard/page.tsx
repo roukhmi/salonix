@@ -86,7 +86,7 @@ async function SalonCard({ salon, locale }: { salon: MySalon; locale: Locale }) 
             <Store aria-hidden="true" className="size-5" />
           </span>
           <div className="min-w-0">
-            <h3 className="text-xl font-semibold break-words">{salon.name}</h3>
+            <h3 className="text-xl font-semibold wrap-break-word">{salon.name}</h3>
             <p className="mt-1 text-sm text-muted-foreground">
               {t("salonRole", { role: tSalon(`role.${salon.role}`) })}
             </p>

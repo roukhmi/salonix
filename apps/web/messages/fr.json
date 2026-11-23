@@ -215,6 +215,31 @@
         "SALON_LIMIT_REACHED": "Vous avez atteint le nombre maximal de salons pour un compte.",
         "UNKNOWN": "Nous n’avons pas pu créer votre salon. Veuillez réessayer."
       }
+    },
+    "salonDashboard": {
+      "title": "Tableau de bord du salon",
+      "lead": "Gestion du salon — votre rôle : {role}",
+      "navigationLabel": "Gestion du salon",
+      "overview": "Vue d’ensemble",
+      "profile": "Profil",
+      "services": "Prestations",
+      "staff": "Équipe",
+      "hours": "Horaires",
+      "calendar": "Calendrier",
+      "customers": "Clients",
+      "statistics": "Statistiques",
+      "settings": "Paramètres",
+      "publication": "Publication",
+      "appointments": "Rendez-vous",
+      "setup": "Configuration",
+      "comingSoon": "Disponible prochainement.",
+      "setupText": "Ajoutez vos informations, votre équipe, vos prestations et vos horaires pour publier votre salon.",
+      "notFound": "Ce salon est introuvable ou vous n’en avez pas accès.",
+      "statuses": {
+        "draft": "Brouillon",
+        "published": "Publié",
+        "suspended": "Suspendu"
+      }
     }
   },
   "salon": {
@@ -497,26 +522,5 @@
     "bellLabel": "Notifications",
     "unreadCount": "{count} notifications non lues",
     "unavailable": "Impossible de charger vos notifications."
-  },
-  "salonDashboard": {
-    "title": "Tableau de bord du salon",
-    "lead": "Gestion du salon — votre rôle : {role}",
-    "navigationLabel": "Gestion du salon",
-    "overview": "Vue d’ensemble",
-    "profile": "Profil",
-    "services": "Prestations",
-    "staff": "Équipe",
-    "hours": "Horaires",
-    "calendar": "Calendrier",
-    "customers": "Clients",
-    "statistics": "Statistiques",
-    "settings": "Paramètres",
-    "publication": "Publication",
-    "appointments": "Rendez-vous",
-    "setup": "Configuration",
-    "comingSoon": "Disponible prochainement.",
-    "setupText": "Ajoutez vos informations, votre équipe, vos prestations et vos horaires pour publier votre salon.",
-    "notFound": "Ce salon est introuvable ou vous n’en avez pas accès.",
-    "statuses": { "draft": "Brouillon", "published": "Publié", "suspended": "Suspendu" }
   }
 }

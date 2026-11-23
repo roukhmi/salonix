@@ -18,7 +18,7 @@ export default async function SalonDashboardLayout({
   const viewer = await requireViewer(locale, `/${locale}/dashboard/${salonId}`);
   const salons = await getMySalons(viewer.id);
   const salon = salons?.find((entry) => entry.id === salonId);
-  const t = await getTranslations({ locale, namespace: "salonDashboard" });
+  const t = await getTranslations({ locale, namespace: "dashboard" });
 
   if (!salon) {
     return <>{children}</>;
@@ -38,11 +38,11 @@ export default async function SalonDashboardLayout({
 
   return (
     <>
-      <PageHeader title={salon.name} lead={t("lead", { role: salon.role })} />
+      <PageHeader title={salon.name} lead={t("salonDashboard.lead", { role: salon.role })} />
       <div className="container-page grid gap-6 py-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:py-10">
         <aside>
           <nav
-            aria-label={t("navigationLabel")}
+            aria-label={t("salonDashboard.navigationLabel")}
             className="rounded-2xl border border-border bg-surface p-2 lg:sticky lg:top-24"
           >
             <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
@@ -56,7 +56,7 @@ export default async function SalonDashboardLayout({
                     }
                     className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-surface-muted hover:text-foreground"
                   >
-                    {t(key)}
+                    {t(`salonDashboard.${key}`)}
                   </Link>
                 </li>
               ))}
