@@ -76,7 +76,9 @@ grant execute on function public.get_salon_dashboard(uuid) to authenticated;
 create function public.list_salon_bookings(p_salon_id uuid,p_from timestamptz default null,p_to timestamptz default null,p_status public.booking_status[] default null,p_limit integer default 100,p_offset integer default 0)
 returns table(id uuid,status public.booking_status,start_at timestamptz,end_at timestamptz,start_local text,staff_id uuid,staff_display_name text,customer_id uuid,customer_name text,customer_phone text,services text[],total_price_minor integer,currency text,customer_note text,cancellation_reason text,created_at timestamptz)
 language plpgsql stable security definer set search_path='' as $$
-declare v_member_role public.salon_member_role; begin
+declare
+  v_member_role public.salon_member_role;
+begin
   if p_limit not between 1 and 500 or p_offset<0 then raise exception using errcode='PT422',message='INVALID_FILTER'; end if;
   select m.role into v_member_role from public.salon_members m where m.salon_id=p_salon_id and m.user_id=(select auth.uid());
   if v_member_role is null then raise exception using errcode='PT403',message='NOT_AUTHORIZED'; end if;
@@ -118,7 +120,9 @@ grant execute on function public.get_salon_stats(uuid,timestamptz,timestamptz) t
 
 create function public.update_salon_profile(p_salon_id uuid,p_name text,p_description text,p_audience public.salon_audience,p_city_id uuid,p_neighborhood_id uuid,p_address_line text,p_phone text,p_whatsapp text,p_email text,p_booking_mode public.booking_mode,p_pending_expiry_minutes integer,p_min_lead_time_minutes integer,p_max_advance_days integer,p_cancellation_cutoff_minutes integer,p_slot_interval_minutes integer,p_category_ids uuid[])
 returns public.salons language plpgsql volatile security definer set search_path='' as $$
-declare v_s public.salons; begin
+declare
+  v_s public.salons;
+begin
   perform private.require_salon_role(p_salon_id,'{owner,manager}'::public.salon_member_role[]);
   if p_name is null or char_length(trim(p_name)) not between 2 and 120 then raise exception using errcode='PT422',message='INVALID_PROFILE'; end;
   if p_category_ids is null or array_length(p_category_ids,1) not between 1 and 5 then raise exception using errcode='PT422',message='INVALID_CATEGORY'; end;
@@ -137,7 +141,9 @@ grant execute on function public.update_salon_profile(uuid,text,text,public.salo
 
 create function public.upsert_staff(p_salon_id uuid,p_staff_id uuid default null,p_display_name text default null,p_bio text default null,p_is_bookable boolean default true,p_is_active boolean default true,p_sort_order integer default 0,p_service_ids uuid[] default '{}')
 returns public.staff language plpgsql volatile security definer set search_path='' as $$
-declare v_staff public.staff; begin
+declare
+  v_staff public.staff;
+begin
   perform private.require_salon_role(p_salon_id,'{owner,manager}'::public.salon_member_role[]);
   if char_length(trim(p_display_name)) not between 1 and 80 then raise exception using errcode='PT422',message='INVALID_STAFF'; end;
   if p_sort_order<0 or p_sort_order>32767 then raise exception using errcode='PT422',message='INVALID_STAFF'; end;
@@ -171,7 +177,9 @@ grant execute on function public.delete_staff(uuid,uuid) to authenticated;
 
 create function public.upsert_service(p_salon_id uuid,p_service_id uuid default null,p_category_id uuid default null,p_name text default null,p_description text default null,p_price_type public.price_type default 'fixed',p_price_minor integer default null,p_currency text default 'MAD',p_duration_minutes integer default null,p_buffer_minutes integer default 0,p_booking_mode_override public.booking_mode default null,p_is_active boolean default true,p_sort_order integer default 0,p_staff_ids uuid[] default '{}')
 returns public.services language plpgsql volatile security definer set search_path='' as $$
-declare v_service public.services; begin
+declare
+  v_service public.services;
+begin
   perform private.require_salon_role(p_salon_id,'{owner,manager}'::public.salon_member_role[]);
   if char_length(trim(p_name)) not between 1 and 120 or p_duration_minutes not between 5 and 720 or p_buffer_minutes not between 0 and 240 or p_price_minor<0 or p_sort_order<0 then raise exception using errcode='PT422',message='INVALID_SERVICE'; end;
   if p_price_type='on_request' and p_price_minor is not null then raise exception using errcode='PT422',message='INVALID_SERVICE'; end;
@@ -207,7 +215,9 @@ grant execute on function public.delete_service(uuid,uuid) to authenticated;
 
 create function public.replace_salon_hours(p_salon_id uuid,p_rows jsonb)
 returns void language plpgsql volatile security definer set search_path='' as $$
-declare v_row jsonb; begin
+declare
+  v_row jsonb;
+begin
   perform private.require_salon_role(p_salon_id,'{owner,manager}'::public.salon_member_role[]);
   delete from public.salon_hours where salon_id=p_salon_id;
   for v_row in select * from jsonb_array_elements(coalesce(p_rows,'[]'::jsonb)) loop
@@ -220,7 +230,9 @@ grant execute on function public.replace_salon_hours(uuid,jsonb) to authenticate
 
 create function public.replace_staff_hours(p_salon_id uuid,p_staff_id uuid,p_rows jsonb)
 returns void language plpgsql volatile security definer set search_path='' as $$
-declare v_row jsonb; begin
+declare
+  v_row jsonb;
+begin
   perform private.require_salon_role(p_salon_id,'{owner,manager}'::public.salon_member_role[]);
   if not exists (select 1 from public.staff st where st.id=p_staff_id and st.salon_id=p_salon_id and st.deleted_at is null) then raise exception using errcode='PT404',message='INVALID_STAFF'; end;
   delete from public.staff_hours where salon_id=p_salon_id and staff_id=p_staff_id;
@@ -234,7 +246,9 @@ grant execute on function public.replace_staff_hours(uuid,uuid,jsonb) to authent
 
 create function public.upsert_availability_exception(p_salon_id uuid,p_exception_id uuid default null,p_staff_id uuid default null,p_kind public.availability_exception_kind default null,p_starts_at timestamptz default null,p_ends_at timestamptz default null,p_note text default null)
 returns public.availability_exceptions language plpgsql volatile security definer set search_path='' as $$
-declare v_e public.availability_exceptions; begin
+declare
+  v_e public.availability_exceptions;
+begin
   perform private.require_salon_role(p_salon_id,'{owner,manager}'::public.salon_member_role[]);
   if p_kind is null or p_starts_at is null or p_ends_at is null or p_ends_at<=p_starts_at or char_length(coalesce(p_note,''))>300 then raise exception using errcode='PT422',message='INVALID_EXCEPTION'; end;
   if p_staff_id is not null and not exists (select 1 from public.staff st where st.id=p_staff_id and st.salon_id=p_salon_id and st.deleted_at is null) then raise exception using errcode='PT422',message='INVALID_STAFF'; end;
@@ -277,7 +291,9 @@ grant execute on function public.list_salon_customers(uuid,text,integer,integer)
 
 create function public.upsert_client_profile(p_salon_id uuid,p_customer_id uuid default null,p_full_name text default null,p_phone text default null,p_notes text default null,p_preferences jsonb default '{}'::jsonb)
 returns public.client_salon_profiles language plpgsql volatile security definer set search_path='' as $$
-declare v_profile public.client_salon_profiles; begin
+declare
+  v_profile public.client_salon_profiles;
+begin
   perform private.require_salon_role(p_salon_id,'{owner,manager,staff}'::public.salon_member_role[]);
   if char_length(coalesce(trim(p_full_name),''))>120 or char_length(coalesce(p_notes,''))>2000 or jsonb_typeof(coalesce(p_preferences,'{}'::jsonb))<>'object' then raise exception using errcode='PT422',message='INVALID_PROFILE'; end;
   if p_customer_id is null then
@@ -296,7 +312,9 @@ grant execute on function public.upsert_client_profile(uuid,uuid,text,text,text,
 
 create function public.share_client_history(p_salon_id uuid,p_history_id uuid,p_shared_with_client boolean)
 returns public.client_service_history language plpgsql volatile security definer set search_path='' as $$
-declare v_h public.client_service_history; begin
+declare
+  v_h public.client_service_history;
+begin
   perform private.require_salon_role(p_salon_id,'{owner,manager,staff}'::public.salon_member_role[]);
   update public.client_service_history set shared_with_client=p_shared_with_client where id=p_history_id and salon_id=p_salon_id returning * into v_h;
   if v_h.id is null then raise exception using errcode='PT404',message='NOT_FOUND'; end;
@@ -317,7 +335,9 @@ grant execute on function public.invite_salon_member(uuid,text,public.salon_memb
 
 create function public.update_salon_member_role(p_salon_id uuid,p_member_id uuid,p_role public.salon_member_role)
 returns public.salon_members language plpgsql volatile security definer set search_path='' as $$
-declare v_member public.salon_members; begin
+declare
+  v_member public.salon_members;
+begin
   perform private.require_salon_role(p_salon_id,'{owner}'::public.salon_member_role[]);
   select * into v_member from public.salon_members where id=p_member_id and salon_id=p_salon_id;
   if v_member.id is null then raise exception using errcode='PT404',message='MEMBER_NOT_FOUND'; end;
@@ -330,7 +350,9 @@ grant execute on function public.update_salon_member_role(uuid,uuid,public.salon
 
 create function public.remove_salon_member(p_salon_id uuid,p_member_id uuid)
 returns void language plpgsql volatile security definer set search_path='' as $$
-declare v_member public.salon_members; begin
+declare
+  v_member public.salon_members;
+begin
   perform private.require_salon_role(p_salon_id,'{owner}'::public.salon_member_role[]);
   select * into v_member from public.salon_members where id=p_member_id and salon_id=p_salon_id;
   if v_member.id is null then raise exception using errcode='PT404',message='MEMBER_NOT_FOUND'; end;
