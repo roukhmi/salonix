@@ -13,11 +13,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { FavoriteButton } from "@/components/marketplace/favorite-button";
-import {
-  RatingSummary,
-  Stars,
-  VerifiedBadge,
-} from "@/components/marketplace/labels";
+import { RatingSummary, Stars, VerifiedBadge } from "@/components/marketplace/labels";
 import { SalonCover, SalonLogo, StaffAvatar } from "@/components/marketplace/salon-media";
 import { ServiceList } from "@/components/marketplace/service-list";
 import { Alert } from "@/components/ui/alert";
@@ -235,12 +231,7 @@ export default async function SalonPageRoute({ params }: PageProps<"/[locale]/s/
               <h2 id="reviews-title" className="text-display-lg font-semibold">
                 {t("reviews")}
               </h2>
-              <RatingSummary
-                value={rating}
-                count={salon.rating_count}
-                size="lg"
-                className="mt-3"
-              />
+              <RatingSummary value={rating} count={salon.rating_count} size="lg" className="mt-3" />
               {reviews.length > 0 ? (
                 <ul className="mt-5 space-y-4">
                   {reviews.map((review) => (
@@ -312,7 +303,9 @@ export default async function SalonPageRoute({ params }: PageProps<"/[locale]/s/
                 <p className="flex items-start gap-2">
                   <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
                   <span>
-                    {[salon.address_line, ...location].filter(Boolean).join(tMarket("locationSeparator"))}
+                    {[salon.address_line, ...location]
+                      .filter(Boolean)
+                      .join(tMarket("locationSeparator"))}
                   </span>
                 </p>
               ) : null}

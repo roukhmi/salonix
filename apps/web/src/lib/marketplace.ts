@@ -2,12 +2,7 @@ import "server-only";
 import type { ApiResult } from "@salonix/api";
 import type { SearchAudience } from "@salonix/domain";
 import { cache } from "react";
-import type {
-  MyBookingRow,
-  SalonPage,
-  SalonSummary,
-  SearchRow,
-} from "@/lib/marketplace-types";
+import type { MyBookingRow, SalonPage, SalonSummary, SearchRow } from "@/lib/marketplace-types";
 import { callRpc } from "@/lib/rpc";
 import type { SearchWindow } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";

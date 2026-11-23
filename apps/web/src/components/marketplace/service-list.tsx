@@ -31,7 +31,11 @@ export function ServiceList({
     const key = service.category?.slug ?? "";
     let group = groups.find((g) => g.key === key);
     if (!group) {
-      group = { key, title: service.category ? nameIn(service.category, locale) : null, services: [] };
+      group = {
+        key,
+        title: service.category ? nameIn(service.category, locale) : null,
+        services: [],
+      };
       groups.push(group);
     }
     group.services.push(service);

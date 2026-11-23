@@ -1,7 +1,12 @@
 "use server";
 
 import type { ApiFailureCode } from "@salonix/api";
-import { SEARCH_MAX_PAGE, SEARCH_PAGE_SIZE, searchOffset, searchParamsFromFilters } from "@salonix/domain";
+import {
+  SEARCH_MAX_PAGE,
+  SEARCH_PAGE_SIZE,
+  searchOffset,
+  searchParamsFromFilters,
+} from "@salonix/domain";
 import { DEFAULT_LOCALE, isLocale } from "@salonix/validation";
 import { revalidatePath } from "next/cache";
 import { isUuid } from "@/lib/booking-selection";
@@ -45,7 +50,9 @@ export type FavoriteResult = { ok: true; favorite: boolean } | { ok: false; code
 
 interface FavoritesTable {
   from(table: "favorites"): {
-    insert(row: { salon_id: string }): PromiseLike<{ error: { code?: string; message: string } | null }>;
+    insert(row: {
+      salon_id: string;
+    }): PromiseLike<{ error: { code?: string; message: string } | null }>;
     delete(): {
       eq(
         column: "salon_id",

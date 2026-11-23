@@ -63,9 +63,10 @@ export function FavoriteButton({
     setError(undefined);
     setFavorite(next);
     startTransition(async () => {
-      const result = await setFavoriteAction({ salonId, favorite: next, locale }).catch(
-        () => ({ ok: false as const, code: "UNKNOWN" as const }),
-      );
+      const result = await setFavoriteAction({ salonId, favorite: next, locale }).catch(() => ({
+        ok: false as const,
+        code: "UNKNOWN" as const,
+      }));
       if (!result.ok) {
         setFavorite(!next);
         setError(result.code);

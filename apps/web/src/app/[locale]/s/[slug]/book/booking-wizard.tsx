@@ -132,7 +132,10 @@ export function BookingWizard({
   const [staffId, setStaffId] = useState<string | null>(initial.selection.staffId);
   const [date, setDate] = useState<string | null>(initial.selection.date);
   const [time, setTime] = useState<TimeChoice | null>(null);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return readDraft(salon.id)?.note ?? "";
+  });
   const [dates, setDates] = useState<Loadable<string[]>>({ status: "idle" });
   const [dateWindowEnd, setDateWindowEnd] = useState(today);
   const [loadingMoreDates, setLoadingMoreDates] = useState(false);
@@ -145,7 +148,9 @@ export function BookingWizard({
   const [done, setDone] = useState<DoneState | null>(null);
 
   const submittingRef = useRef(false);
-  const attemptRef = useRef<BookingAttempt | null>(null);
+  const attemptRef = useRef<BookingAttempt | null>(
+    typeof window === "undefined" ? null : (readDraft(salon.id)?.attempt ?? null),
+  );
   const headingRef = useRef<HTMLHeadingElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
   const mounted = useRef(false);
@@ -166,24 +171,6 @@ export function BookingWizard({
   } as const;
   const timesKey = date && serviceIds.length > 0 ? JSON.stringify([date, availabilityKey]) : null;
   const needTimes = step === "datetime" || restoring;
-
-  // Restore the note and the current attempt (reload, or back from signing in).
-  useEffect(() => {
-    const draft = readDraft(salon.id);
-    if (draft) {
-      setNote(draft.note);
-      attemptRef.current = draft.attempt;
-    }
-  }, [salon.id]);
-
-  // Keep the URL in step with the selection, so a reload or sign-in keeps it.
-  useEffect(() => {
-    if (done) return;
-    const path = bookPath(locale, salon.slug, selection);
-    if (`${window.location.pathname}${window.location.search}` !== path) {
-      window.history.replaceState(null, "", path);
-    }
-  });
 
   // Move focus to the new step's heading (not on first render).
   useEffect(() => {
@@ -274,6 +261,8 @@ export function BookingWizard({
   useEffect(() => {
     if (!timesKey || !needTimes || !date) return;
     let cancelled = false;
+    // Async network hydration updates state only after a promise resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadTimes(date, serviceIds, staffId).then((result) => {
       if (cancelled || !restoring) return;
       setRestoring(false);
@@ -410,7 +399,9 @@ export function BookingWizard({
         <span
           className={cn(
             "mx-auto inline-flex size-16 items-center justify-center rounded-full",
-            confirmed ? "bg-success-soft text-success" : "bg-accent-soft text-accent-soft-foreground",
+            confirmed
+              ? "bg-success-soft text-success"
+              : "bg-accent-soft text-accent-soft-foreground",
           )}
         >
           {confirmed ? (
@@ -613,7 +604,10 @@ export function BookingWizard({
           {step === "datetime" ? (
             <div className="mt-6 space-y-8">
               {notice ? (
-                <Alert tone={notice === "TIME_GONE" ? "info" : "error"} data-testid="booking-notice">
+                <Alert
+                  tone={notice === "TIME_GONE" ? "info" : "error"}
+                  data-testid="booking-notice"
+                >
                   {notice === "TIME_GONE"
                     ? t("timeGone")
                     : notice === "NETWORK"
@@ -705,11 +699,16 @@ export function BookingWizard({
                   ) : (
                     <div className="space-y-4">
                       {(["morning", "afternoon", "evening"] as const).map((period) => {
-                        const options = times.data.filter((option) => dayPeriod(option.time) === period);
+                        const options = times.data.filter(
+                          (option) => dayPeriod(option.time) === period,
+                        );
                         if (options.length === 0) return null;
                         return (
                           <div key={period} role="group" aria-labelledby={`${ids}-${period}`}>
-                            <p id={`${ids}-${period}`} className="mb-2 text-sm font-semibold text-muted-foreground">
+                            <p
+                              id={`${ids}-${period}`}
+                              className="mb-2 text-sm font-semibold text-muted-foreground"
+                            >
                               {t(`periods.${period}`)}
                             </p>
                             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 xl:grid-cols-6">
@@ -875,7 +874,10 @@ export function BookingWizard({
       </div>
 
       <aside aria-labelledby="summary-title" className="lg:sticky lg:top-24 lg:self-start">
-        <div className="rounded-2xl border border-border bg-surface p-5 shadow-soft" data-testid="booking-summary">
+        <div
+          className="rounded-2xl border border-border bg-surface p-5 shadow-soft"
+          data-testid="booking-summary"
+        >
           <h2 id="summary-title" className="text-xl font-semibold">
             {t("summary")}
           </h2>
@@ -913,7 +915,11 @@ export function BookingWizard({
                 <div className="flex justify-between gap-3">
                   <dt className="font-semibold">{t("summaryDate")}</dt>
                   <dd className="text-end">
-                    {formatLocalDate(date, locale, { weekday: "short", day: "numeric", month: "short" })}{" "}
+                    {formatLocalDate(date, locale, {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                    })}{" "}
                     <span dir="ltr">{time.time}</span>
                   </dd>
                 </div>
@@ -924,7 +930,9 @@ export function BookingWizard({
                   {totals.onRequestOnly
                     ? t("priceAtSalon")
                     : totals.isMinimum
-                      ? t("totalFrom", { amount: formatMoney(totals.priceMinor, locale, totals.currency) })
+                      ? t("totalFrom", {
+                          amount: formatMoney(totals.priceMinor, locale, totals.currency),
+                        })
                       : formatMoney(totals.priceMinor, locale, totals.currency)}
                 </dd>
               </div>

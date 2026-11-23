@@ -175,7 +175,10 @@ export const getSearchOptions = cache(async (locale: Locale): Promise<SearchOpti
     }
     const cityRows = (cities.data ?? []) as CityRow[];
     const citiesBySlug = new Map<string, CityOption>(
-      cityRows.map((city) => [city.slug, { id: city.id, slug: city.slug, name: nameIn(city, locale) }]),
+      cityRows.map((city) => [
+        city.slug,
+        { id: city.id, slug: city.slug, name: nameIn(city, locale) },
+      ]),
     );
     const collator = new Intl.Collator(INTL_LOCALES[locale]);
     const regionRows = [...((regions.data ?? []) as RegionRow[])].sort(

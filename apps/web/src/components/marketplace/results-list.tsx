@@ -57,9 +57,10 @@ export function ResultsList({
     setLoading(true);
     setError(undefined);
     const nextPage = page + 1;
-    const result = await loadMoreSalonsAction({ locale, query, page: nextPage }).catch(
-      () => ({ ok: false as const, code: "UNKNOWN" as const }),
-    );
+    const result = await loadMoreSalonsAction({ locale, query, page: nextPage }).catch(() => ({
+      ok: false as const,
+      code: "UNKNOWN" as const,
+    }));
     setLoading(false);
     if (!result.ok) {
       setError(result.code);
@@ -76,7 +77,11 @@ export function ResultsList({
 
   return (
     <div className="space-y-6">
-      <p role="status" className="text-sm font-medium text-muted-foreground" data-testid="results-count">
+      <p
+        role="status"
+        className="text-sm font-medium text-muted-foreground"
+        data-testid="results-count"
+      >
         {t("resultsCount", {
           count: total,
           formatted: formatNumber(total, locale),

@@ -11,7 +11,14 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  href: "/sign-in" | "/sign-up" | "/account" | "/dashboard";
+  href:
+    | "/sign-in"
+    | "/sign-up"
+    | "/account"
+    | "/dashboard"
+    | "/bookings"
+    | "/favorites"
+    | "/notifications";
   label: string;
   primary?: boolean;
 }

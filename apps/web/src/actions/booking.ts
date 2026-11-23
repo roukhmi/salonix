@@ -111,14 +111,17 @@ const createSchema = z.object({
   salonId: uuid,
   serviceIds,
   staffId: uuid.nullable(),
-  startAt: z.string().min(1).max(40).refine((value) => !Number.isNaN(Date.parse(value))),
+  startAt: z
+    .string()
+    .min(1)
+    .max(40)
+    .refine((value) => !Number.isNaN(Date.parse(value))),
   note: z.string().max(MAX_NOTE_LENGTH * 2),
   idempotencyKey: uuid,
 });
 
 export type CreateBookingResult =
-  | { ok: true; booking: { id: string; status: "pending" | "confirmed" } }
-  | ActionFailure;
+  { ok: true; booking: { id: string; status: "pending" | "confirmed" } } | ActionFailure;
 
 /**
  * `create_booking` as the signed-in customer. The idempotency key comes from the browser and is
@@ -187,7 +190,8 @@ export async function submitReviewAction(input: unknown): Promise<SimpleResult> 
     .object({ bookingId: uuid, rating: z.number().int(), comment: z.string().max(4000) })
     .safeParse({ bookingId: raw.bookingId, rating: raw.rating, comment: raw.comment ?? "" });
   if (!parsed.success) return { ok: false, code: "INVALID_RATING" };
-  if (parsed.data.rating < 1 || parsed.data.rating > 5) return { ok: false, code: "INVALID_RATING" };
+  if (parsed.data.rating < 1 || parsed.data.rating > 5)
+    return { ok: false, code: "INVALID_RATING" };
   const comment = parsed.data.comment.trim();
   if (comment.length > 1000) return { ok: false, code: "INVALID_COMMENT" };
 

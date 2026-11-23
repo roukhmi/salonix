@@ -201,7 +201,9 @@ export function SearchForm({
         )}
       </FormField>
 
-      <div className={cn(full ? "flex flex-col gap-2" : "flex items-end sm:col-span-2 lg:col-span-1")}>
+      <div
+        className={cn(full ? "flex flex-col gap-2" : "flex items-end sm:col-span-2 lg:col-span-1")}
+      >
         <Button
           type="submit"
           size="lg"
@@ -240,7 +242,9 @@ export function FiltersDisclosure({
         data-testid="filters-toggle"
       >
         <SlidersHorizontal aria-hidden="true" />
-        {activeCount > 0 ? t("filtersWithCount", { count: formatNumber(activeCount, locale) }) : t("filters")}
+        {activeCount > 0
+          ? t("filtersWithCount", { count: formatNumber(activeCount, locale) })
+          : t("filters")}
       </Button>
       <div id={panelId} className={cn(open ? "mt-4 block" : "hidden", "lg:mt-0 lg:block")}>
         {children}

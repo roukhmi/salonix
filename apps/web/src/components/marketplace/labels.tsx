@@ -50,9 +50,7 @@ export function RatingSummary({
   const locale = useLocale();
   if (value === null || count === 0) {
     return (
-      <p className={cn("text-sm font-medium text-muted-foreground", className)}>
-        {t("noReviews")}
-      </p>
+      <p className={cn("text-sm font-medium text-muted-foreground", className)}>{t("noReviews")}</p>
     );
   }
   const rating = formatRating(value, locale);
@@ -100,9 +98,7 @@ export function Stars({ rating, locale }: { rating: number; locale: Locale }) {
   const t = useTranslations("marketplace");
   return (
     <span className="inline-flex items-center gap-0.5">
-      <span className="sr-only">
-        {t("starsLabel", { rating: formatNumber(rating, locale) })}
-      </span>
+      <span className="sr-only">{t("starsLabel", { rating: formatNumber(rating, locale) })}</span>
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}

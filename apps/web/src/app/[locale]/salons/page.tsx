@@ -73,7 +73,10 @@ export default async function SalonsPage({ params, searchParams }: PageProps<"/[
       <PageHeader title={t("title")} lead={t("lead")} />
       <div className="container-page grid gap-8 py-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10 lg:py-12">
         <aside aria-labelledby="filters-title" className="lg:sticky lg:top-24 lg:self-start">
-          <h2 id="filters-title" className="sr-only lg:not-sr-only lg:mb-4 lg:text-xl lg:font-semibold">
+          <h2
+            id="filters-title"
+            className="sr-only lg:not-sr-only lg:mb-4 lg:text-xl lg:font-semibold"
+          >
             {t("filters")}
           </h2>
           <FiltersDisclosure activeCount={activeFilterCount(filters)}>

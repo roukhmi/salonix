@@ -9,13 +9,7 @@ export type Audience = "men" | "women" | "unisex";
 export type PriceType = "fixed" | "starting_at" | "on_request";
 export type BookingMode = "automatic" | "manual";
 export type BookingStatus =
-  | "pending"
-  | "confirmed"
-  | "rejected"
-  | "cancelled"
-  | "completed"
-  | "no_show"
-  | "expired";
+  "pending" | "confirmed" | "rejected" | "cancelled" | "completed" | "no_show" | "expired";
 
 export interface Trilingual {
   name_ar: string;
