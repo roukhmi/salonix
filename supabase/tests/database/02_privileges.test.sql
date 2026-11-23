@@ -1,8 +1,9 @@
 -- DB-SCH-02: privilege audit. The table, column, function, sequence and schema privileges of anon
--- and authenticated equal docs/security/rls-matrix.md and docs/database/phase-2-contracts.md §3–4
--- exactly: nothing missing, nothing extra. service_role (trusted jobs only) is audited too.
+-- and authenticated equal docs/security/rls-matrix.md, docs/database/phase-2-contracts.md §3–4 and
+-- docs/database/phase-3-contracts.md §1–3 exactly: nothing missing, nothing extra. service_role
+-- (trusted jobs only) is audited too.
 begin;
-select plan(27);
+select plan(34);
 
 -- ---------------------------------------------------------------------------------------------
 -- Table-level privileges (information_schema.role_table_grants lists table-level grants only)
@@ -46,7 +47,9 @@ select set_eq(
     from unnest(array[
       'salon_members', 'staff', 'services', 'salon_hours', 'staff_hours', 'availability_exceptions',
       -- Phase 2
-      'client_service_history', 'media'
+      'client_service_history', 'media',
+      -- Phase 3
+      'favorites'
     ]) as t,
       unnest(array['SELECT', 'DELETE']) as p
   $$,
@@ -152,6 +155,22 @@ select set_eq(
       'bucket', 'object_path', 'salon_id', 'purpose', 'booking_id', 'client_history_id', 'mime_type',
       'size_bytes', 'width', 'height'
     ]) as c
+    -- Phase 3 (phase-3-contracts.md §2–3): reviews are read-only and never expose customer_id;
+    -- anon does not see booking_id either. favorites: user_id comes from the default auth.uid().
+    union all
+    select 'reviews', c, 'anon', 'SELECT'
+    from unnest(array[
+      'id', 'salon_id', 'rating', 'comment', 'reviewer_name', 'status', 'salon_reply',
+      'salon_replied_at', 'created_at', 'updated_at'
+    ]) as c
+    union all
+    select 'reviews', c, 'authenticated', 'SELECT'
+    from unnest(array[
+      'id', 'booking_id', 'salon_id', 'rating', 'comment', 'reviewer_name', 'status', 'salon_reply',
+      'salon_replied_at', 'created_at', 'updated_at'
+    ]) as c
+    union all
+    select 'favorites', 'salon_id', 'authenticated', 'INSERT'
   $$,
   'DB-SCH-02 column-level privileges of anon/authenticated/PUBLIC match the RLS matrix'
 );
@@ -206,7 +225,18 @@ select set_eq(
       ('private.storage_salon_public_can_read(text)'::regprocedure::text, 'authenticated'),
       ('private.storage_salon_public_can_write(text)'::regprocedure::text, 'authenticated'),
       ('private.storage_private_media_can_read(text)'::regprocedure::text, 'authenticated'),
-      ('private.storage_private_media_can_write(text)'::regprocedure::text, 'authenticated')
+      ('private.storage_private_media_can_write(text)'::regprocedure::text, 'authenticated'),
+      -- Phase 3 RPCs (phase-3-contracts.md §1–3)
+      ('public.search_salons(uuid, uuid, text, text, public.salon_audience, text, integer, integer)'::regprocedure::text, 'anon'),
+      ('public.search_salons(uuid, uuid, text, text, public.salon_audience, text, integer, integer)'::regprocedure::text, 'authenticated'),
+      ('public.get_salon_page(text)'::regprocedure::text, 'anon'),
+      ('public.get_salon_page(text)'::regprocedure::text, 'authenticated'),
+      ('public.get_available_dates(uuid, uuid[], date, integer, uuid)'::regprocedure::text, 'anon'),
+      ('public.get_available_dates(uuid, uuid[], date, integer, uuid)'::regprocedure::text, 'authenticated'),
+      ('public.my_bookings(text, integer, integer)'::regprocedure::text, 'authenticated'),
+      ('public.my_favorites()'::regprocedure::text, 'authenticated'),
+      ('public.submit_review(uuid, smallint, text)'::regprocedure::text, 'authenticated'),
+      ('public.reply_to_review(uuid, text)'::regprocedure::text, 'authenticated')
   $$,
   'DB-SCH-02 anon/authenticated can execute exactly the RPCs and RLS helpers of the matrix'
 );
@@ -319,9 +349,56 @@ select set_eq(
       ('public.publish_salon(uuid)'::regprocedure::text),
       ('public.unpublish_salon(uuid)'::regprocedure::text),
       ('public.claim_notification_deliveries(integer)'::regprocedure::text),
-      ('public.complete_notification_delivery(bigint, public.delivery_status, text, text)'::regprocedure::text)
+      ('public.complete_notification_delivery(bigint, public.delivery_status, text, text)'::regprocedure::text),
+      -- Phase 3
+      ('public.search_salons(uuid, uuid, text, text, public.salon_audience, text, integer, integer)'::regprocedure::text),
+      ('public.get_salon_page(text)'::regprocedure::text),
+      ('public.get_available_dates(uuid, uuid[], date, integer, uuid)'::regprocedure::text),
+      ('public.my_bookings(text, integer, integer)'::regprocedure::text),
+      ('public.my_favorites()'::regprocedure::text),
+      ('public.submit_review(uuid, smallint, text)'::regprocedure::text),
+      ('public.reply_to_review(uuid, text)'::regprocedure::text)
   $$,
   'DB-SCH-02 service_role can execute exactly the public RPCs (nothing in private)'
+);
+
+-- Phase 3: the marketplace RPCs run as security definer (they read tables the caller cannot, and
+-- return public fields only); their private helpers are not executable by any API role.
+select is_empty(
+  $$
+    select p.oid::regprocedure::text
+    from pg_catalog.pg_proc p
+    join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+    where p.oid in (
+      'public.search_salons(uuid, uuid, text, text, public.salon_audience, text, integer, integer)'::regprocedure,
+      'public.get_salon_page(text)'::regprocedure,
+      'public.get_available_dates(uuid, uuid[], date, integer, uuid)'::regprocedure,
+      'public.my_bookings(text, integer, integer)'::regprocedure,
+      'public.my_favorites()'::regprocedure,
+      'public.submit_review(uuid, smallint, text)'::regprocedure,
+      'public.reply_to_review(uuid, text)'::regprocedure
+    )
+      and not p.prosecdef
+  $$,
+  'DB-SCH-02 the Phase 3 RPCs are security definer'
+);
+
+select is_empty(
+  $$
+    select p.oid::regprocedure::text, r.rolname
+    from pg_catalog.pg_proc p
+    cross join (values ('anon'::name), ('authenticated'::name), ('service_role'::name)) as r (rolname)
+    where p.oid in (
+      'private.search_normalize(text)'::regprocedure,
+      'private.salons_set_search_name()'::regprocedure,
+      'private.salon_cards(uuid[])'::regprocedure,
+      'private.refresh_salon_rating(uuid)'::regprocedure,
+      'private.reviews_refresh_salon_rating()'::regprocedure,
+      'private.reviewer_name(text)'::regprocedure
+    )
+      and has_function_privilege(r.rolname, p.oid, 'EXECUTE')
+  $$,
+  'DB-SCH-02 the Phase 3 private helpers are not executable by anon, authenticated or service_role'
 );
 
 select ok(
@@ -485,6 +562,22 @@ select is(
   'DB-SCH-02 anon reads the booking state machine (reference data)'
 );
 
+-- Phase 3 tables
+select throws_ok(
+  $$ select customer_id from public.reviews limit 1 $$,
+  '42501', null, 'DB-SCH-02 anon cannot read reviews.customer_id'
+);
+
+select throws_ok(
+  $$ select booking_id from public.reviews limit 1 $$,
+  '42501', null, 'DB-SCH-02 anon cannot read reviews.booking_id'
+);
+
+select throws_ok(
+  $$ select salon_id from public.favorites limit 1 $$,
+  '42501', null, 'DB-SCH-02 anon has no access to favorites'
+);
+
 reset role;
 
 -- authenticated never writes bookings or the outbox directly (booking-engine.md §3 #3).
@@ -502,6 +595,17 @@ select throws_ok(
 select throws_ok(
   $$ select id from public.notification_deliveries limit 1 $$,
   '42501', null, 'DB-SCH-02 authenticated has no access to notification_deliveries'
+);
+
+select throws_ok(
+  $$ insert into public.reviews (booking_id, salon_id, rating) values (gen_random_uuid(),
+       '02000000-0000-4000-8000-0000000000a1', 5) $$,
+  '42501', null, 'DB-SCH-02 authenticated cannot insert reviews directly'
+);
+
+select throws_ok(
+  $$ select customer_id from public.reviews limit 1 $$,
+  '42501', null, 'DB-SCH-02 authenticated cannot read reviews.customer_id'
 );
 
 reset role;
