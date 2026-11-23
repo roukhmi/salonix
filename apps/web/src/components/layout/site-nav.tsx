@@ -67,7 +67,7 @@ export function DesktopNav({ items, signedIn, locale }: NavProps) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   return (
-    <nav aria-label={t("mainLabel")} className="hidden md:block">
+    <nav aria-label={t("mainLabel")} className="hidden lg:block">
       <ul className="flex items-center gap-1">
         {items.map((item) => (
           <li key={item.href}>
@@ -111,7 +111,7 @@ export function MobileNav({ items, signedIn, locale }: NavProps) {
   }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         ref={buttonRef}
         type="button"
