@@ -2,7 +2,7 @@
 
 Marketplace and salon management platform for hair and beauty salons in Morocco: customers discover salons and book appointments; salons manage staff, services, schedules and customers. Arabic (RTL), French and English. Free at launch: no payments are processed by Salonix.
 
-**Status:** Phase 1 (foundation) built and tested — awaiting review. See the [roadmap](docs/roadmap.md) and the [Phase 1 test report](docs/testing/reports/phase-1.md).
+**Status:** Phase 1 merged; Phase 2 (booking engine) built and tested — awaiting review. See the [roadmap](docs/roadmap.md) and the test reports for [Phase 1](docs/testing/reports/phase-1.md) and [Phase 2](docs/testing/reports/phase-2.md).
 
 ## Stack
 
@@ -45,7 +45,7 @@ Database, integration and E2E suites run automatically in GitHub Actions on ever
 
 - [Phase 0 audit](docs/phase-0-audit.md)
 - [Architecture](docs/architecture/overview.md)
-- [Database ERD](docs/database/erd.md) · [Booking engine](docs/database/booking-engine.md)
+- [Database ERD](docs/database/erd.md) · [Booking engine](docs/database/booking-engine.md) · [Phase 2 contracts](docs/database/phase-2-contracts.md)
 - [Security & RLS matrix](docs/security/rls-matrix.md)
 - [Test plan & E2E matrix](docs/testing/test-plan.md)
 - [CI/CD](docs/devops/ci-cd.md)

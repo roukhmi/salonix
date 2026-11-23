@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Starts the local Supabase stack with the minimal services CI needs (db, auth, rest via kong,
-// mailpit) and redacts API keys from the CLI's banner so they never reach CI logs.
+// Starts the local Supabase stack with the services CI needs (db, auth, rest via kong, storage,
+// edge runtime, mailpit) and redacts API keys from the banner so they never reach CI logs.
 import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -8,12 +8,11 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+// Phase 2: Storage (bucket policies) and the Edge Runtime (notification e-mails) are needed.
 const EXCLUDED = [
   "studio",
   "imgproxy",
-  "storage-api",
   "realtime",
-  "edge-runtime",
   "logflare",
   "vector",
   "supavisor",

@@ -5,6 +5,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
+    // Skips queued test e-mails after each file so the shared outbox stays drainable (INT-20).
+    setupFiles: ["src/setup/outbox-cleanup.ts"],
     environment: "node",
     fileParallelism: false,
     testTimeout: 30_000,

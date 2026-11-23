@@ -28,6 +28,15 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - uses: denoland/setup-deno@v2
+        if: hashFiles('supabase/functions/**/*.ts') != ''
+        with:
+          deno-version: v2.x
+      - name: Edge Functions (type check and unit tests)
+        if: hashFiles('supabase/functions/**/*.ts') != ''
+        run: |
+          for entry in supabase/functions/*/index.ts; do deno check "$entry"; done
+          deno test --allow-env supabase/functions/
       - name: Build web app (placeholder public env, build validation only)
         if: hashFiles('apps/web/package.json') != ''
         run: npm run build
