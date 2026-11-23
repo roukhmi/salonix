@@ -11,7 +11,14 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  href: "/sign-in" | "/sign-up" | "/account" | "/dashboard";
+  href:
+    | "/sign-in"
+    | "/sign-up"
+    | "/account"
+    | "/dashboard"
+    | "/bookings"
+    | "/favorites"
+    | "/notifications";
   label: string;
   primary?: boolean;
 }
@@ -55,12 +62,12 @@ function itemClassName(item: NavItem, extra?: string) {
   );
 }
 
-/** Inline navigation from 768 px. */
+/** Inline navigation from 1024 px. */
 export function DesktopNav({ items, signedIn, locale }: NavProps) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   return (
-    <nav aria-label={t("mainLabel")} className="hidden md:block">
+    <nav aria-label={t("mainLabel")} className="hidden lg:block">
       <ul className="flex items-center gap-1">
         {items.map((item) => (
           <li key={item.href}>
@@ -83,7 +90,7 @@ export function DesktopNav({ items, signedIn, locale }: NavProps) {
   );
 }
 
-/** Menu button + panel below 768 px. */
+/** Menu button + panel below 1024 px. */
 export function MobileNav({ items, signedIn, locale }: NavProps) {
   const t = useTranslations("nav");
   const pathname = usePathname();
@@ -104,7 +111,7 @@ export function MobileNav({ items, signedIn, locale }: NavProps) {
   }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         ref={buttonRef}
         type="button"

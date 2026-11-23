@@ -21,6 +21,8 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
         ...(canSeeDashboard(viewer)
           ? [{ href: "/dashboard", label: t("dashboard") } satisfies NavItem]
           : []),
+        { href: "/bookings", label: t("bookings") },
+        { href: "/favorites", label: t("favorites") },
       ]
     : [
         { href: "/sign-in", label: t("signIn") },

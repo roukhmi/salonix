@@ -26,9 +26,11 @@ select tables_are(
     'client_salon_profiles', 'bookings', 'booking_services', 'booking_events',
     'booking_status_transitions', 'client_service_history',
     'notifications', 'notification_deliveries', 'notification_preferences',
-    'media'
+    'media',
+    -- Phase 3
+    'reviews', 'favorites'
   ],
-  'DB-SCH-01 public contains exactly the Phase 1 and Phase 2 tables (a new table needs RLS, grants and tests)'
+  'DB-SCH-01 public contains exactly the Phase 1–3 tables (a new table needs RLS, grants and tests)'
 );
 
 select is_empty(

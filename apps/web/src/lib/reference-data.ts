@@ -1,5 +1,6 @@
 import "server-only";
 import { INTL_LOCALES, type Locale } from "@salonix/validation";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 /** Rows of the trilingual reference tables (regions, cities, categories). */
@@ -130,5 +131,102 @@ export async function getSalonFormOptions(locale: Locale): Promise<SalonFormOpti
   } catch (error) {
     console.error("[dashboard] salon form options query failed", error);
     return null;
+  }
+}
+
+export interface SlugOption {
+  slug: string;
+  name: string;
+}
+
+export interface CityOption extends SlugOption {
+  id: string;
+}
+
+export interface SearchOptions {
+  /** Regions in their documented order, each with its active cities sorted by name. */
+  regions: Array<{ id: string; name: string; cities: CityOption[] }>;
+  citiesBySlug: Map<string, CityOption>;
+  salonCategories: SlugOption[];
+  serviceCategories: SlugOption[];
+}
+
+function bySortOrder(a: CategoryRow, b: CategoryRow) {
+  return (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.slug.localeCompare(b.slug);
+}
+
+/**
+ * Cities (by region) and salon/service categories with their slugs, for the marketplace search
+ * forms and to validate search URLs. Cached per request; null when the database is unreachable.
+ */
+export const getSearchOptions = cache(async (locale: Locale): Promise<SearchOptions | null> => {
+  try {
+    const supabase = await createClient();
+    const [regions, cities, salonCategories, serviceCategories] = await Promise.all([
+      supabase.from("regions").select("id, code, name_ar, name_fr, name_en, sort_order"),
+      supabase.from("cities").select("id, region_id, slug, name_ar, name_fr, name_en"),
+      supabase.from("salon_categories").select("id, slug, name_ar, name_fr, name_en, sort_order"),
+      supabase.from("service_categories").select("id, slug, name_ar, name_fr, name_en, sort_order"),
+    ]);
+    const error = regions.error ?? cities.error ?? salonCategories.error ?? serviceCategories.error;
+    if (error) {
+      console.error("[search] reference data query failed", error.message);
+      return null;
+    }
+    const cityRows = (cities.data ?? []) as CityRow[];
+    const citiesBySlug = new Map<string, CityOption>(
+      cityRows.map((city) => [
+        city.slug,
+        { id: city.id, slug: city.slug, name: nameIn(city, locale) },
+      ]),
+    );
+    const collator = new Intl.Collator(INTL_LOCALES[locale]);
+    const regionRows = [...((regions.data ?? []) as RegionRow[])].sort(
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.code.localeCompare(b.code),
+    );
+    return {
+      regions: regionRows
+        .map((region) => ({
+          id: region.id,
+          name: nameIn(region, locale),
+          cities: cityRows
+            .filter((city) => city.region_id === region.id)
+            .map((city) => citiesBySlug.get(city.slug)!)
+            .sort((a, b) => collator.compare(a.name, b.name)),
+        }))
+        .filter((region) => region.cities.length > 0),
+      citiesBySlug,
+      salonCategories: [...((salonCategories.data ?? []) as CategoryRow[])]
+        .sort(bySortOrder)
+        .map((row) => ({ slug: row.slug, name: nameIn(row, locale) })),
+      serviceCategories: [...((serviceCategories.data ?? []) as CategoryRow[])]
+        .sort(bySortOrder)
+        .map((row) => ({ slug: row.slug, name: nameIn(row, locale) })),
+    };
+  } catch (error) {
+    console.error("[search] reference data query failed", error);
+    return null;
+  }
+});
+
+/** Active neighbourhoods of a city, sorted by name (empty when the city has none). */
+export async function getNeighborhoods(cityId: string, locale: Locale): Promise<CityOption[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("neighborhoods")
+      .select("id, slug, name_ar, name_fr, name_en")
+      .eq("city_id", cityId);
+    if (error) {
+      console.error("[search] neighborhoods query failed", error.message);
+      return [];
+    }
+    const collator = new Intl.Collator(INTL_LOCALES[locale]);
+    return ((data ?? []) as Array<Named & { id: string; slug: string }>)
+      .map((row) => ({ id: row.id, slug: row.slug, name: nameIn(row, locale) }))
+      .sort((a, b) => collator.compare(a.name, b.name));
+  } catch (error) {
+    console.error("[search] neighborhoods query failed", error);
+    return [];
   }
 }
