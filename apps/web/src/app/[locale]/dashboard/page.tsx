@@ -11,6 +11,7 @@ import { getSalonFormOptions } from "@/lib/reference-data";
 import { requireViewer } from "@/lib/require-viewer";
 import { getMySalons, type MySalon, type SalonStatus } from "@/lib/salons";
 import { CreateSalonForm } from "./create-salon-form";
+import { Link } from "@/i18n/navigation";
 
 const STATUS_TONE: Record<SalonStatus, "warning" | "success" | "danger"> = {
   draft: "warning",
@@ -76,7 +77,10 @@ async function SalonCard({ salon, locale }: { salon: MySalon; locale: Locale }) 
       data-testid="salon-card"
       className="rounded-2xl border border-border bg-surface p-6 shadow-soft"
     >
-      <div className="flex items-start justify-between gap-4">
+      <Link
+        href={`/${locale}/dashboard/${salon.id}`}
+        className="flex items-start justify-between gap-4"
+      >
         <div className="flex min-w-0 items-start gap-3">
           <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
             <Store aria-hidden="true" className="size-5" />
@@ -91,7 +95,7 @@ async function SalonCard({ salon, locale }: { salon: MySalon; locale: Locale }) 
         <Badge tone={STATUS_TONE[salon.status]} data-testid="salon-status">
           {tSalon(`status.${salon.status}`)}
         </Badge>
-      </div>
+      </Link>
       {salon.status === "draft" ? (
         <p className="mt-4 text-sm text-muted-foreground">{t("draftNote")}</p>
       ) : null}

@@ -534,5 +534,26 @@
     "REVIEW_NOT_ALLOWED": "You can leave a review within 90 days of a completed appointment.",
     "ALREADY_REVIEWED": "You’ve already reviewed this appointment.",
     "UNKNOWN": "Something went wrong. Please try again in a moment."
+  },
+  "salonDashboard": {
+    "title": "Salon dashboard",
+    "lead": "Salon management — your role: {role}",
+    "navigationLabel": "Salon management",
+    "overview": "Overview",
+    "profile": "Profile",
+    "services": "Services",
+    "staff": "Team",
+    "hours": "Opening hours",
+    "calendar": "Calendar",
+    "customers": "Customers",
+    "statistics": "Statistics",
+    "settings": "Settings",
+    "publication": "Publication",
+    "appointments": "Appointments",
+    "setup": "Setup",
+    "comingSoon": "Coming soon.",
+    "setupText": "Add your information, team, services and opening hours before publishing your salon.",
+    "notFound": "This salon was not found or you do not have access.",
+    "statuses": { "draft": "Draft", "published": "Published", "suspended": "Suspended" }
   }
 }
