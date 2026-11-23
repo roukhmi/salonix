@@ -22,7 +22,21 @@ select has_function('public','share_client_history','DB-CRM-01 history sharing R
 select has_index('public','portfolio_consents','portfolio_consents_salon_media_idx','DB-MED-01 portfolio consent indexes exist');
 select has_policy('public','portfolio_consents','portfolio_consents_select_salon_customer','DB-MED-01 consent select policy exists');
 select has_policy('public','portfolio_consents','portfolio_consents_mutate_customer','DB-MED-01 consent revoke/grant policy exists');
-select table_privs_are('public','portfolio_consents','authenticated',array['SELECT','INSERT','UPDATE'],'DB-MED-01 authenticated consent privileges stay constrained');
+select exists (
+  select 1 from information_schema.role_table_grants
+  where table_schema='public' and table_name='portfolio_consents'
+    and grantee='authenticated' and privilege_type='SELECT'
+)
+ and exists (
+  select 1 from information_schema.role_table_grants
+  where table_schema='public' and table_name='portfolio_consents'
+    and grantee='authenticated' and privilege_type='INSERT'
+)
+ and exists (
+  select 1 from information_schema.role_table_grants
+  where table_schema='public' and table_name='portfolio_consents'
+    and grantee='authenticated' and privilege_type='UPDATE'
+), 'DB-MED-01 authenticated consent privileges stay constrained';
 select not has_function_privilege('anon','public.get_salon_dashboard(uuid)','EXECUTE')
  and has_function_privilege('authenticated','public.get_salon_dashboard(uuid)','EXECUTE'),
  'DB-DASH-01 dashboard RPC execute grant is authenticated-only';

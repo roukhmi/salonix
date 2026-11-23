@@ -84,7 +84,7 @@ declare v_member_role public.salon_member_role; begin
     select b.id,b.status,b.start_at,b.end_at,
       to_char((b.start_at at time zone s.timezone),'YYYY-MM-DD"T"HH24:MI'),b.staff_id,st.display_name,
       b.customer_id,p.display_name,p.phone,
-      coalesce((select array_agg(sv.name order by bs.id) from public.booking_services bs join public.services sv on sv.id=bs.service_id and sv.salon_id=p_salon_id where bs.booking_id=b.id),'{}'::text[]),
+      coalesce((select array_agg(bs.service_name order by bs.position) from public.booking_services bs where bs.booking_id=b.id),'{}'::text[]),
       b.total_price_minor,b.currency,b.customer_note,b.cancellation_reason,b.created_at
     from public.bookings b join public.salons s on s.id=b.salon_id
     left join public.staff st on st.id=b.staff_id and st.salon_id=b.salon_id
@@ -128,7 +128,8 @@ declare v_s public.salons; begin
   update public.salons set name=trim(p_name),description=nullif(trim(p_description),''),audience=p_audience,city_id=p_city_id,neighborhood_id=p_neighborhood_id,address_line=nullif(trim(p_address_line),''),phone=nullif(trim(p_phone),''),whatsapp=nullif(trim(p_whatsapp),''),email=nullif(trim(p_email),''),booking_mode=p_booking_mode,pending_expiry_minutes=p_pending_expiry_minutes,min_lead_time_minutes=p_min_lead_time_minutes,max_advance_days=p_max_advance_days,cancellation_cutoff_minutes=p_cancellation_cutoff_minutes,slot_interval_minutes=p_slot_interval_minutes where id=p_salon_id returning * into v_s;
   delete from public.salon_category_links l where l.salon_id=p_salon_id;
   insert into public.salon_category_links(salon_id,category_id)
-    select p_salon_id,c.id from unnest(p_category_ids) with ordinality u(id,ord) join public.salon_categories c on c.id=u.id and c.is_active group by c.id;
+    select distinct p_salon_id,c.id from unnest(p_category_ids) u(category_id)
+    join public.salon_categories c on c.id=u.category_id and c.is_active;
   return v_s;
 end; $$;
 revoke all on function public.update_salon_profile(uuid,text,text,public.salon_audience,uuid,uuid,text,text,text,text,public.booking_mode,integer,integer,integer,integer,integer,uuid[]) from public;
