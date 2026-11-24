@@ -24,14 +24,17 @@ test.describe("Phase 4 salon dashboard", { tag: "@db" }, () => {
     await settings.getByRole("button", { name: w.save }).click();
     await expect(page.getByRole("status")).toContainText(w.notices.saved);
 
-    await settings.locator('input[name="file"]').setInputFiles({
-      name: "salon.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p/kAAAAASUVORK5CYII=",
-        "base64",
-      ),
-    });
+    await settings
+      .locator('input[name="file"]')
+      .first()
+      .setInputFiles({
+        name: "salon.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p/kAAAAASUVORK5CYII=",
+          "base64",
+        ),
+      });
     await settings.getByRole("button", { name: w.upload }).first().click();
     await expect(page.getByRole("status")).toContainText(w.notices.imageSaved);
 
