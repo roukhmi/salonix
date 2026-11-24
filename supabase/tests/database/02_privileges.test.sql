@@ -36,7 +36,7 @@ select set_eq(
       'profiles', 'platform_roles', 'salons', 'audit_logs',
       -- Phase 2
       'bookings', 'booking_services', 'booking_events', 'booking_status_transitions',
-      'client_salon_profiles', 'notifications'
+      'client_salon_profiles', 'notifications', 'portfolio_consents'
     ]) as t
     union all
     select t, 'authenticated', p
@@ -90,9 +90,6 @@ select set_eq(
       'pending_expiry_minutes', 'min_lead_time_minutes', 'max_advance_days',
       'cancellation_cutoff_minutes', 'slot_interval_minutes'
     ]) as c
-    union all
-    select 'salon_members', c, 'authenticated', 'INSERT'
-    from unnest(array['salon_id', 'user_id', 'role']) as c
     union all
     select 'salon_members', 'role', 'authenticated', 'UPDATE'
     union all
@@ -153,7 +150,7 @@ select set_eq(
     select 'media', c, 'authenticated', 'INSERT'
     from unnest(array[
       'bucket', 'object_path', 'salon_id', 'purpose', 'booking_id', 'client_history_id', 'mime_type',
-      'size_bytes', 'width', 'height'
+      'size_bytes', 'width', 'height', 'portfolio_consent_id'
     ]) as c
     -- Phase 3 (phase-3-contracts.md §2–3): reviews are read-only and never expose customer_id;
     -- anon does not see booking_id either. favorites: user_id comes from the default auth.uid().
@@ -236,7 +233,15 @@ select set_eq(
       ('public.my_bookings(text, integer, integer)'::regprocedure::text, 'authenticated'),
       ('public.my_favorites()'::regprocedure::text, 'authenticated'),
       ('public.submit_review(uuid, smallint, text)'::regprocedure::text, 'authenticated'),
-      ('public.reply_to_review(uuid, text)'::regprocedure::text, 'authenticated')
+      ('public.reply_to_review(uuid, text)'::regprocedure::text, 'authenticated'),
+      ('public.invite_salon_member(uuid, text, public.salon_member_role)'::regprocedure::text, 'authenticated'),
+      ('public.accept_salon_invitation(uuid)'::regprocedure::text, 'authenticated'),
+      ('public.revoke_salon_invitation(uuid)'::regprocedure::text, 'authenticated'),
+      ('public.grant_portfolio_consent(uuid)'::regprocedure::text, 'authenticated'),
+      ('public.revoke_portfolio_consent(uuid)'::regprocedure::text, 'authenticated'),
+      ('public.get_salon_calendar(uuid, timestamptz, timestamptz, integer, integer)'::regprocedure::text, 'authenticated'),
+      ('public.get_salon_clients(uuid, text, integer, integer)'::regprocedure::text, 'authenticated'),
+      ('public.get_salon_stats(uuid, date, date)'::regprocedure::text, 'authenticated')
   $$,
   'DB-SCH-02 anon/authenticated can execute exactly the RPCs and RLS helpers of the matrix'
 );
@@ -357,7 +362,17 @@ select set_eq(
       ('public.my_bookings(text, integer, integer)'::regprocedure::text),
       ('public.my_favorites()'::regprocedure::text),
       ('public.submit_review(uuid, smallint, text)'::regprocedure::text),
-      ('public.reply_to_review(uuid, text)'::regprocedure::text)
+      ('public.reply_to_review(uuid, text)'::regprocedure::text),
+      ('public.invite_salon_member(uuid, text, public.salon_member_role)'::regprocedure::text),
+      ('public.accept_salon_invitation(uuid)'::regprocedure::text),
+      ('public.revoke_salon_invitation(uuid)'::regprocedure::text),
+      ('public.grant_portfolio_consent(uuid)'::regprocedure::text),
+      ('public.revoke_portfolio_consent(uuid)'::regprocedure::text),
+      ('public.get_salon_calendar(uuid, timestamptz, timestamptz, integer, integer)'::regprocedure::text),
+      ('public.get_salon_clients(uuid, text, integer, integer)'::regprocedure::text),
+      ('public.get_salon_stats(uuid, date, date)'::regprocedure::text),
+      ('public.claim_portfolio_media_cleanup(integer)'::regprocedure::text),
+      ('public.complete_portfolio_media_cleanup(bigint, boolean)'::regprocedure::text)
   $$,
   'DB-SCH-02 service_role can execute exactly the public RPCs (nothing in private)'
 );

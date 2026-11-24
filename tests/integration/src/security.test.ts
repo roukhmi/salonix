@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { addMember } from "./helpers/salon";
 import {
   accessToken,
   adminClient,
@@ -308,13 +309,7 @@ describe("SEC-10 no privilege escalation through profiles, platform_roles or sal
       .insert({ salon_id: salon.id, user_id: colleague.id, role: "owner" });
     expect(secondOwner.error?.code).toBe("42501");
 
-    const addStaff = await owner.client
-      .from("salon_members")
-      .insert({ salon_id: salon.id, user_id: colleague.id, role: "staff" })
-      .select("role")
-      .single();
-    expect(addStaff.error).toBeNull();
-    expect(addStaff.data).toEqual({ role: "staff" });
+    await addMember(owner.client, salon.id, colleague, "staff");
 
     const promote = await owner.client
       .from("salon_members")

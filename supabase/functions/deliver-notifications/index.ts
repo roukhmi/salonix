@@ -24,6 +24,12 @@ interface ClaimedDelivery {
   recipient_locale: Locale;
 }
 
+interface ClaimedPortfolioCleanup {
+  cleanup_id: number;
+  bucket: "salon-public";
+  object_path: string;
+}
+
 type Outcome = "sent" | "skipped" | "failed";
 
 /** Constant-time comparison: response times reveal nothing about the expected secret. */
@@ -54,6 +60,41 @@ Deno.serve(async (request) => {
     return Response.json({ error: "misconfigured" }, { status: 500 });
   }
 
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data: cleanups, error: cleanupError } = await supabase.rpc(
+    "claim_portfolio_media_cleanup",
+    { p_limit: BATCH_SIZE },
+  );
+  const purgeSummary = { purged: 0, purgeFailed: 0 };
+  if (cleanupError) {
+    purgeSummary.purgeFailed += 1;
+    console.error("[deliver-notifications] portfolio cleanup claim failed", cleanupError.message);
+  } else {
+    for (const cleanup of (cleanups ?? []) as ClaimedPortfolioCleanup[]) {
+      const { error: removeError } = await supabase.storage
+        .from(cleanup.bucket)
+        .remove([cleanup.object_path]);
+      const cleaned = removeError === null;
+      const { error: completionError } = await supabase.rpc("complete_portfolio_media_cleanup", {
+        p_cleanup_id: cleanup.cleanup_id,
+        p_cleaned: cleaned,
+      });
+      if (removeError || completionError) {
+        purgeSummary.purgeFailed += 1;
+        console.error(
+          "[deliver-notifications] portfolio cleanup failed",
+          cleanup.cleanup_id,
+          removeError?.message ?? completionError?.message,
+        );
+      } else {
+        purgeSummary.purged += 1;
+      }
+    }
+  }
+
   let transport;
   try {
     transport = emailTransportFromEnv();
@@ -62,12 +103,8 @@ Deno.serve(async (request) => {
       "[deliver-notifications] e-mail transport:",
       error instanceof Error ? error.message : error,
     );
-    return Response.json({ error: "misconfigured" }, { status: 500 });
+    return Response.json({ error: "misconfigured", ...purgeSummary }, { status: 500 });
   }
-
-  const supabase = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
 
   const { data, error } = await supabase.rpc("claim_notification_deliveries", {
     p_limit: BATCH_SIZE,
@@ -114,5 +151,5 @@ Deno.serve(async (request) => {
     summary[outcome] += 1;
   }
 
-  return Response.json(summary);
+  return Response.json({ ...summary, ...purgeSummary });
 });

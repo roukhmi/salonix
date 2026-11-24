@@ -30,8 +30,8 @@ async function salonWithRoles(label: string) {
   const stylist = await createConfirmedUser({ label: `${label}-stylist`, fullName: "Youssef" });
   const outsider = await createConfirmedUser({ label: `${label}-outsider` });
   const salon = await createSalon(owner.client);
-  await addMember(owner.client, salon.id, manager.id, "manager");
-  await addMember(owner.client, salon.id, stylist.id, "staff");
+  await addMember(owner.client, salon.id, manager, "manager");
+  await addMember(owner.client, salon.id, stylist, "staff");
   return { owner, manager, stylist, outsider, salon };
 }
 

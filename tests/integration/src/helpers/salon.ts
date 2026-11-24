@@ -104,13 +104,19 @@ function fail(step: string, error: { message: string; code?: string } | null): n
 export async function addMember(
   ownerClient: Client,
   salonId: string,
-  userId: string,
+  invitee: TestUser,
   role: Exclude<MemberRole, "owner">,
 ): Promise<void> {
-  const { error } = await ownerClient
-    .from("salon_members")
-    .insert({ salon_id: salonId, user_id: userId, role });
-  if (error) fail(`salon_members(${role})`, error);
+  const { data, error } = await ownerClient.rpc("invite_salon_member", {
+    p_salon_id: salonId,
+    p_email: invitee.email,
+    p_role: role,
+  });
+  if (error || !data?.[0]) fail(`invite_salon_member(${role})`, error);
+  const acceptance = await invitee.client.rpc("accept_salon_invitation", {
+    p_invitation_id: data[0].invitation_id,
+  });
+  if (acceptance.error) fail(`accept_salon_invitation(${role})`, acceptance.error);
 }
 
 export async function addStaff(
@@ -228,7 +234,7 @@ export async function setupSalon(options: SalonOptions = {}): Promise<SalonFixtu
       fullName: `Manager ${n + 1}`,
       accountType: "business",
     });
-    await addMember(owner.client, created.id, manager.id, "manager");
+    await addMember(owner.client, created.id, manager, "manager");
     managers.push(manager);
   }
 
@@ -239,7 +245,7 @@ export async function setupSalon(options: SalonOptions = {}): Promise<SalonFixtu
     let user: TestUser | undefined;
     if (spec.account) {
       user = await createConfirmedUser({ label: `${label}-staff`, fullName: name });
-      await addMember(owner.client, created.id, user.id, "staff");
+      await addMember(owner.client, created.id, user, "staff");
     }
     const row = await addStaff(owner.client, created.id, {
       name,

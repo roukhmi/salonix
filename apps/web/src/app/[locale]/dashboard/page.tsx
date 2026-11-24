@@ -1,10 +1,12 @@
 import { MAX_SALON_CATEGORIES, type Locale } from "@salonix/validation";
 import { Store } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { pageLocale } from "@/i18n/page-locale";
 import { formatDate, formatNumber, isolate } from "@/lib/format";
 import { getSalonFormOptions } from "@/lib/reference-data";
@@ -71,6 +73,7 @@ export default async function DashboardPage({
 async function SalonCard({ salon, locale }: { salon: MySalon; locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "dashboard" });
   const tSalon = await getTranslations({ locale, namespace: "salon" });
+  const tWorkspace = await getTranslations({ locale, namespace: "dashboard.workspace" });
   return (
     <li
       data-testid="salon-card"
@@ -100,6 +103,12 @@ async function SalonCard({ salon, locale }: { salon: MySalon; locale: Locale }) 
           {t("salonCreatedOn", { date: formatDate(salon.createdAt, locale) })}
         </p>
       ) : null}
+      <Link
+        className={`${buttonVariants({ variant: "secondary" })} mt-5 w-full`}
+        href={`/${locale}/dashboard/${salon.id}`}
+      >
+        {tWorkspace("openDashboard")}
+      </Link>
     </li>
   );
 }

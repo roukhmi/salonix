@@ -26,6 +26,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  experimental: {
+    // The salon-public bucket accepts images up to 5 MiB; leave multipart overhead.
+    serverActions: { bodySizeLimit: "6mb" },
+  },
   // Internal packages are TypeScript sources without a build step (AD-04).
   transpilePackages: ["@salonix/validation", "@salonix/domain", "@salonix/types", "@salonix/api"],
   turbopack: {
