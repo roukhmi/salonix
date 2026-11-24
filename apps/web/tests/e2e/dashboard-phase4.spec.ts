@@ -15,6 +15,7 @@ test.describe("Phase 4 salon dashboard", { tag: "@db" }, () => {
     const name = `Salon Dashboard ${Date.now().toString(36)}`;
 
     await signInViaUi(page, "fr", owner.email, owner.password);
+    await expect(page).toHaveURL(/\/fr\/dashboard$/);
     await page.goto(`/fr/dashboard/${salonId}`);
 
     const settings = page.locator("#settings");
@@ -116,6 +117,7 @@ test.describe("Phase 4 salon dashboard", { tag: "@db" }, () => {
       `Private Salon ${Date.now().toString(36)}`,
     );
     await signInViaUi(page, "fr", owner.email, owner.password);
+    await expect(page).toHaveURL(/\/fr\/dashboard$/);
     await page.goto(`/fr/dashboard/${otherSalonId}`);
     await expect(page.getByRole("heading", { name: M.fr.errors.notFoundTitle })).toBeVisible();
   });
