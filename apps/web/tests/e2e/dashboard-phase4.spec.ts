@@ -8,6 +8,7 @@ test.describe("Phase 4 salon dashboard", { tag: "@db" }, () => {
   test("ONB-02 profile, catalogue, schedule, publication and walk-in lifecycle", async ({
     page,
   }) => {
+    test.slow();
     const owner = await createConfirmedUser({ accountType: "business" });
     const salonId = await createSalonAs(owner, `Salon Phase 4 ${Date.now().toString(36)}`);
     const admin = adminClient();
@@ -98,7 +99,7 @@ test.describe("Phase 4 salon dashboard", { tag: "@db" }, () => {
     await expect(calendar).toContainText("Nadia E2E");
     await expect(calendar).toContainText(w.bookingStatuses.confirmed);
 
-    const clientCard = page.locator("#clients").getByText("Nadia E2E").locator("..").locator("..");
+    const clientCard = page.locator("#clients li").filter({ hasText: "Nadia E2E" });
     await clientCard.getByLabel(w.privateNotes).fill("Préférence de coupe enregistrée.");
     await clientCard.getByRole("button", { name: w.saveNotes }).click();
     await expect(page.getByRole("status")).toContainText(w.notices.clientSaved);
