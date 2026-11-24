@@ -92,7 +92,7 @@ export async function saveSalonSettingsAction(formData: FormData) {
     })
     .eq("id", parsed.data.salonId);
   if (error) {
-    console.error("[dashboard] salon settings update failed", error.code);
+    console.error("[dashboard] salon settings update failed", error.code, error.message);
     return fail(locale, salonId);
   }
   return finish(locale, salonId, "saved");
