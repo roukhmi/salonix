@@ -66,9 +66,18 @@ export async function saveSalonSettingsAction(formData: FormData) {
   const locale = localeOf(raw.locale);
   const salonId = typeof raw.salonId === "string" ? raw.salonId : "";
   const parsed = dashboardSalonSchema.safeParse(raw);
-  if (!parsed.success) return fail(locale, salonId);
+  if (!parsed.success) {
+    console.error(
+      "[dashboard] salon settings validation failed",
+      parsed.error.issues.map(({ path, code }) => ({ path, code })),
+    );
+    return fail(locale, salonId);
+  }
   const auth = await authenticatedClient();
-  if (!auth) return fail(locale, salonId);
+  if (!auth) {
+    console.error("[dashboard] salon settings update rejected: no authenticated user");
+    return fail(locale, salonId);
+  }
 
   const { error } = await auth.supabase
     .from("salons")
@@ -82,7 +91,10 @@ export async function saveSalonSettingsAction(formData: FormData) {
       booking_mode: parsed.data.bookingMode,
     })
     .eq("id", parsed.data.salonId);
-  if (error) return fail(locale, salonId);
+  if (error) {
+    console.error("[dashboard] salon settings update failed", error.code);
+    return fail(locale, salonId);
+  }
   return finish(locale, salonId, "saved");
 }
 
