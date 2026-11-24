@@ -273,32 +273,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"portfolio_consents": {
-                  Row: {
-                    "customer_id": string,"granted_at": string,"id": string,"revoked_at": string | null,"salon_id": string,"source_media_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "customer_id": string,"granted_at"?: string,"id"?: string,"revoked_at"?: string | null,"salon_id": string,"source_media_id": string
-                  }
-                  Update: {
-                    "customer_id"?: string,"granted_at"?: string,"id"?: string,"revoked_at"?: string | null,"salon_id"?: string,"source_media_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "portfolio_consents_salon_id_fkey"
-      columns: ["salon_id"]
-isOneToOne: false
-      referencedRelation: "salons"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "portfolio_consents_source_media_id_fkey"
-      columns: ["source_media_id"]
-isOneToOne: false
-      referencedRelation: "media"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"neighborhoods": {
                   Row: {
                     "city_id": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"slug": string,"updated_at": string
@@ -386,6 +360,32 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"portfolio_consents": {
+                  Row: {
+                    "customer_id": string,"granted_at": string,"id": string,"revoked_at": string | null,"salon_id": string,"source_media_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "customer_id": string,"granted_at"?: string,"id"?: string,"revoked_at"?: string | null,"salon_id": string,"source_media_id": string
+                  }
+                  Update: {
+                    "customer_id"?: string,"granted_at"?: string,"id"?: string,"revoked_at"?: string | null,"salon_id"?: string,"source_media_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "portfolio_consents_salon_id_fkey"
+      columns: ["salon_id"]
+isOneToOne: false
+      referencedRelation: "salons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "portfolio_consents_source_media_id_fkey"
+      columns: ["source_media_id"]
+isOneToOne: false
+      referencedRelation: "media"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -667,25 +667,35 @@ isOneToOne: false
           Functions: {
             "accept_salon_invitation":
 { Args: { "p_invitation_id": string }; Returns: {
-              "created_at": string,"id": string,"role": Database["public"]['Enums']["salon_member_role"],"salon_id": string,"updated_at": string,"user_id": string
+              "created_at": string,
+"id": string,
+"role": Database["public"]['Enums']["salon_member_role"],
+"salon_id": string,
+"updated_at": string,
+"user_id": string
             }
-                           },
-            "claim_notification_deliveries":
+                          SetofOptions: {
+        from: "*"
+        to: "salon_members"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"claim_notification_deliveries":
 { Args: { "p_limit"?: number }; Returns: {
               "attempts": number,"channel": Database["public"]['Enums']["notification_channel"],"delivery_id": number,"notification_id": string,"payload": Json,"recipient_email": string,"recipient_locale": Database["public"]['Enums']["app_locale"],"type": Database["public"]['Enums']["notification_type"]
+            }[]
+                           },
+"claim_portfolio_media_cleanup":
+{ Args: { "p_limit"?: number }; Returns: {
+              "bucket": string,"cleanup_id": number,"object_path": string
             }[]
                            },
 "complete_notification_delivery":
 { Args: { "p_delivery_id": number,"p_error"?: string,"p_provider_message_id"?: string,"p_status": Database["public"]['Enums']["delivery_status"] }; Returns: undefined
                            },
-"claim_portfolio_media_cleanup":
-{ Args: { "p_limit"?: number }; Returns: {
-  "bucket": string,"cleanup_id": number,"object_path": string
-}[]
-               },
 "complete_portfolio_media_cleanup":
-{ Args: { "p_cleanup_id": number,"p_cleaned": boolean }; Returns: boolean
-               },
+{ Args: { "p_cleaned": boolean,"p_cleanup_id": number }; Returns: boolean
+                           },
 "create_booking":
 { Args: { "p_customer_note"?: string,"p_idempotency_key"?: string,"p_salon_id": string,"p_service_ids": (string)[],"p_source"?: Database["public"]['Enums']["booking_source"],"p_staff_id"?: string,"p_start_at": string }; Returns: {
               "blocked_until": string,
@@ -802,34 +812,44 @@ isOneToOne: false
               "end_at": string,"staff_id": string,"start_at": string
             }[]
                            },
+"get_salon_calendar":
+{ Args: { "p_from": string,"p_limit"?: number,"p_offset"?: number,"p_salon_id": string,"p_to": string }; Returns: {
+              "client_name": string,"client_phone": string,"client_profile_id": string,"end_at": string,"id": string,"services": (string)[],"staff_id": string,"staff_name": string,"start_at": string,"status": Database["public"]['Enums']["booking_status"]
+            }[]
+                           },
+"get_salon_clients":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_salon_id": string }; Returns: {
+              "appointment_count": number,"client_profile_id": string,"completed_count": number,"display_name": string,"email": string,"first_visit_at": string,"history_count": number,"last_history_at": string,"last_visit_at": string,"next_appointment_at": string,"no_show_count": number,"phone": string,"recent_services": (string)[],"upcoming_count": number
+            }[]
+                           },
 "get_salon_page":
 { Args: { "p_slug": string }; Returns: Json
                            },
-"get_salon_calendar":
-{ Args: { "p_from": string,"p_limit"?: number,"p_offset"?: number,"p_salon_id": string,"p_to": string }; Returns: {
-  "client_name": string | null,"client_phone": string | null,"client_profile_id": string,"end_at": string,"id": string,"services": (string)[],"staff_id": string,"staff_name": string,"start_at": string,"status": Database["public"]['Enums']["booking_status"]
-}[]
-               },
-"get_salon_clients":
-{ Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_salon_id": string }; Returns: {
-  "appointment_count": number,"client_profile_id": string,"completed_count": number,"display_name": string | null,"email": string | null,"first_visit_at": string | null,"history_count": number,"last_history_at": string | null,"last_visit_at": string | null,"next_appointment_at": string | null,"no_show_count": number,"phone": string | null,"recent_services": (string)[],"upcoming_count": number
-}[]
-               },
 "get_salon_stats":
 { Args: { "p_from": string,"p_salon_id": string,"p_to": string }; Returns: {
-  "appointment_count": number,"cancelled_count": number,"completed_count": number,"completed_revenue_minor": number,"confirmed_count": number,"expired_count": number,"no_show_count": number,"pending_count": number,"rejected_count": number,"unique_client_count": number
-}[]
-               },
+              "appointment_count": number,"cancelled_count": number,"completed_count": number,"completed_revenue_minor": number,"confirmed_count": number,"expired_count": number,"no_show_count": number,"pending_count": number,"rejected_count": number,"unique_client_count": number
+            }[]
+                           },
 "grant_portfolio_consent":
 { Args: { "p_source_media_id": string }; Returns: {
-  "customer_id": string,"granted_at": string,"id": string,"revoked_at": string | null,"salon_id": string,"source_media_id": string
-}
-               },
+              "customer_id": string,
+"granted_at": string,
+"id": string,
+"revoked_at": string | null,
+"salon_id": string,
+"source_media_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "portfolio_consents"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "invite_salon_member":
 { Args: { "p_email": string,"p_role": Database["public"]['Enums']["salon_member_role"],"p_salon_id": string }; Returns: {
-  "expires_at": string,"invitation_id": string,"invited_email": string,"role": Database["public"]['Enums']["salon_member_role"]
-}[]
-               },
+              "expires_at": string,"invitation_id": string,"invited_email": string,"role": Database["public"]['Enums']["salon_member_role"]
+            }[]
+                           },
 "my_bookings":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_scope"?: string }; Returns: {
               "can_cancel": boolean,"can_review": boolean,"cancellation_reason": string,"created_at": string,"currency": string,"customer_note": string,"end_at": string,"id": string,"review_id": string,"salon_id": string,"salon_name": string,"salon_published": boolean,"salon_slug": string,"services": (string)[],"staff_display_name": string,"start_at": string,"start_local": string,"status": Database["public"]['Enums']["booking_status"],"total_price_minor": number
@@ -905,16 +925,16 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"revoke_portfolio_consent":
+{ Args: { "p_consent_id": string }; Returns: boolean
+                           },
+"revoke_salon_invitation":
+{ Args: { "p_invitation_id": string }; Returns: boolean
+                           },
 "search_salons":
 { Args: { "p_audience"?: Database["public"]['Enums']["salon_audience"],"p_city_id"?: string,"p_limit"?: number,"p_neighborhood_id"?: string,"p_offset"?: number,"p_query"?: string,"p_salon_category"?: string,"p_service_category"?: string }; Returns: {
               "audience": Database["public"]['Enums']["salon_audience"],"category_slugs": (string)[],"city_id": string,"city_name_ar": string,"city_name_en": string,"city_name_fr": string,"city_slug": string,"cover_path": string,"id": string,"is_verified": boolean,"logo_path": string,"min_price_minor": number,"name": string,"neighborhood_name_ar": string,"neighborhood_name_en": string,"neighborhood_name_fr": string,"rating_avg": number,"rating_count": number,"slug": string,"total_count": number
             }[]
-                           },
-            "revoke_portfolio_consent":
-{ Args: { "p_consent_id": string }; Returns: boolean
-                           },
-            "revoke_salon_invitation":
-{ Args: { "p_invitation_id": string }; Returns: boolean
                            },
 "submit_review":
 { Args: { "p_booking_id": string,"p_comment"?: string,"p_rating": number }; Returns: {
