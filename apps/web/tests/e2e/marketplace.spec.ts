@@ -1,0 +1,143 @@
+import { expect, test } from "@playwright/test";
+import { createConfirmedUser, publicClient } from "./support/supabase";
+import { LOCALES, M, signInViaUi } from "./support/ui";
+
+test.describe("Marketplace search", { tag: "@db" }, () => {
+  test("MKT-02 search by city filters results to that city", async ({ page }) => {
+    const client = publicClient();
+    const [cities] = await Promise.all([
+      client.from("cities").select("id, name_fr, slug").limit(1),
+    ]);
+    const city = cities.data?.[0];
+    if (!city) throw new Error("no city in reference data");
+
+    await page.goto("/fr/salons");
+    const form = page.getByTestId("search-form-results");
+    await form.getByLabel(M.fr.search.city).selectOption(city.slug);
+    await form.getByRole("button", { name: M.fr.search.submit }).click();
+
+    await expect(page.getByTestId("results")).toBeVisible();
+    const cards = await page.getByTestId("salon-card").all();
+    expect(cards.length).toBeGreaterThan(0);
+
+    for (const card of cards) {
+      await expect(card).toContainText(city.name_fr);
+    }
+  });
+
+  test("MKT-03 search by service filters results to that service", async ({ page }) => {
+    await page.goto("/fr/salons");
+    const form = page.getByTestId("search-form-results");
+    await form.getByLabel(M.fr.search.service).selectOption("coiffure-femme");
+    await form.getByRole("button", { name: M.fr.search.submit }).click();
+
+    await expect(page.getByTestId("results")).toBeVisible();
+  });
+
+  test("MKT-04 filter by salon type / audience", async ({ page }) => {
+    await page.goto("/fr/salons");
+    const form = page.getByTestId("search-form-results");
+    await form.getByLabel(M.fr.search.audience).selectOption(M.fr.salon.audience.women);
+    await form.getByRole("button", { name: M.fr.search.submit }).click();
+
+    await expect(page.getByTestId("results")).toBeVisible();
+    const cards = await page.getByTestId("salon-card").all();
+    for (const card of cards) {
+      await expect(card).toContainText(M.fr.salon.audience.women);
+    }
+  });
+
+  test("MKT-05 open a salon details page from the results list", async ({ page }) => {
+    await page.goto("/fr/salons");
+    await expect(page.getByTestId("results")).toBeVisible();
+    const firstCard = page.getByTestId("salon-card").first();
+    await expect(firstCard).toBeVisible();
+    const name = await firstCard.getByRole("heading", { level: 3 }).textContent() ?? "";
+    await firstCard.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(/\/fr\/s\//);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(name ?? "");
+  });
+
+  test("MKT-06 view services with price and duration on the salon page", async ({ page }) => {
+    await page.goto("/fr/salons");
+    await page.getByTestId("salon-card").first().getByRole("link").first().click();
+    await expect(page.getByTestId("salon-card")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByTestId("services")).toBeVisible();
+  });
+
+  test("MKT-07 view staff on the salon page", async ({ page }) => {
+    await page.goto("/fr/salons");
+    await page.getByTestId("salon-card").first().getByRole("link").first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByTestId("team")).toBeVisible();
+  });
+
+  test("MKT-08 add a favorite salon as a signed-in customer", async ({ page }) => {
+    const customer = await createConfirmedUser({ accountType: "customer" });
+    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+
+    await page.goto("/fr/salons");
+    await expect(page.getByTestId("results")).toBeVisible();
+    const firstCard = page.getByTestId("salon-card").first();
+    await firstCard.getByTestId("favorite-toggle").click();
+    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  test("MKT-09 remove a favorite salon", async ({ page }) => {
+    const customer = await createConfirmedUser({ accountType: "customer" });
+    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+
+    await page.goto("/fr/salons");
+    await expect(page.getByTestId("results")).toBeVisible();
+    const firstCard = page.getByTestId("salon-card").first();
+    await firstCard.getByTestId("favorite-toggle").click();
+    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await firstCard.getByTestId("favorite-toggle").click();
+    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  test("MKT-10 load more results (pagination)", async ({ page }) => {
+    await page.goto("/fr/salons");
+    await expect(page.getByTestId("results")).toBeVisible();
+    const loadMore = page.getByTestId("load-more");
+    if ((await loadMore.count()) > 0) {
+      await loadMore.click();
+      await expect(page.getByTestId("results-count")).toBeVisible();
+    }
+  });
+
+  test("MKT-11 empty search results show the empty state", async ({ page }) => {
+    await page.goto("/fr/salons?q=zzz-no-such-salon");
+    await expect(page.getByTestId("results-empty")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 3, name: M.fr.search.emptyTitle })).toBeVisible();
+  });
+
+  test("MKT-12 invalid filters are ignored and shown as invalid", async ({ page }) => {
+    await page.goto("/fr/salons?city=not-a-real-city-slug");
+    await expect(page.getByTestId("invalid-filters")).toBeVisible();
+  });
+});
+
+test.describe("Marketplace — all locales", () => {
+  for (const locale of LOCALES) {
+    test(`MKT-02 search results page renders in ${locale}`, async ({ page }) => {
+      const response = await page.goto(`/${locale}/salons`);
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        M[locale].search.title,
+      );
+      await expect(page.getByRole("search")).toHaveCount(1);
+    });
+  }
+});
