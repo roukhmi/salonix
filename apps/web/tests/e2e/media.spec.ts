@@ -10,7 +10,7 @@ test.describe("Media & privacy", { tag: "@db" }, () => {
     await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
     await page.goto(`/fr/dashboard/${salonId}`);
 
-    const settings = page.getByTestId("settings");
+    const settings = page.locator("#settings");
     await expect(settings).toBeVisible();
 
     const png = {
@@ -35,7 +35,7 @@ test.describe("Media & privacy", { tag: "@db" }, () => {
     await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
     await page.goto(`/fr/dashboard/${salonId}`);
 
-    const settings = page.getByTestId("settings");
+    const settings = page.locator("#settings");
     await expect(settings).toBeVisible();
 
     const txt = {
@@ -55,10 +55,9 @@ test.describe("Media & privacy", { tag: "@db" }, () => {
     await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
     await page.goto(`/fr/dashboard/${salonId}`);
 
-    const settings = page.getByTestId("settings");
+    const settings = page.locator("#settings");
     await expect(settings).toBeVisible();
 
-    // 6 MB PNG-like buffer (over the 5 MB limit).
     const big = {
       name: "big.png",
       mimeType: "image/png",

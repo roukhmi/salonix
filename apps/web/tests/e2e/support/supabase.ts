@@ -145,3 +145,69 @@ export async function createSalonAs(user: TestUser, name: string): Promise<strin
   const row = (Array.isArray(data) ? data[0] : data) as { id: string };
   return row.id;
 }
+
+/** Inserts a service into the salon's catalogue (service role, bypasses RLS). */
+export async function createServiceForSalon(
+  salonId: string,
+  opts: {
+    name?: string;
+    priceMinor?: number;
+    durationMinutes?: number;
+    bookingMode?: "automatic" | "manual";
+  },
+): Promise<string> {
+  const admin = adminClient();
+  const { data, error } = await admin
+    .from("services")
+    .insert({
+      salon_id: salonId,
+      category_id: null,
+      name: opts.name ?? "Coupe E2E",
+      description: null,
+      price_type: "fixed",
+      price_minor: opts.priceMinor ?? 25000,
+      currency: "MAD",
+      duration_minutes: opts.durationMinutes ?? 30,
+      buffer_minutes: 0,
+      booking_mode_override: opts.bookingMode ?? "automatic",
+      is_active: true,
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(`create service failed: ${error.message}`);
+  return (data as { id: string }).id;
+}
+
+/** Inserts a staff member into the salon (service role, bypasses RLS). */
+export async function createStaffForSalon(
+  salonId: string,
+  opts: { name?: string },
+): Promise<string> {
+  const admin = adminClient();
+  const { data, error } = await admin
+    .from("staff")
+    .insert({
+      salon_id: salonId,
+      user_id: null,
+      display_name: opts.name ?? "Amal E2E",
+      bio: null,
+      avatar_path: null,
+      is_bookable: true,
+      is_active: true,
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(`create staff failed: ${error.message}`);
+  return (data as { id: string }).id;
+}
+
+/** Links a staff member to a service (service role, bypasses RLS). */
+export async function assignStaffToService(salonId: string, staffId: string, serviceId: string) {
+  const admin = adminClient();
+  const { error } = await admin.from("staff_services").insert({
+    salon_id: salonId,
+    staff_id: staffId,
+    service_id: serviceId,
+  });
+  if (error) throw new Error(`assign staff to service failed: ${error.message}`);
+}

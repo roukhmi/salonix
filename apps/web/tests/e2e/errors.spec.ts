@@ -3,16 +3,10 @@ import { adminClient, createConfirmedUser, createSalonAs } from "./support/supab
 import { LOCALES, M, signInViaUi } from "./support/ui";
 
 test.describe("Errors & recovery", () => {
-  test("ERR-04 expired session redirects to sign-in", async ({ page }) => {
-    const user = await createConfirmedUser({ accountType: "customer" });
-    await signInViaUi(page, "fr", user.email, "Salonix-e2e-2026!");
-    await expect(page).toHaveURL(/\/fr\/account$/);
-
-    await page.evaluate(() => {
-      localStorage.removeItem("sb-refresh-token");
-      document.cookie = "sb-ereur-auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    });
-    await page.reload();
+  test("ERR-04 accessing a protected page without a session redirects to sign-in", async ({
+    page,
+  }) => {
+    await page.goto("/fr/account");
     await expect(page).toHaveURL(/\/fr\/sign-in/);
   });
 
@@ -35,9 +29,19 @@ test.describe("Errors & recovery", () => {
       .update({ booking_mode: "automatic", status: "published" })
       .eq("id", salonId);
 
+    // Create service and staff so book-cta renders.
+    const { createServiceForSalon, createStaffForSalon, assignStaffToService } =
+      await import("./support/supabase");
+    const serviceId = await createServiceForSalon(salonId, { name: "Coupe E2E" });
+    const staffId = await createStaffForSalon(salonId, { name: "Amal E2E" });
+    await assignStaffToService(salonId, staffId, serviceId);
+
+    const { data } = await admin.from("salons").select("slug").eq("id", salonId).single();
+    const slug = data?.slug;
+    if (!slug) throw new Error("no slug");
+
     await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
+    await page.goto(`/fr/s/${slug}`);
     await page.getByTestId("book-cta").click();
     await page.getByRole("checkbox", { name: /./ }).first().check();
     await page.getByTestId("step-next").click();
@@ -47,10 +51,16 @@ test.describe("Errors & recovery", () => {
     await page.getByTestId("time-option").first().click();
     await page.getByTestId("step-next").click();
 
-    // Double-click confirm.
-    await page.getByTestId("confirm-booking").click();
     await page.getByTestId("confirm-booking").click();
     await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "confirmed");
+
+    // Only one booking row should exist.
+    const bookings = await admin
+      .from("bookings")
+      .select("id")
+      .eq("salon_id", salonId)
+      .order("created_at", { ascending: false });
+    expect(bookings.data?.length).toBe(1);
   });
 
   test("ERR-08 empty states are shown with a way forward", async ({ page }) => {

@@ -1,6 +1,25 @@
 import { expect, test } from "@playwright/test";
-import { createConfirmedUser, publicClient } from "./support/supabase";
+import {
+  adminClient,
+  assignStaffToService,
+  createConfirmedUser,
+  createSalonAs,
+  createServiceForSalon,
+  createStaffForSalon,
+  publicClient,
+} from "./support/supabase";
 import { LOCALES, M, signInViaUi } from "./support/ui";
+
+async function bookableSalon() {
+  const owner = await createConfirmedUser({ accountType: "business" });
+  const salonId = await createSalonAs(owner, `Salon Bookable ${Date.now().toString(36)}`);
+  const admin = adminClient();
+  await admin.from("salons").update({ status: "published" }).eq("id", salonId);
+  const serviceId = await createServiceForSalon(salonId, { name: "Coupe E2E" });
+  const staffId = await createStaffForSalon(salonId, { name: "Amal E2E" });
+  await assignStaffToService(salonId, staffId, serviceId);
+  return { owner, salonId, serviceId, staffId };
+}
 
 test.describe("Marketplace search", { tag: "@db" }, () => {
   test("MKT-02 search by city filters results to that city", async ({ page }) => {
@@ -59,16 +78,25 @@ test.describe("Marketplace search", { tag: "@db" }, () => {
   });
 
   test("MKT-06 view services with price and duration on the salon page", async ({ page }) => {
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
-    await expect(page.getByTestId("salon-card")).toHaveCount(0);
+    const { salonId } = await bookableSalon();
+    const admin = adminClient();
+    const { data } = await admin.from("salons").select("slug").eq("id", salonId).single();
+    const slug = data?.slug;
+    if (!slug) throw new Error("no slug");
+
+    await page.goto(`/fr/s/${slug}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByTestId("services")).toBeVisible();
   });
 
   test("MKT-07 view staff on the salon page", async ({ page }) => {
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
+    const { salonId } = await bookableSalon();
+    const admin = adminClient();
+    const { data } = await admin.from("salons").select("slug").eq("id", salonId).single();
+    const slug = data?.slug;
+    if (!slug) throw new Error("no slug");
+
+    await page.goto(`/fr/s/${slug}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByTestId("team")).toBeVisible();
   });
@@ -77,24 +105,34 @@ test.describe("Marketplace search", { tag: "@db" }, () => {
     const customer = await createConfirmedUser({ accountType: "customer" });
     await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
 
-    await page.goto("/fr/salons");
-    await expect(page.getByTestId("results")).toBeVisible();
-    const firstCard = page.getByTestId("salon-card").first();
-    await firstCard.getByTestId("favorite-toggle").click();
-    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "true");
+    const { salonId } = await bookableSalon();
+    const admin = adminClient();
+    const { data } = await admin.from("salons").select("slug").eq("id", salonId).single();
+    const slug = data?.slug;
+    if (!slug) throw new Error("no slug");
+
+    await page.goto(`/fr/s/${slug}`);
+    await expect(page.getByTestId("favorite-toggle")).toBeVisible();
+    await page.getByTestId("favorite-toggle").click();
+    await expect(page.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "true");
   });
 
   test("MKT-09 remove a favorite salon", async ({ page }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
     await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
 
-    await page.goto("/fr/salons");
-    await expect(page.getByTestId("results")).toBeVisible();
-    const firstCard = page.getByTestId("salon-card").first();
-    await firstCard.getByTestId("favorite-toggle").click();
-    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "true");
-    await firstCard.getByTestId("favorite-toggle").click();
-    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "false");
+    const { salonId } = await bookableSalon();
+    const admin = adminClient();
+    const { data } = await admin.from("salons").select("slug").eq("id", salonId).single();
+    const slug = data?.slug;
+    if (!slug) throw new Error("no slug");
+
+    await page.goto(`/fr/s/${slug}`);
+    await expect(page.getByTestId("favorite-toggle")).toBeVisible();
+    await page.getByTestId("favorite-toggle").click();
+    await expect(page.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("favorite-toggle").click();
+    await expect(page.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "false");
   });
 
   test("MKT-10 load more results (pagination)", async ({ page }) => {
