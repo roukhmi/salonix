@@ -52,7 +52,7 @@ test.describe("Marketplace search", { tag: "@db" }, () => {
     await expect(page.getByTestId("results")).toBeVisible();
     const firstCard = page.getByTestId("salon-card").first();
     await expect(firstCard).toBeVisible();
-    const name = await firstCard.getByRole("heading", { level: 3 }).textContent() ?? "";
+    const name = (await firstCard.getByRole("heading", { level: 3 }).textContent()) ?? "";
     await firstCard.getByRole("link", { name }).click();
     await expect(page).toHaveURL(/\/fr\/s\//);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(name ?? "");
@@ -81,10 +81,7 @@ test.describe("Marketplace search", { tag: "@db" }, () => {
     await expect(page.getByTestId("results")).toBeVisible();
     const firstCard = page.getByTestId("salon-card").first();
     await firstCard.getByTestId("favorite-toggle").click();
-    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "true");
   });
 
   test("MKT-09 remove a favorite salon", async ({ page }) => {
@@ -95,15 +92,9 @@ test.describe("Marketplace search", { tag: "@db" }, () => {
     await expect(page.getByTestId("results")).toBeVisible();
     const firstCard = page.getByTestId("salon-card").first();
     await firstCard.getByTestId("favorite-toggle").click();
-    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "true");
     await firstCard.getByTestId("favorite-toggle").click();
-    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    await expect(firstCard.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "false");
   });
 
   test("MKT-10 load more results (pagination)", async ({ page }) => {
@@ -119,7 +110,9 @@ test.describe("Marketplace search", { tag: "@db" }, () => {
   test("MKT-11 empty search results show the empty state", async ({ page }) => {
     await page.goto("/fr/salons?q=zzz-no-such-salon");
     await expect(page.getByTestId("results-empty")).toBeVisible();
-    await expect(page.getByRole("heading", { level: 3, name: M.fr.search.emptyTitle })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 3, name: M.fr.search.emptyTitle }),
+    ).toBeVisible();
   });
 
   test("MKT-12 invalid filters are ignored and shown as invalid", async ({ page }) => {
@@ -134,9 +127,7 @@ test.describe("Marketplace — all locales", () => {
       const response = await page.goto(`/${locale}/salons`);
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        M[locale].search.title,
-      );
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(M[locale].search.title);
       await expect(page.getByRole("search")).toHaveCount(1);
     });
   }

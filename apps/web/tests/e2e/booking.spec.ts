@@ -37,9 +37,7 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("book-cta").click();
 
     await expect(page.getByTestId("step-services")).toBeVisible();
-    const firstService = page
-      .getByRole("checkbox", { name: /./ })
-      .first();
+    const firstService = page.getByRole("checkbox", { name: /./ }).first();
     await expect(firstService).toBeVisible();
     await firstService.check();
     await page.getByTestId("step-next").click();
@@ -149,7 +147,9 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
 
     await page.getByTestId("confirm-booking").click();
     await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "confirmed");
-    await expect(page.getByRole("heading", { level: 2, name: M.fr.booking.done.confirmedTitle })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: M.fr.booking.done.confirmedTitle }),
+    ).toBeVisible();
   });
 
   test("BKA-07 booking row exists in the database", async ({ page }) => {

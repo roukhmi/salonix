@@ -28,7 +28,9 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
     await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "pending");
-    await expect(page.getByRole("heading", { level: 2, name: M.fr.booking.done.pendingTitle })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: M.fr.booking.done.pendingTitle }),
+    ).toBeVisible();
   });
 
   test("BKM-02 salon owner sees the pending request in the dashboard calendar", async ({
@@ -61,7 +63,9 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
     await page.goto(`/fr/dashboard/${salonId}`);
     await expect(page.getByTestId("calendar")).toBeVisible();
-    await expect(page.getByTestId("calendar")).toContainText(M.fr.dashboard.workspace.bookingStatuses.pending);
+    await expect(page.getByTestId("calendar")).toContainText(
+      M.fr.dashboard.workspace.bookingStatuses.pending,
+    );
   });
 
   test("BKM-03 salon owner approves a pending request → confirmed", async ({ page }) => {
@@ -133,10 +137,17 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     await appointment
       .getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.rejected })
       .click();
-    await page.getByLabel(
-      M.fr.dashboard.workspace.reasonFor.replace("{action}", M.fr.dashboard.workspace.bookingActions.rejected),
-    ).fill("Not available");
-    await page.getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.rejected }).click();
+    await page
+      .getByLabel(
+        M.fr.dashboard.workspace.reasonFor.replace(
+          "{action}",
+          M.fr.dashboard.workspace.bookingActions.rejected,
+        ),
+      )
+      .fill("Not available");
+    await page
+      .getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.rejected })
+      .click();
     await expect(appointment).toContainText(M.fr.dashboard.workspace.bookingStatuses.rejected);
   });
 

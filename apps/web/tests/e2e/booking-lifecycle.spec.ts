@@ -76,10 +76,12 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
     await appointment
       .getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.cancelled })
       .click();
-    await page.getByLabel(M.fr.dashboard.workspace.reasonFor.replace("{action}", "Annuler")).fill(
-      "Test cancellation",
-    );
-    await page.getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.cancelled }).click();
+    await page
+      .getByLabel(M.fr.dashboard.workspace.reasonFor.replace("{action}", "Annuler"))
+      .fill("Test cancellation");
+    await page
+      .getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.cancelled })
+      .click();
     await expect(appointment).toContainText(M.fr.dashboard.workspace.bookingStatuses.cancelled);
   });
 
