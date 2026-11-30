@@ -1,33 +1,55 @@
-import { expect, test } from "@playwright/test";
-import { adminClient, createConfirmedUser, createSalonAs } from "./support/supabase";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  adminClient,
+  assignStaffToService,
+  createConfirmedUser,
+  createSalonAs,
+  createServiceForSalon,
+  createStaffForSalon,
+  type TestUser,
+} from "./support/supabase";
 import { M, signInViaUi } from "./support/ui";
+
+async function bookableManualSalon() {
+  const owner = await createConfirmedUser({ accountType: "business" });
+  const salonId = await createSalonAs(owner, `Salon Manual ${Date.now().toString(36)}`);
+  const admin = adminClient();
+  await admin
+    .from("salons")
+    .update({ booking_mode: "manual", status: "published" })
+    .eq("id", salonId);
+  const serviceId = await createServiceForSalon(salonId, { name: "Coupe E2E" });
+  const staffId = await createStaffForSalon(salonId, { name: "Amal E2E" });
+  await assignStaffToService(salonId, staffId, serviceId);
+  return { owner, salonId };
+}
+
+async function requestBooking(page: Page, customer: TestUser, salonId: string) {
+  const admin = adminClient();
+  const { data } = await admin.from("salons").select("slug").eq("id", salonId).single();
+  const slug = data?.slug;
+  if (!slug) throw new Error("no slug");
+
+  await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+  await page.goto(`/fr/s/${slug}`);
+  await page.getByTestId("book-cta").click();
+  await page.getByRole("checkbox", { name: /./ }).first().check();
+  await page.getByTestId("step-next").click();
+  await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
+  await page.getByTestId("step-next").click();
+  await page.getByTestId("date-option").first().click();
+  await page.getByTestId("time-option").first().click();
+  await page.getByTestId("step-next").click();
+  await page.getByTestId("confirm-booking").click();
+  await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "pending");
+}
 
 test.describe("Manual booking (customer request → salon approval)", { tag: "@db" }, () => {
   test("BKM-01 customer requests a booking → status pending", async ({ page }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
-    const owner = await createConfirmedUser({ accountType: "business" });
-    const salonId = await createSalonAs(owner, `Salon Manual ${Date.now().toString(36)}`);
+    const { salonId } = await bookableManualSalon();
 
-    const admin = adminClient();
-    await admin
-      .from("salons")
-      .update({ booking_mode: "manual", status: "published" })
-      .eq("id", salonId);
-
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
-
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
-    await page.getByTestId("book-cta").click();
-    await page.getByRole("checkbox", { name: /./ }).first().check();
-    await page.getByTestId("step-next").click();
-    await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("confirm-booking").click();
-    await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "pending");
+    await requestBooking(page, customer, salonId);
     await expect(
       page.getByRole("heading", { level: 2, name: M.fr.booking.done.pendingTitle }),
     ).toBeVisible();
@@ -37,27 +59,9 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     page,
   }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
-    const owner = await createConfirmedUser({ accountType: "business" });
-    const salonId = await createSalonAs(owner, `Salon OwnerSees ${Date.now().toString(36)}`);
+    const { owner, salonId } = await bookableManualSalon();
 
-    const admin = adminClient();
-    await admin
-      .from("salons")
-      .update({ booking_mode: "manual", status: "published" })
-      .eq("id", salonId);
-
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
-    await page.getByTestId("book-cta").click();
-    await page.getByRole("checkbox", { name: /./ }).first().check();
-    await page.getByTestId("step-next").click();
-    await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("confirm-booking").click();
+    await requestBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
     await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
@@ -70,27 +74,9 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
 
   test("BKM-03 salon owner approves a pending request → confirmed", async ({ page }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
-    const owner = await createConfirmedUser({ accountType: "business" });
-    const salonId = await createSalonAs(owner, `Salon Approve ${Date.now().toString(36)}`);
+    const { owner, salonId } = await bookableManualSalon();
 
-    const admin = adminClient();
-    await admin
-      .from("salons")
-      .update({ booking_mode: "manual", status: "published" })
-      .eq("id", salonId);
-
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
-    await page.getByTestId("book-cta").click();
-    await page.getByRole("checkbox", { name: /./ }).first().check();
-    await page.getByTestId("step-next").click();
-    await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("confirm-booking").click();
+    await requestBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
     await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
@@ -106,27 +92,9 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
 
   test("BKM-04 salon owner rejects a pending request → rejected", async ({ page }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
-    const owner = await createConfirmedUser({ accountType: "business" });
-    const salonId = await createSalonAs(owner, `Salon Reject ${Date.now().toString(36)}`);
+    const { owner, salonId } = await bookableManualSalon();
 
-    const admin = adminClient();
-    await admin
-      .from("salons")
-      .update({ booking_mode: "manual", status: "published" })
-      .eq("id", salonId);
-
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
-    await page.getByTestId("book-cta").click();
-    await page.getByRole("checkbox", { name: /./ }).first().check();
-    await page.getByTestId("step-next").click();
-    await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("confirm-booking").click();
+    await requestBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
     await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
@@ -166,10 +134,17 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
       .update({ booking_mode: "manual", status: "published" })
       .eq("id", salonId);
 
-    // Customer makes a pending request.
+    const serviceId = await createServiceForSalon(salonId, { name: "Coupe E2E" });
+    const staffId = await createStaffForSalon(salonId, { name: "Amal E2E" });
+    await assignStaffToService(salonId, staffId, serviceId);
+
+    const admin2 = adminClient();
+    const { data } = await admin2.from("salons").select("slug").eq("id", salonId).single();
+    const slug = data?.slug;
+    if (!slug) throw new Error("no slug");
+
     await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
+    await page.goto(`/fr/s/${slug}`);
     await page.getByTestId("book-cta").click();
     await page.getByRole("checkbox", { name: /./ }).first().check();
     await page.getByTestId("step-next").click();
@@ -180,7 +155,6 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
 
-    // Another customer cannot see or act on this booking.
     const otherContext = await browser.newContext();
     const otherPage = await otherContext.newPage();
     await signInViaUi(otherPage, "fr", otherCustomer.email, "Salonix-e2e-2026!");

@@ -1,33 +1,55 @@
-import { expect, test } from "@playwright/test";
-import { adminClient, createConfirmedUser, createSalonAs } from "./support/supabase";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  adminClient,
+  assignStaffToService,
+  createConfirmedUser,
+  createSalonAs,
+  createServiceForSalon,
+  createStaffForSalon,
+  type TestUser,
+} from "./support/supabase";
 import { M, signInViaUi } from "./support/ui";
+
+async function bookableAutomaticSalon() {
+  const owner = await createConfirmedUser({ accountType: "business" });
+  const salonId = await createSalonAs(owner, `Salon Lifecycle ${Date.now().toString(36)}`);
+  const admin = adminClient();
+  await admin
+    .from("salons")
+    .update({ booking_mode: "automatic", status: "published" })
+    .eq("id", salonId);
+  const serviceId = await createServiceForSalon(salonId, { name: "Coupe E2E" });
+  const staffId = await createStaffForSalon(salonId, { name: "Amal E2E" });
+  await assignStaffToService(salonId, staffId, serviceId);
+  return { owner, salonId };
+}
+
+async function makeBooking(page: Page, customer: TestUser, salonId: string) {
+  const admin = adminClient();
+  const { data } = await admin.from("salons").select("slug").eq("id", salonId).single();
+  const slug = data?.slug;
+  if (!slug) throw new Error("no slug");
+
+  await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+  await page.goto(`/fr/s/${slug}`);
+  await page.getByTestId("book-cta").click();
+  await page.getByRole("checkbox", { name: /./ }).first().check();
+  await page.getByTestId("step-next").click();
+  await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
+  await page.getByTestId("step-next").click();
+  await page.getByTestId("date-option").first().click();
+  await page.getByTestId("time-option").first().click();
+  await page.getByTestId("step-next").click();
+  await page.getByTestId("confirm-booking").click();
+  await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "confirmed");
+}
 
 test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
   test("BKL-01 customer cancels a confirmed booking before the cutoff", async ({ page }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
-    const owner = await createConfirmedUser({ accountType: "business" });
-    const salonId = await createSalonAs(owner, `Salon Cancel ${Date.now().toString(36)}`);
+    const { salonId } = await bookableAutomaticSalon();
 
-    const admin = adminClient();
-    await admin
-      .from("salons")
-      .update({ booking_mode: "automatic", status: "published" })
-      .eq("id", salonId);
-
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
-
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
-    await page.getByTestId("book-cta").click();
-    await page.getByRole("checkbox", { name: /./ }).first().check();
-    await page.getByTestId("step-next").click();
-    await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("confirm-booking").click();
-    await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "confirmed");
+    await makeBooking(page, customer, salonId);
 
     await page.getByRole("link", { name: M.fr.booking.done.myBookings }).click();
     await expect(page.getByTestId("booking-list")).toBeVisible();
@@ -40,27 +62,9 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
     page,
   }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
-    const owner = await createConfirmedUser({ accountType: "business" });
-    const salonId = await createSalonAs(owner, `Salon OwnerCancel ${Date.now().toString(36)}`);
+    const { owner, salonId } = await bookableAutomaticSalon();
 
-    const admin = adminClient();
-    await admin
-      .from("salons")
-      .update({ booking_mode: "automatic", status: "published" })
-      .eq("id", salonId);
-
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
-    await page.getByTestId("book-cta").click();
-    await page.getByRole("checkbox", { name: /./ }).first().check();
-    await page.getByTestId("step-next").click();
-    await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("confirm-booking").click();
+    await makeBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
     await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
@@ -87,27 +91,9 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
 
   test("BKL-04 salon owner marks a booking as completed", async ({ page }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
-    const owner = await createConfirmedUser({ accountType: "business" });
-    const salonId = await createSalonAs(owner, `Salon Complete ${Date.now().toString(36)}`);
+    const { owner, salonId } = await bookableAutomaticSalon();
 
-    const admin = adminClient();
-    await admin
-      .from("salons")
-      .update({ booking_mode: "automatic", status: "published" })
-      .eq("id", salonId);
-
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
-    await page.getByTestId("book-cta").click();
-    await page.getByRole("checkbox", { name: /./ }).first().check();
-    await page.getByTestId("step-next").click();
-    await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("confirm-booking").click();
+    await makeBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
     await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
@@ -123,27 +109,9 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
 
   test("BKL-05 salon owner marks a booking as no-show", async ({ page }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
-    const owner = await createConfirmedUser({ accountType: "business" });
-    const salonId = await createSalonAs(owner, `Salon NoShow ${Date.now().toString(36)}`);
+    const { owner, salonId } = await bookableAutomaticSalon();
 
-    const admin = adminClient();
-    await admin
-      .from("salons")
-      .update({ booking_mode: "automatic", status: "published" })
-      .eq("id", salonId);
-
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
-    await page.getByTestId("book-cta").click();
-    await page.getByRole("checkbox", { name: /./ }).first().check();
-    await page.getByTestId("step-next").click();
-    await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("confirm-booking").click();
+    await makeBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
     await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
@@ -159,27 +127,9 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
 
   test("BKL-07 the booking history shows each state transition", async ({ page }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
-    const owner = await createConfirmedUser({ accountType: "business" });
-    const salonId = await createSalonAs(owner, `Salon History ${Date.now().toString(36)}`);
+    const { owner, salonId } = await bookableAutomaticSalon();
 
-    const admin = adminClient();
-    await admin
-      .from("salons")
-      .update({ booking_mode: "automatic", status: "published" })
-      .eq("id", salonId);
-
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
-    await page.goto("/fr/salons");
-    await page.getByTestId("salon-card").first().getByRole("link").first().click();
-    await page.getByTestId("book-cta").click();
-    await page.getByRole("checkbox", { name: /./ }).first().check();
-    await page.getByTestId("step-next").click();
-    await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
-    await page.getByTestId("step-next").click();
-    await page.getByTestId("confirm-booking").click();
+    await makeBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
     await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
