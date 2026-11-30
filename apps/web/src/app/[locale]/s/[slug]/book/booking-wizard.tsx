@@ -800,7 +800,7 @@ export function BookingWizard({
                   <p className="text-sm text-muted-foreground">
                     {salon.cancellationCutoffMinutes > 0
                       ? t("cancellationPolicy", {
-                          hours: formatNumber(
+                          minutes: formatNumber(
                             Math.max(1, Math.round(salon.cancellationCutoffMinutes / 60)),
                             locale,
                           ),

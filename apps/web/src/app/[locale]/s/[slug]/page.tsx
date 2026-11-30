@@ -279,7 +279,7 @@ export default async function SalonPageRoute({ params }: PageProps<"/[locale]/s/
                 <p className="mt-2 text-sm text-muted-foreground">
                   {salon.cancellation_cutoff_minutes > 0
                     ? t("cancellationPolicy", {
-                        hours: formatNumber(
+                        minutes: formatNumber(
                           Math.max(1, Math.round(salon.cancellation_cutoff_minutes / 60)),
                           locale,
                         ),
