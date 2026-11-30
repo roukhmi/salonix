@@ -4,6 +4,7 @@ import {
   assignStaffToService,
   createConfirmedUser,
   createSalonAs,
+  createSalonHours,
   createServiceForSalon,
   createStaffForSalon,
 } from "./support/supabase";
@@ -20,6 +21,7 @@ async function bookableAutomaticSalon() {
   const serviceId = await createServiceForSalon(salonId, { name: "Coupe E2E" });
   const staffId = await createStaffForSalon(salonId, { name: "Amal E2E" });
   await assignStaffToService(salonId, staffId, serviceId);
+  await createSalonHours(salonId);
   return { owner, salonId };
 }
 

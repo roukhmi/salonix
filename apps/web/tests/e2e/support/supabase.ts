@@ -211,3 +211,19 @@ export async function assignStaffToService(salonId: string, staffId: string, ser
   });
   if (error) throw new Error(`assign staff to service failed: ${error.message}`);
 }
+
+/** Sets salon opening hours (08:00-20:00, every weekday) so availability slots exist (service role). */
+export async function createSalonHours(salonId: string) {
+  const admin = adminClient();
+  const rows = [];
+  for (let weekday = 1; weekday <= 7; weekday += 1) {
+    rows.push({
+      salon_id: salonId,
+      weekday,
+      opens_at: "08:00:00",
+      closes_at: "20:00:00",
+    });
+  }
+  const { error } = await admin.from("salon_hours").insert(rows);
+  if (error) throw new Error(`create salon hours failed: ${error.message}`);
+}

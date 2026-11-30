@@ -30,11 +30,12 @@ test.describe("Errors & recovery", () => {
       .eq("id", salonId);
 
     // Create service and staff so book-cta renders.
-    const { createServiceForSalon, createStaffForSalon, assignStaffToService } =
+    const { createServiceForSalon, createStaffForSalon, assignStaffToService, createSalonHours } =
       await import("./support/supabase");
     const serviceId = await createServiceForSalon(salonId, { name: "Coupe E2E" });
     const staffId = await createStaffForSalon(salonId, { name: "Amal E2E" });
     await assignStaffToService(salonId, staffId, serviceId);
+    await createSalonHours(salonId);
 
     const { data } = await admin.from("salons").select("slug").eq("id", salonId).single();
     const slug = data?.slug;
