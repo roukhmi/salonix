@@ -45,9 +45,7 @@ test.describe("Media & privacy", { tag: "@db" }, () => {
     };
     await settings.locator('input[name="file"]').first().setInputFiles(txt);
     await settings.getByRole("button", { name: M.fr.dashboard.workspace.upload }).first().click();
-    await expect(page.getByRole("status")).toContainText(
-      M.fr.dashboard.workspace.notices.error,
-    );
+    await expect(page.getByRole("status")).toContainText(M.fr.dashboard.workspace.notices.error);
   });
 
   test("MED-03 oversized image is rejected", async ({ page }) => {
@@ -68,8 +66,6 @@ test.describe("Media & privacy", { tag: "@db" }, () => {
     };
     await settings.locator('input[name="file"]').first().setInputFiles(big);
     await settings.getByRole("button", { name: M.fr.dashboard.workspace.upload }).first().click();
-    await expect(page.getByRole("status")).toContainText(
-      M.fr.dashboard.workspace.notices.error,
-    );
+    await expect(page.getByRole("status")).toContainText(M.fr.dashboard.workspace.notices.error);
   });
 });
