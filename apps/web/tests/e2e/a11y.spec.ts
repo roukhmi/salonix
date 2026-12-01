@@ -136,6 +136,9 @@ test.describe("Accessibility", () => {
         await page.keyboard.press("Tab");
         const { visible, tag } = await focusIndicator(page);
         if (tag === "body" || seen.has(tag)) continue;
+        // Netlify injects its own badge iframe (#nl-badge-frame) on hosted sites; it is not
+        // part of Salonix and its focus style is outside our control.
+        if (tag.startsWith("IFRAME#nl-")) continue;
         seen.add(tag);
         expect(visible, `${pagePath}: focus not visible on ${tag}`).toBe(true);
       }
