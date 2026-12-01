@@ -26,7 +26,7 @@ export function StatusView({
       <div className="relative flex items-center justify-center" aria-hidden="true">
         <Khatam className="size-20 text-primary-soft" />
         {code ? (
-          <span className="absolute font-[family-name:var(--font-fraunces)] text-xl font-semibold text-primary">
+          <span className="absolute font-[family-name:var(--font-cormorant)] text-xl font-semibold text-primary">
             {code}
           </span>
         ) : null}

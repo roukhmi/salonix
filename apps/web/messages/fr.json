@@ -9,7 +9,8 @@
     "tagline": "Salons de coiffure et de beauté partout au Maroc",
     "copyright": "© {year} Salonix",
     "loading": "Chargement…",
-    "optional": "facultatif"
+    "optional": "facultatif",
+    "brandTagline": "Beauté au Maroc"
   },
   "nav": {
     "mainLabel": "Navigation principale",

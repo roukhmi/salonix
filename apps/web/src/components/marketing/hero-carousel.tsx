@@ -118,7 +118,7 @@ export function HeroCarousel({
           </div>
         ))}
         {/* Legibility wash from the reading start */}
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-transparent rtl:bg-gradient-to-l" />
+        <div className="absolute inset-0 bg-background/80 lg:bg-transparent lg:bg-gradient-to-r lg:from-background lg:from-30% lg:via-background/75 lg:via-55% lg:to-transparent lg:to-80% lg:rtl:bg-gradient-to-l" />
       </div>
 
       <div className="relative container-page w-full py-16 lg:py-24">{children}</div>

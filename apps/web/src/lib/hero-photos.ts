@@ -1,13 +1,18 @@
 import type { HeroSlide } from "@/components/marketing/hero-carousel";
 
 /**
- * Home hero slides (decorative backgrounds behind the headline). To use photos, add licensed
- * files to apps/web/public/hero/ (your own with the salon's permission, or Unsplash / Pexels
- * licence; never photos copied from other websites) and set `src`, e.g. "/hero/salon-1.webp".
- * Slides without a photo show Salonix brand art in the given colour mood.
+ * Home hero slides (decorative backgrounds behind the headline), from apps/web/public/hero/.
+ * Only licensed photos: your own with the salon's permission, or the free Unsplash / Pexels
+ * licence; never photos copied from other websites. Credits: docs/design/photo-credits.md.
+ * A slide with `src: null` shows Salonix brand art in its colour mood.
  */
 export const HERO_SLIDES: ReadonlyArray<Pick<HeroSlide, "src" | "tone">> = [
-  { src: null, tone: "rose" },
-  { src: null, tone: "saffron" },
-  { src: null, tone: "ink" },
+  // Guilherme Petri, Unsplash (PtOfbGkU3uI): rose salon chairs, white counter and mirror.
+  { src: "/hero/salon-rose-chairs.jpg", tone: "rose" },
+  // Adam Winger, Unsplash (FkAZqQJTbXM): stylist blow-drying a client's hair.
+  { src: "/hero/stylist-blow-dry.jpg", tone: "saffron" },
+  // Waves Barbershop, Unsplash (qIRQSs-ziyc): warm-lit barbershop with barber chairs.
+  { src: "/hero/barbershop-warm.jpg", tone: "ink" },
+  // Waves Barbershop, Unsplash (QmH_pfIuojQ): sunlit row of barber chairs and wooden mirrors.
+  { src: "/hero/barbershop-sunlit.jpg", tone: "saffron" },
 ];

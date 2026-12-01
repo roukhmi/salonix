@@ -64,7 +64,7 @@
   --app-font-sans:
     var(--font-figtree), var(--font-plex-arabic), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   --app-font-display:
-    var(--font-fraunces), var(--font-messiri), ui-serif, Georgia, "Times New Roman", serif;
+    var(--font-cormorant), var(--font-messiri), ui-serif, Georgia, "Times New Roman", serif;
   --heading-tracking: -0.015em;
   --eyebrow-tracking: 0.14em;
   --eyebrow-transform: uppercase;
@@ -158,7 +158,7 @@
   --app-font-sans:
     var(--font-plex-arabic), var(--font-figtree), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   --app-font-display:
-    var(--font-messiri), var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
+    var(--font-messiri), var(--font-cormorant), ui-serif, Georgia, "Times New Roman", serif;
   --heading-tracking: 0;
   --eyebrow-tracking: 0;
   --eyebrow-transform: none;

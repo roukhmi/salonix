@@ -49,7 +49,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </p>
           <h1
             id="hero-title"
-            className="mt-5 text-[clamp(2.75rem,1.4rem+5vw,5.5rem)] leading-[var(--display-leading)] font-medium tracking-tight text-balance text-foreground motion-safe:animate-rise motion-safe:[animation-delay:80ms]"
+            className="mt-5 text-[clamp(2.5rem,1.3rem+4.2vw,4.75rem)] leading-[var(--display-leading)] font-medium tracking-tight text-balance text-foreground motion-safe:animate-rise motion-safe:[animation-delay:80ms]"
           >
             {t("hero.title")}
           </h1>
