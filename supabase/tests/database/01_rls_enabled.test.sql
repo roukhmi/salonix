@@ -30,7 +30,9 @@ select tables_are(
     -- Phase 3
     'reviews', 'favorites',
     -- Phase 5
-    'push_tokens'
+    'push_tokens',
+    -- Phase 6
+    'content_reports'
   ],
   'DB-SCH-01 public contains exactly the tables with their RLS, grants and tests'
 );

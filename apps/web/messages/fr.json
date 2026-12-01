@@ -435,7 +435,9 @@
     "INVALID_COMMENT": "Votre commentaire est trop long (1000 caractères maximum).",
     "REVIEW_NOT_ALLOWED": "Vous pouvez laisser un avis dans les 90 jours qui suivent un rendez-vous terminé.",
     "ALREADY_REVIEWED": "Vous avez déjà laissé un avis pour ce rendez-vous.",
-    "UNKNOWN": "Une erreur est survenue. Réessayez dans un instant."
+    "UNKNOWN": "Une erreur est survenue. Réessayez dans un instant.",
+    "ALREADY_REPORTED": "Vous avez déjà signalé ce contenu ; votre signalement est en cours d’examen.",
+    "CANNOT_CHANGE_OWN_ROLE": "Vous ne pouvez pas modifier votre propre rôle."
   },
   "marketplace": {
     "duration": {

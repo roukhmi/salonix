@@ -38,7 +38,9 @@ select set_eq(
       'profiles', 'platform_roles', 'salons', 'audit_logs',
       -- Phase 2
       'bookings', 'booking_services', 'booking_events', 'booking_status_transitions',
-      'client_salon_profiles', 'notifications', 'portfolio_consents'
+      'client_salon_profiles', 'notifications', 'portfolio_consents',
+      -- Phase 6
+      'content_reports'
     ]) as t
     union all
     select t, 'authenticated', p
@@ -243,8 +245,18 @@ select set_eq(
       ('public.revoke_portfolio_consent(uuid)'::regprocedure::text, 'authenticated'),
       ('public.get_salon_calendar(uuid, timestamptz, timestamptz, integer, integer)'::regprocedure::text, 'authenticated'),
       ('public.get_salon_clients(uuid, text, integer, integer)'::regprocedure::text, 'authenticated'),
-      ('public.get_salon_stats(uuid, date, date)'::regprocedure::text, 'authenticated')
-  $$,
+      ('public.get_salon_stats(uuid, date, date)'::regprocedure::text, 'authenticated'),
+      -- Phase 6 (phase-6-contracts.md)
+      ('private.is_platform_staff()'::regprocedure::text, 'authenticated'),
+      ('public.report_content(public.report_target, uuid, text, text)'::regprocedure::text, 'authenticated'),
+      ('public.resolve_report(uuid, public.report_status, text)'::regprocedure::text, 'authenticated'),
+      ('public.moderate_review(uuid, public.review_status, text)'::regprocedure::text, 'authenticated'),
+      ('public.admin_set_salon_suspended(uuid, boolean, text)'::regprocedure::text, 'authenticated'),
+      ('public.admin_set_salon_verified(uuid, boolean)'::regprocedure::text, 'authenticated'),
+      ('public.admin_set_platform_role(uuid, public.platform_role)'::regprocedure::text, 'authenticated'),
+      ('public.admin_list_users(text, integer, integer)'::regprocedure::text, 'authenticated'),
+      ('public.admin_platform_stats()'::regprocedure::text, 'authenticated')
+  $,
   'DB-SCH-02 anon/authenticated can execute exactly the RPCs and RLS helpers of the matrix'
 );
 
@@ -374,8 +386,17 @@ select set_eq(
       ('public.get_salon_clients(uuid, text, integer, integer)'::regprocedure::text),
       ('public.get_salon_stats(uuid, date, date)'::regprocedure::text),
       ('public.claim_portfolio_media_cleanup(integer)'::regprocedure::text),
-      ('public.complete_portfolio_media_cleanup(bigint, boolean)'::regprocedure::text)
-  $$,
+      ('public.complete_portfolio_media_cleanup(bigint, boolean)'::regprocedure::text),
+      -- Phase 6
+      ('public.report_content(public.report_target, uuid, text, text)'::regprocedure::text),
+      ('public.resolve_report(uuid, public.report_status, text)'::regprocedure::text),
+      ('public.moderate_review(uuid, public.review_status, text)'::regprocedure::text),
+      ('public.admin_set_salon_suspended(uuid, boolean, text)'::regprocedure::text),
+      ('public.admin_set_salon_verified(uuid, boolean)'::regprocedure::text),
+      ('public.admin_set_platform_role(uuid, public.platform_role)'::regprocedure::text),
+      ('public.admin_list_users(text, integer, integer)'::regprocedure::text),
+      ('public.admin_platform_stats()'::regprocedure::text)
+  $,
   'DB-SCH-02 service_role can execute exactly the public RPCs (nothing in private)'
 );
 
