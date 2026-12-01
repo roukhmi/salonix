@@ -497,7 +497,12 @@
       "audience": "audience",
       "q": "query",
       "page": "page"
-    }
+    },
+    "resultsTitleCity": "Salons in {city}",
+    "activeFilters": "Applied filters",
+    "removeFilter": "Remove filter: {filter}",
+    "chipQuery": "“{q}”",
+    "closeFilters": "Close filters"
   },
   "favorites": {
     "button": "Favorite",

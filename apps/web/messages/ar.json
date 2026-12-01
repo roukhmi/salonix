@@ -497,7 +497,12 @@
       "audience": "الفئة المستهدفة",
       "q": "البحث",
       "page": "الصفحة"
-    }
+    },
+    "resultsTitleCity": "صالونات في {city}",
+    "activeFilters": "الفلاتر المطبقة",
+    "removeFilter": "إزالة الفلتر: {filter}",
+    "chipQuery": "بحث: {q}",
+    "closeFilters": "إغلاق الفلاتر"
   },
   "favorites": {
     "button": "مفضّل",
