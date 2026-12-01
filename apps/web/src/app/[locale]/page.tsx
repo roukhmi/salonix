@@ -6,7 +6,9 @@ import { Khatam } from "@/components/brand/khatam";
 import { buttonVariants } from "@/components/ui/button";
 import { pageLocale } from "@/i18n/page-locale";
 import { Link } from "@/i18n/navigation";
-import { getFeaturedCitiesByRegion, type RegionWithCities } from "@/lib/reference-data";
+import { formatNumber } from "@/lib/format";
+import { stagger } from "@/lib/motion";
+import { getCitiesByRegion, type CityLink, type HomeRegion } from "@/lib/reference-data";
 import { cn } from "@/lib/utils";
 
 const CUSTOMER_SIGN_UP = { pathname: "/sign-up", query: { type: "customer" } } as const;
@@ -15,7 +17,7 @@ const BUSINESS_SIGN_UP = { pathname: "/sign-up", query: { type: "business" } } a
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await pageLocale(params);
   const t = await getTranslations({ locale, namespace: "home" });
-  const regions = await getFeaturedCitiesByRegion(locale);
+  const regions = await getCitiesByRegion(locale);
 
   const customerPoints = [
     { key: "find", Icon: MapPin },
@@ -158,8 +160,36 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   );
 }
 
-/** Regions and featured cities from Supabase, in the active language (no links yet: Phase 3). */
-async function AcrossMorocco({ locale, regions }: { locale: Locale; regions: RegionWithCities[] }) {
+const CITY_CHIP =
+  "inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 py-1 text-sm transition-colors hover:border-primary/50 hover:bg-primary-soft hover:text-primary";
+
+function CityChips({
+  cities,
+  label,
+  testId,
+}: {
+  cities: CityLink[];
+  label: string;
+  testId: string;
+}) {
+  return (
+    <ul aria-label={label} className="flex flex-wrap gap-2">
+      {cities.map((city) => (
+        <li key={city.id} data-testid={testId}>
+          <Link href={{ pathname: "/salons", query: { city: city.slug } }} className={CITY_CHIP}>
+            {city.name}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Every region with all its cities (featured first, the others behind a disclosure), each city
+ * opening the salon search filtered on it. Data from Supabase, in the active language.
+ */
+async function AcrossMorocco({ locale, regions }: { locale: Locale; regions: HomeRegion[] }) {
   const t = await getTranslations({ locale, namespace: "home.morocco" });
   return (
     <section
@@ -176,30 +206,47 @@ async function AcrossMorocco({ locale, regions }: { locale: Locale; regions: Reg
           <p className="mt-4 text-lg text-muted-foreground">{t("lead")}</p>
         </div>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {regions.map((region) => (
+          {regions.map((region, index) => (
             <li
               key={region.id}
               data-testid="region"
-              className="rounded-2xl border border-border bg-surface p-5 shadow-soft"
+              className="animate-rise rounded-2xl border border-border bg-surface p-5 shadow-soft transition-shadow duration-300 hover:shadow-lifted"
+              style={stagger(index)}
             >
               <h3 className="flex items-center gap-2 text-lg font-semibold">
                 <Khatam className="size-4 shrink-0 text-accent" />
                 {region.name}
               </h3>
-              <ul
-                aria-label={t("citiesLabel", { region: region.name })}
-                className="mt-3 flex flex-wrap gap-2"
-              >
-                {region.cities.map((city) => (
-                  <li
-                    key={city.id}
-                    data-testid="featured-city"
-                    className="rounded-full border border-border bg-background px-3 py-1 text-sm"
-                  >
-                    {city.name}
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-3 space-y-3">
+                {region.featured.length > 0 ? (
+                  <CityChips
+                    cities={region.featured}
+                    label={t("citiesLabel", { region: region.name })}
+                    testId="featured-city"
+                  />
+                ) : null}
+                {region.others.length > 0 && region.featured.length === 0 ? (
+                  <CityChips
+                    cities={region.others}
+                    label={t("allCitiesLabel", { region: region.name })}
+                    testId="city"
+                  />
+                ) : null}
+                {region.others.length > 0 && region.featured.length > 0 ? (
+                  <details className="group">
+                    <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
+                      {t("moreCities", { count: formatNumber(region.others.length, locale) })}
+                    </summary>
+                    <div className="mt-2 animate-fade-in">
+                      <CityChips
+                        cities={region.others}
+                        label={t("allCitiesLabel", { region: region.name })}
+                        testId="city"
+                      />
+                    </div>
+                  </details>
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>

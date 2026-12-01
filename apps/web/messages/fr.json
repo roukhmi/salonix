@@ -78,8 +78,10 @@
     "morocco": {
       "eyebrow": "Partout au Maroc",
       "title": "Pensé pour les salons de chaque région",
-      "lead": "Les villes à la une dans chaque région du Royaume.",
-      "citiesLabel": "Villes à la une : {region}"
+      "lead": "Toutes les villes du Royaume, région par région.",
+      "citiesLabel": "Villes à la une : {region}",
+      "moreCities": "Autres villes ({count})",
+      "allCitiesLabel": "Villes : {region}"
     },
     "finalCta": {
       "title": "Prêt quand vous l’êtes",

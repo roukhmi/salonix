@@ -64,21 +64,35 @@ function groupCities(regions: RegionRow[], cities: CityRow[], locale: Locale): R
     .filter((region) => region.cities.length > 0);
 }
 
+export interface CityLink {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export interface HomeRegion {
+  id: string;
+  name: string;
+  /** Featured cities, shown first. */
+  featured: CityLink[];
+  /** Every other active city of the region. */
+  others: CityLink[];
+}
+
 /**
- * Regions with their featured cities for the home page. Returns null (and logs) when the
- * database cannot be reached, so the page renders without that section.
+ * Every region with all its active cities for the home page: featured cities first, the rest
+ * after, each sorted by name. Regions without any active city are dropped. Returns null (and
+ * logs) when the database cannot be reached, so the page renders without that section.
  */
-export async function getFeaturedCitiesByRegion(
-  locale: Locale,
-): Promise<RegionWithCities[] | null> {
+export async function getCitiesByRegion(locale: Locale): Promise<HomeRegion[] | null> {
   try {
     const supabase = await createClient();
     const [regions, cities] = await Promise.all([
       supabase.from("regions").select("id, code, name_ar, name_fr, name_en, sort_order"),
       supabase
         .from("cities")
-        .select("id, region_id, slug, name_ar, name_fr, name_en")
-        .eq("is_featured", true),
+        .select("id, region_id, slug, name_ar, name_fr, name_en, is_featured")
+        .eq("is_active", true),
     ]);
     if (regions.error || cities.error) {
       console.error(
@@ -87,11 +101,32 @@ export async function getFeaturedCitiesByRegion(
       );
       return null;
     }
-    return groupCities(
-      (regions.data ?? []) as RegionRow[],
-      (cities.data ?? []) as CityRow[],
-      locale,
-    );
+    const rows = (cities.data ?? []) as (CityRow & { is_featured: boolean })[];
+    const collator = new Intl.Collator(INTL_LOCALES[locale]);
+    const link = (city: CityRow): CityLink => ({
+      id: city.id,
+      name: nameIn(city, locale),
+      slug: city.slug,
+    });
+    const sortByName = (a: CityLink, b: CityLink) => collator.compare(a.name, b.name);
+    return [...((regions.data ?? []) as RegionRow[])]
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.code.localeCompare(b.code))
+      .map((region) => {
+        const inRegion = rows.filter((city) => city.region_id === region.id);
+        return {
+          id: region.id,
+          name: nameIn(region, locale),
+          featured: inRegion
+            .filter((city) => city.is_featured)
+            .map(link)
+            .sort(sortByName),
+          others: inRegion
+            .filter((city) => !city.is_featured)
+            .map(link)
+            .sort(sortByName),
+        };
+      })
+      .filter((region) => region.featured.length + region.others.length > 0);
   } catch (error) {
     console.error("[home] reference data query failed", error);
     return null;

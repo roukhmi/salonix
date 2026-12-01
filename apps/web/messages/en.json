@@ -78,8 +78,10 @@
     "morocco": {
       "eyebrow": "Across Morocco",
       "title": "Built for salons in every region",
-      "lead": "Featured cities in each region of the Kingdom.",
-      "citiesLabel": "Featured cities in {region}"
+      "lead": "Every city in the Kingdom, region by region.",
+      "citiesLabel": "Featured cities in {region}",
+      "moreCities": "Other cities ({count})",
+      "allCitiesLabel": "Cities: {region}"
     },
     "finalCta": {
       "title": "Ready when you are",

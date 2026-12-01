@@ -78,8 +78,10 @@
     "morocco": {
       "eyebrow": "في جميع أنحاء المغرب",
       "title": "مصمَّم لصالونات كل الجهات",
-      "lead": "المدن البارزة في كل جهة من جهات المملكة.",
-      "citiesLabel": "المدن البارزة في {region}"
+      "lead": "كل مدن المملكة، جهة بجهة.",
+      "citiesLabel": "المدن البارزة في {region}",
+      "moreCities": "مدن أخرى ({count})",
+      "allCitiesLabel": "المدن: {region}"
     },
     "finalCta": {
       "title": "ابدأ الآن",
