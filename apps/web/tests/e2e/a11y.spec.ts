@@ -6,6 +6,16 @@ import { INTERACTIVE, LOCALES, M, PUBLIC_PAGES, signInViaUi } from "./support/ui
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function expectNoAxeViolations(page: Page, label: string) {
+  // Entrance animations start transparent, so axe could measure text contrast mid-fade. With
+  // reduced motion (globals.css shortens every animation to ~0) the page is in its final state,
+  // exactly as users who turn animations off see it; then let two frames render.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const summary = results.violations.map(
     (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,

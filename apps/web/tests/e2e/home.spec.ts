@@ -45,7 +45,7 @@ test.describe("Marketplace home", () => {
   });
 
   test(
-    "MKT-01 the across-Morocco section lists regions and featured cities from Supabase",
+    "MKT-01 the across-Morocco section lists every region and city from Supabase",
     { tag: "@db" },
     async ({ page }) => {
       const client = publicClient();
@@ -53,20 +53,21 @@ test.describe("Marketplace home", () => {
         client.from("regions").select("id, name_ar, name_fr, name_en"),
         client
           .from("cities")
-          .select("region_id, name_ar, name_fr, name_en")
-          .eq("is_featured", true),
+          .select("region_id, slug, name_ar, name_fr, name_en, is_featured")
+          .eq("is_active", true),
       ]);
       expect(regions.error).toBeNull();
       expect(cities.error).toBeNull();
-      const featured = cities.data ?? [];
+      const active = cities.data ?? [];
+      const featured = active.filter((c) => c.is_featured);
       const regionsWithCities = (regions.data ?? []).filter((r) =>
-        featured.some((c) => c.region_id === r.id),
+        active.some((c) => c.region_id === r.id),
       );
 
       for (const locale of LOCALES) {
         await page.goto(`/${locale}`);
         const section = page.getByTestId("across-morocco");
-        if (featured.length === 0) {
+        if (active.length === 0) {
           await expect(section).toHaveCount(0);
           continue;
         }
@@ -78,8 +79,11 @@ test.describe("Marketplace home", () => {
         for (const region of regionsWithCities) {
           await expect(section.getByRole("heading", { level: 3, name: region[key] })).toBeVisible();
         }
+        // Featured cities first; every other active city is also listed (behind a disclosure).
         const chips = await section.getByTestId("featured-city").allTextContents();
         expect(chips.sort()).toEqual(featured.map((c) => c[key]).sort());
+        const all = [...chips, ...(await section.getByTestId("city").allTextContents())];
+        expect(all.sort()).toEqual(active.map((c) => c[key]).sort());
       }
     },
   );
