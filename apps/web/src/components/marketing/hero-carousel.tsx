@@ -159,7 +159,7 @@ export function HeroCarousel({
                 onClick={() => setIndex(i)}
                 aria-label={labels.slides[i]}
                 aria-current={i === index ? "true" : undefined}
-                className="flex h-11 w-10 items-center justify-center"
+                className="flex size-11 items-center justify-center"
               >
                 <span className="relative block h-0.5 w-8 overflow-hidden rounded-full bg-foreground/25">
                   {i === index ? (
