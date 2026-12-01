@@ -33,14 +33,15 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
       ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
-      <div className="relative container-page flex h-16 items-center gap-1 sm:gap-2">
+    <header className="sticky top-0 z-40 px-3 pt-3">
+      {/* Floating glass pill (design refresh): content scrolls softly underneath. */}
+      <div className="relative container-page flex h-16 items-center gap-1 rounded-full border border-border/80 bg-background/80 shadow-sm backdrop-blur-md sm:gap-2">
         <Link
           href="/"
           aria-label={t("home")}
           className="me-auto inline-flex min-h-11 items-center rounded-lg pe-2"
         >
-          <Wordmark />
+          <Wordmark tagline={false} />
         </Link>
         <DesktopNav items={items} signedIn={viewer !== null} locale={locale} />
         <LanguageSwitcher />

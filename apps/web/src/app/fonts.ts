@@ -1,19 +1,20 @@
-import { El_Messiri, Figtree, Fraunces, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Figtree, IBM_Plex_Sans_Arabic } from "next/font/google";
 
 /**
  * Self-hosted at build time by next/font (no request to Google at runtime).
- *  - Fraunces: Latin display serif with soft terminals and optical sizes — premium yet warm.
+ *  - Cormorant Garamond: Latin display serif, high contrast and light — editorial and elegant.
  *  - Figtree: Latin text face, friendly and very legible on small screens.
  *  - IBM Plex Sans Arabic: Arabic text face built for interfaces; Naskh-influenced shapes keep
  *    long text readable, and four weights (400–700) give a real hierarchy.
- *  - El Messiri: Arabic display face whose rounded calligraphic forms echo Fraunces in headings.
+ *  - El Messiri: Arabic display face whose rounded calligraphic forms pair with Cormorant in headings.
  * Arabic files are not preloaded: they are only downloaded on pages that contain Arabic text
  * (unicode-range), so French and English pages never pay for them.
  */
-const fraunces = Fraunces({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin", "latin-ext"],
-  axes: ["opsz", "SOFT"],
-  variable: "--font-fraunces",
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
   display: "swap",
 });
 
@@ -38,6 +39,6 @@ const messiri = El_Messiri({
   preload: false,
 });
 
-export const fontVariables = [fraunces, figtree, plexArabic, messiri]
+export const fontVariables = [cormorant, figtree, plexArabic, messiri]
   .map((font) => font.variable)
   .join(" ");
