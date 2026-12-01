@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { getTranslations } from "next-intl/server";
 import { resolveReportAction } from "@/actions/admin";
 import { EmptyState } from "@/components/marketplace/empty-state";
@@ -49,8 +48,7 @@ export default async function AdminReportsPage({
   const tReport = await getTranslations({ locale, namespace: "report" });
 
   const supabase = await createClient();
-  // content_reports (Phase 6) is queried untyped until the generated types include it.
-  const { data, error } = await (supabase as unknown as SupabaseClient)
+  const { data, error } = await supabase
     .from("content_reports")
     .select("id,target_type,target_id,reason,details,status,resolution_note,created_at")
     .in("status", closed ? [...CLOSED] : [...OPEN])

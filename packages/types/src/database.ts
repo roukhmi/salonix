@@ -215,6 +215,20 @@ isOneToOne: false
       referencedColumns: ["salon_id","id"]
     }
                   ]
+                },"content_reports": {
+                  Row: {
+                    "created_at": string,"details": string | null,"id": string,"reason": string,"reporter_id": string | null,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": Database["public"]['Enums']["report_status"],"target_id": string,"target_type": Database["public"]['Enums']["report_target"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details"?: string | null,"id"?: string,"reason": string,"reporter_id"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: Database["public"]['Enums']["report_status"],"target_id": string,"target_type": Database["public"]['Enums']["report_target"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: string | null,"id"?: string,"reason"?: string,"reporter_id"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: Database["public"]['Enums']["report_status"],"target_id"?: string,"target_type"?: Database["public"]['Enums']["report_target"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"favorites": {
                   Row: {
                     "created_at": string,"salon_id": string,"user_id": string
@@ -694,6 +708,105 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"admin_list_users":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string }; Returns: {
+              "account_type": Database["public"]['Enums']["account_type"],"created_at": string,"email": string,"full_name": string,"id": string,"last_sign_in_at": string,"platform_role": Database["public"]['Enums']["platform_role"]
+            }[]
+                           },
+"admin_platform_stats":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_set_platform_role":
+{ Args: { "p_role": Database["public"]['Enums']["platform_role"],"p_user_id": string }; Returns: undefined
+                           },
+"admin_set_salon_suspended":
+{ Args: { "p_reason"?: string,"p_salon_id": string,"p_suspended": boolean }; Returns: {
+              "address_line": string | null,
+"audience": Database["public"]['Enums']["salon_audience"],
+"booking_mode": Database["public"]['Enums']["booking_mode"],
+"cancellation_cutoff_minutes": number,
+"city_id": string,
+"cover_path": string | null,
+"created_at": string,
+"created_by": string | null,
+"deleted_at": string | null,
+"description": string | null,
+"email": string | null,
+"id": string,
+"is_verified": boolean,
+"latitude": number | null,
+"logo_path": string | null,
+"longitude": number | null,
+"max_advance_days": number,
+"min_lead_time_minutes": number,
+"name": string,
+"neighborhood_id": string | null,
+"pending_expiry_minutes": number,
+"phone": string | null,
+"published_at": string | null,
+"rating_avg": number | null,
+"rating_count": number,
+"search_name": string,
+"slot_interval_minutes": number,
+"slug": string,
+"status": Database["public"]['Enums']["salon_status"],
+"suspended_at": string | null,
+"suspension_reason": string | null,
+"timezone": string,
+"updated_at": string,
+"verified_at": string | null,
+"whatsapp": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "salons"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_set_salon_verified":
+{ Args: { "p_salon_id": string,"p_verified": boolean }; Returns: {
+              "address_line": string | null,
+"audience": Database["public"]['Enums']["salon_audience"],
+"booking_mode": Database["public"]['Enums']["booking_mode"],
+"cancellation_cutoff_minutes": number,
+"city_id": string,
+"cover_path": string | null,
+"created_at": string,
+"created_by": string | null,
+"deleted_at": string | null,
+"description": string | null,
+"email": string | null,
+"id": string,
+"is_verified": boolean,
+"latitude": number | null,
+"logo_path": string | null,
+"longitude": number | null,
+"max_advance_days": number,
+"min_lead_time_minutes": number,
+"name": string,
+"neighborhood_id": string | null,
+"pending_expiry_minutes": number,
+"phone": string | null,
+"published_at": string | null,
+"rating_avg": number | null,
+"rating_count": number,
+"search_name": string,
+"slot_interval_minutes": number,
+"slug": string,
+"status": Database["public"]['Enums']["salon_status"],
+"suspended_at": string | null,
+"suspension_reason": string | null,
+"timezone": string,
+"updated_at": string,
+"verified_at": string | null,
+"whatsapp": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "salons"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "claim_notification_deliveries":
 { Args: { "p_limit"?: number }; Returns: {
               "attempts": number,"channel": Database["public"]['Enums']["notification_channel"],"delivery_id": number,"notification_id": string,"payload": Json,"recipient_email": string,"recipient_locale": Database["public"]['Enums']["app_locale"],"type": Database["public"]['Enums']["notification_type"]
@@ -864,6 +977,27 @@ isOneToOne: false
               "expires_at": string,"invitation_id": string,"invited_email": string,"role": Database["public"]['Enums']["salon_member_role"]
             }[]
                            },
+"moderate_review":
+{ Args: { "p_reason"?: string,"p_review_id": string,"p_status": Database["public"]['Enums']["review_status"] }; Returns: {
+              "booking_id": string,
+"comment": string | null,
+"created_at": string,
+"customer_id": string | null,
+"id": string,
+"rating": number,
+"reviewer_name": string | null,
+"salon_id": string,
+"salon_replied_at": string | null,
+"salon_reply": string | null,
+"status": Database["public"]['Enums']["review_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "reviews"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "my_bookings":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_scope"?: string }; Returns: {
               "can_cancel": boolean,"can_review": boolean,"cancellation_reason": string,"created_at": string,"currency": string,"customer_note": string,"end_at": string,"id": string,"review_id": string,"salon_id": string,"salon_name": string,"salon_published": boolean,"salon_slug": string,"services": (string)[],"staff_display_name": string,"start_at": string,"start_local": string,"status": Database["public"]['Enums']["booking_status"],"total_price_minor": number
@@ -936,6 +1070,48 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "reviews"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"report_content":
+{ Args: { "p_details"?: string,"p_reason": string,"p_target_id": string,"p_target_type": Database["public"]['Enums']["report_target"] }; Returns: {
+              "created_at": string,
+"details": string | null,
+"id": string,
+"reason": string,
+"reporter_id": string | null,
+"resolution_note": string | null,
+"resolved_at": string | null,
+"resolved_by": string | null,
+"status": Database["public"]['Enums']["report_status"],
+"target_id": string,
+"target_type": Database["public"]['Enums']["report_target"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "content_reports"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"resolve_report":
+{ Args: { "p_note"?: string,"p_report_id": string,"p_status": Database["public"]['Enums']["report_status"] }; Returns: {
+              "created_at": string,
+"details": string | null,
+"id": string,
+"reason": string,
+"reporter_id": string | null,
+"resolution_note": string | null,
+"resolved_at": string | null,
+"resolved_by": string | null,
+"status": Database["public"]['Enums']["report_status"],
+"target_id": string,
+"target_type": Database["public"]['Enums']["report_target"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "content_reports"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -1049,7 +1225,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "account_type": "customer"|"business","app_locale": "ar"|"fr"|"en","availability_exception_kind": "closure"|"time_off"|"break"|"extra_hours","booking_actor": "customer"|"salon"|"system"|"admin","booking_mode": "automatic"|"manual","booking_source": "marketplace_web"|"marketplace_mobile"|"salon_dashboard","booking_status": "pending"|"confirmed"|"rejected"|"cancelled"|"completed"|"no_show"|"expired","delivery_status": "pending"|"sending"|"sent"|"failed"|"skipped","media_purpose": "salon_logo"|"salon_cover"|"salon_gallery"|"staff_avatar"|"profile_avatar"|"booking_reference"|"client_history","notification_channel": "in_app"|"email"|"push"|"sms"|"whatsapp","notification_type": "booking_requested"|"booking_confirmed"|"booking_rejected"|"booking_cancelled"|"booking_expired"|"booking_reminder"|"booking_completed","platform_role": "admin"|"moderator","price_type": "fixed"|"starting_at"|"on_request","review_status": "published"|"hidden"|"flagged","salon_audience": "men"|"women"|"unisex","salon_member_role": "owner"|"manager"|"staff","salon_status": "draft"|"published"|"suspended"
+            "account_type": "customer"|"business","app_locale": "ar"|"fr"|"en","availability_exception_kind": "closure"|"time_off"|"break"|"extra_hours","booking_actor": "customer"|"salon"|"system"|"admin","booking_mode": "automatic"|"manual","booking_source": "marketplace_web"|"marketplace_mobile"|"salon_dashboard","booking_status": "pending"|"confirmed"|"rejected"|"cancelled"|"completed"|"no_show"|"expired","delivery_status": "pending"|"sending"|"sent"|"failed"|"skipped","media_purpose": "salon_logo"|"salon_cover"|"salon_gallery"|"staff_avatar"|"profile_avatar"|"booking_reference"|"client_history","notification_channel": "in_app"|"email"|"push"|"sms"|"whatsapp","notification_type": "booking_requested"|"booking_confirmed"|"booking_rejected"|"booking_cancelled"|"booking_expired"|"booking_reminder"|"booking_completed","platform_role": "admin"|"moderator","price_type": "fixed"|"starting_at"|"on_request","report_status": "open"|"reviewing"|"resolved"|"dismissed","report_target": "salon"|"review"|"user"|"media","review_status": "published"|"hidden"|"flagged","salon_audience": "men"|"women"|"unisex","salon_member_role": "owner"|"manager"|"staff","salon_status": "draft"|"published"|"suspended"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1165,7 +1341,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_type": ["customer", "business"],"app_locale": ["ar", "fr", "en"],"availability_exception_kind": ["closure", "time_off", "break", "extra_hours"],"booking_actor": ["customer", "salon", "system", "admin"],"booking_mode": ["automatic", "manual"],"booking_source": ["marketplace_web", "marketplace_mobile", "salon_dashboard"],"booking_status": ["pending", "confirmed", "rejected", "cancelled", "completed", "no_show", "expired"],"delivery_status": ["pending", "sending", "sent", "failed", "skipped"],"media_purpose": ["salon_logo", "salon_cover", "salon_gallery", "staff_avatar", "profile_avatar", "booking_reference", "client_history"],"notification_channel": ["in_app", "email", "push", "sms", "whatsapp"],"notification_type": ["booking_requested", "booking_confirmed", "booking_rejected", "booking_cancelled", "booking_expired", "booking_reminder", "booking_completed"],"platform_role": ["admin", "moderator"],"price_type": ["fixed", "starting_at", "on_request"],"review_status": ["published", "hidden", "flagged"],"salon_audience": ["men", "women", "unisex"],"salon_member_role": ["owner", "manager", "staff"],"salon_status": ["draft", "published", "suspended"]
+            "account_type": ["customer", "business"],"app_locale": ["ar", "fr", "en"],"availability_exception_kind": ["closure", "time_off", "break", "extra_hours"],"booking_actor": ["customer", "salon", "system", "admin"],"booking_mode": ["automatic", "manual"],"booking_source": ["marketplace_web", "marketplace_mobile", "salon_dashboard"],"booking_status": ["pending", "confirmed", "rejected", "cancelled", "completed", "no_show", "expired"],"delivery_status": ["pending", "sending", "sent", "failed", "skipped"],"media_purpose": ["salon_logo", "salon_cover", "salon_gallery", "staff_avatar", "profile_avatar", "booking_reference", "client_history"],"notification_channel": ["in_app", "email", "push", "sms", "whatsapp"],"notification_type": ["booking_requested", "booking_confirmed", "booking_rejected", "booking_cancelled", "booking_expired", "booking_reminder", "booking_completed"],"platform_role": ["admin", "moderator"],"price_type": ["fixed", "starting_at", "on_request"],"report_status": ["open", "reviewing", "resolved", "dismissed"],"report_target": ["salon", "review", "user", "media"],"review_status": ["published", "hidden", "flagged"],"salon_audience": ["men", "women", "unisex"],"salon_member_role": ["owner", "manager", "staff"],"salon_status": ["draft", "published", "suspended"]
           }
         }
 } as const
