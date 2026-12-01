@@ -51,7 +51,7 @@ test.describe("Errors & recovery", () => {
       await page.getByTestId("step-next").click();
       await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
       await page.getByTestId("step-next").click();
-      await page.getByTestId("date-option").first().locator("..").click();
+      await page.getByTestId("date-option").nth(1).locator("..").click();
       await page.getByTestId("time-option").first().locator("..").click();
       await page.getByTestId("step-next").click();
 

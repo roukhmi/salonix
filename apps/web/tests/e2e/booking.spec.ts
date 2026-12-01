@@ -89,9 +89,9 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await expect(page.getByTestId("step-datetime")).toBeVisible();
     await expect(page.getByTestId("dates")).toBeVisible();
-    const firstDate = page.getByTestId("date-option").first();
-    await expect(firstDate).toBeVisible();
-    await firstDate.locator("..").click();
+    const laterDate = page.getByTestId("date-option").nth(1);
+    await expect(laterDate).toBeVisible();
+    await laterDate.locator("..").click();
     await expect(page.getByTestId("times")).toBeVisible();
   });
 
@@ -108,7 +108,7 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("date-option").nth(1).locator("..").click();
     await expect(page.getByTestId("times")).toBeVisible();
     const firstTime = page.getByTestId("time-option").first();
     await expect(firstTime).toBeVisible();
@@ -133,7 +133,7 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("date-option").nth(1).locator("..").click();
     await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await expect(page.getByTestId("step-confirm")).toBeVisible();
@@ -161,7 +161,7 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("date-option").nth(1).locator("..").click();
     await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
@@ -192,7 +192,7 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("date-option").nth(1).locator("..").click();
     await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
@@ -217,7 +217,7 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("date-option").nth(1).locator("..").click();
     await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
