@@ -43,7 +43,16 @@
       "lead": "Salonix réunit coiffeurs, barbiers et instituts de beauté pour vous aider à trouver le bon salon et à réserver en ligne — en arabe, en français ou en anglais.",
       "ctaCustomer": "Créer mon compte",
       "ctaBusiness": "J’ai un salon",
-      "note": "Gratuit pour les clients. Gratuit pour les salons au lancement : ni commission, ni abonnement."
+      "note": "Gratuit pour les clients. Gratuit pour les salons au lancement : ni commission, ni abonnement.",
+      "points": {
+        "prices": "Prix et durées affichés avant de réserver",
+        "times": "Créneaux libres en temps réel",
+        "pay": "Paiement au salon, sans frais"
+      },
+      "pause": "Mettre le diaporama en pause",
+      "play": "Relancer le diaporama",
+      "slide": "Diapositive {index}",
+      "explore": "Découvrir"
     },
     "customers": {
       "eyebrow": "Pour les clients",

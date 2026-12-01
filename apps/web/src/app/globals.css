@@ -273,6 +273,35 @@
   }
 }
 
+/* Home hero carousel: slow zoom on the active slide, progress dash, scroll hint. */
+@keyframes hero-zoom {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.08;
+  }
+}
+
+@keyframes hero-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes hero-hint {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 4px;
+  }
+}
+
 /* Booking success moment (design system "SuccessMoment"). */
 @keyframes success-star {
   from {
