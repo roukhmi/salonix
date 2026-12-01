@@ -7,7 +7,8 @@ name: Staging E2E
 # and must never run against a shared environment (docs/devops/ci-cd.md §4).
 
 on:
-  deployment_status:
+  # Vercel reports each deployment as a commit status named "Vercel" (not a GitHub deployment).
+  status:
   workflow_dispatch:
     inputs:
       url:
@@ -26,8 +27,10 @@ jobs:
     name: Playwright against the deployed site
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' &&
-       github.event.deployment.environment == 'Production')
+      (github.event_name == 'status' &&
+       github.event.context == 'Vercel' &&
+       github.event.state == 'success' &&
+       contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -35,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.deployment.sha || github.sha }}
+          ref: ${{ github.event.sha || github.sha }}
 
       - uses: actions/setup-node@v5
         with:
