@@ -1,5 +1,6 @@
-import type { SearchParamName } from "@salonix/domain";
+import { searchParamsFromFilters, type SearchParamName } from "@salonix/domain";
 import { INTL_LOCALES, type Locale } from "@salonix/validation";
+import { X } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/layout/page-header";
@@ -49,6 +50,28 @@ export default async function SalonsPage({ params, searchParams }: PageProps<"/[
   const categoryNames = Object.fromEntries(options.salonCategories.map((c) => [c.slug, c.name]));
   const paramNames = invalid.map((name: SearchParamName) => t(`params.${name}`));
   const filtered = activeFilterCount(filters) > 0;
+  const tAudience = await getTranslations({ locale, namespace: "salon.audience" });
+  const cityName = filters.city
+    ? options.regions.flatMap((region) => region.cities).find((c) => c.slug === filters.city)?.name
+    : undefined;
+  const nameOf = (list: Array<{ slug: string; name: string }>, slug: string | undefined) =>
+    list.find((item) => item.slug === slug)?.name ?? slug;
+  // One removable chip per applied filter; removing the city also removes its neighbourhood.
+  const chips = (
+    [
+      ["city", cityName],
+      ["neighborhood", nameOf(neighborhoods, filters.neighborhood)],
+      ["service", nameOf(options.serviceCategories, filters.service)],
+      ["category", nameOf(options.salonCategories, filters.category)],
+      ["audience", filters.audience ? tAudience(filters.audience) : undefined],
+      ["q", filters.q ? t("chipQuery", { q: filters.q }) : undefined],
+    ] as const
+  ).flatMap(([name, label]) => {
+    if (!filters[name] || !label) return [];
+    const rest = { ...filters, page: 1, [name]: undefined };
+    if (name === "city") rest.neighborhood = undefined;
+    return [{ name, label, query: Object.fromEntries(searchParamsFromFilters(rest)) }];
+  });
   const formOptions = {
     regions: options.regions.map((region) => ({
       id: region.id,
@@ -102,8 +125,28 @@ export default async function SalonsPage({ params, searchParams }: PageProps<"/[
 
         <section aria-labelledby="results-title" className="min-w-0 space-y-5">
           <h2 id="results-title" className="text-display-lg font-semibold">
-            {t("resultsTitle")}
+            {cityName ? t("resultsTitleCity", { city: cityName }) : t("resultsTitle")}
           </h2>
+          {chips.length > 0 ? (
+            <ul
+              aria-label={t("activeFilters")}
+              className="flex flex-wrap gap-2"
+              data-testid="active-filters"
+            >
+              {chips.map((chip) => (
+                <li key={chip.name} className="animate-pop-in">
+                  <Link
+                    href={{ pathname: "/salons", query: chip.query }}
+                    aria-label={t("removeFilter", { filter: chip.label })}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/30 bg-primary-soft ps-4 pe-3 text-sm font-semibold text-primary-soft-foreground transition-colors hover:border-primary"
+                  >
+                    {chip.label}
+                    <X aria-hidden="true" className="size-4" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {invalid.length > 0 ? (
             <Alert data-testid="invalid-filters">
               {t("invalidNotice", { params: listOf(paramNames, locale) })}

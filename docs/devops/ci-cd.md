@@ -37,21 +37,20 @@ The Supabase project is linked to this repository (Supabase dashboard → Integr
 
 Manual, only from `production`, needs a typed confirmation input, runs a dry-run first. Never triggered automatically. Production secrets are separate from staging secrets.
 
-## 3. Netlify configuration (you do this in the Netlify UI — D3)
+## 3. Web hosting: Vercel
 
-| Setting                 | Value                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------- |
-| Repository              | `roukhmi/salonix` (GitHub app, personal account)                                        |
-| Base directory          | _(empty — repository root)_                                                             |
-| Package directory       | `apps/web`                                                                              |
-| Build command / publish | from `apps/web/netlify.toml`                                                            |
-| Production branch       | `production` (D4) — until then, stop auto-publishing                                    |
-| Branch deploys          | `main`                                                                                  |
-| Deploy previews         | on for pull requests                                                                    |
-| Node                    | 22 (`netlify.toml`)                                                                     |
-| Env vars                | Deploy previews and branch deploys → staging Supabase; production → production Supabase |
+The web app runs on Vercel (project `salonix`, public production domain **https://salonix-ma.vercel.app**). Netlify was used first; it was replaced because its free plan forces a "Powered by Netlify" badge.
 
-Compatibility: Netlify's Next.js runtime runs `proxy.ts` at the edge. The proxy only does locale routing and Supabase cookie refresh (fetch-based), never database queries.
+| Setting           | Value                                                                                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository        | `roukhmi/salonix` through the Vercel GitHub app (private repo: the app must have access to it)                                                      |
+| Root directory    | `apps/web` (npm workspaces are installed from the repository root lockfile)                                                                         |
+| Framework         | Next.js (detected)                                                                                                                                  |
+| Production branch | `main`: every merge deploys to production                                                                                                           |
+| Previews          | every pull request gets a preview URL (behind Vercel login by default)                                                                              |
+| Env vars          | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` (= the production domain); never the Supabase secret key |
+
+After each production deployment, `staging-e2e.yml` runs the database-independent Playwright suite against the public domain. Supabase Auth: site URL = the production domain; redirect allow-list = the production domain and the project's preview domains.
 
 ## 4. Supabase environments
 
