@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/marketplace/empty-state";
 import { SalonCard } from "@/components/marketplace/salon-card";
 import { pageLocale } from "@/i18n/page-locale";
 import { myFavorites } from "@/lib/marketplace";
+import { stagger } from "@/lib/motion";
 import { requireViewer } from "@/lib/require-viewer";
 
 export async function generateMetadata({
@@ -31,8 +32,8 @@ export default async function FavoritesPage({ params }: PageProps<"/[locale]/fav
           <EmptyState title={t("emptyTitle")} text={t("emptyText")} />
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {result.data.map((salon) => (
-              <li key={salon.id}>
+            {result.data.map((salon, index) => (
+              <li key={salon.id} className="animate-rise" style={stagger(index)}>
                 <SalonCard salon={salon} categoryNames={{}} />
               </li>
             ))}

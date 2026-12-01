@@ -13,7 +13,7 @@ export function AuthCard({
   footer?: ReactNode;
 }) {
   return (
-    <div className="rounded-3xl border border-border bg-surface p-6 shadow-soft sm:p-8">
+    <div className="animate-rise rounded-3xl border border-border bg-surface p-6 shadow-soft sm:p-8">
       <h1 className="text-display-lg font-semibold">{title}</h1>
       {lead ? <p className="mt-2 text-muted-foreground">{lead}</p> : null}
       <div className="mt-7">{children}</div>

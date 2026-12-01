@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { pageLocale } from "@/i18n/page-locale";
 import { formatDate, formatNumber } from "@/lib/format";
 import { myBookings } from "@/lib/marketplace";
+import { stagger } from "@/lib/motion";
 import { requireViewer } from "@/lib/require-viewer";
 
 export async function generateMetadata({
@@ -59,8 +60,8 @@ export default async function BookingsPage({
           <EmptyState title={scope === "past" ? t("emptyPast") : t("emptyUpcoming")} />
         ) : (
           <ul className="grid gap-4" data-testid="booking-list">
-            {result.data.slice(0, 20).map((booking) => (
-              <li key={booking.id}>
+            {result.data.slice(0, 20).map((booking, index) => (
+              <li key={booking.id} className="animate-rise" style={stagger(index)}>
                 <Card>
                   <CardContent className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
                     <div>

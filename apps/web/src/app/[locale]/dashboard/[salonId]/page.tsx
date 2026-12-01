@@ -317,7 +317,11 @@ export default async function SalonDashboardPage({
         ))}
       </nav>
 
-      <section id="statistics" aria-labelledby="statistics-title" className="space-y-4">
+      <section
+        id="statistics"
+        aria-labelledby="statistics-title"
+        className="animate-rise space-y-4"
+      >
         <h2 id="statistics-title" className="text-display-md font-semibold">
           {t("statisticsTitle")}
         </h2>
@@ -335,7 +339,7 @@ export default async function SalonDashboardPage({
         </div>
       </section>
 
-      <section id="settings" aria-labelledby="settings-title" className="space-y-4">
+      <section id="settings" aria-labelledby="settings-title" className="animate-rise space-y-4">
         <h2 id="settings-title" className="text-display-md font-semibold">
           {t("settingsTitle")}
         </h2>
@@ -423,7 +427,7 @@ export default async function SalonDashboardPage({
         </Card>
       </section>
 
-      <section id="services" aria-labelledby="services-title" className="space-y-4">
+      <section id="services" aria-labelledby="services-title" className="animate-rise space-y-4">
         <h2 id="services-title" className="text-display-md font-semibold">
           {t("servicesTitle")}
         </h2>
@@ -501,7 +505,7 @@ export default async function SalonDashboardPage({
         </Card>
       </section>
 
-      <section id="team" aria-labelledby="team-title" className="space-y-4">
+      <section id="team" aria-labelledby="team-title" className="animate-rise space-y-4">
         <h2 id="team-title" className="text-display-md font-semibold">
           {t("teamTitle")}
         </h2>
@@ -568,7 +572,7 @@ export default async function SalonDashboardPage({
         </Card>
       </section>
 
-      <section id="hours" aria-labelledby="hours-title" className="space-y-4">
+      <section id="hours" aria-labelledby="hours-title" className="animate-rise space-y-4">
         <h2 id="hours-title" className="text-display-md font-semibold">
           {t("hoursTitle")}
         </h2>
@@ -638,7 +642,7 @@ export default async function SalonDashboardPage({
         </Card>
       </section>
 
-      <section id="calendar" aria-labelledby="calendar-title" className="space-y-4">
+      <section id="calendar" aria-labelledby="calendar-title" className="animate-rise space-y-4">
         <h2 id="calendar-title" className="text-display-md font-semibold">
           {t("calendarTitle")}
         </h2>
@@ -725,7 +729,7 @@ export default async function SalonDashboardPage({
         </Card>
       </section>
 
-      <section id="clients" aria-labelledby="clients-title" className="space-y-4">
+      <section id="clients" aria-labelledby="clients-title" className="animate-rise space-y-4">
         <h2 id="clients-title" className="text-display-md font-semibold">
           {t("clientsTitle")}
         </h2>
@@ -776,7 +780,11 @@ export default async function SalonDashboardPage({
         </Card>
       </section>
 
-      <section id="publishing" aria-labelledby="publishing-title" className="space-y-4">
+      <section
+        id="publishing"
+        aria-labelledby="publishing-title"
+        className="animate-rise space-y-4"
+      >
         <h2 id="publishing-title" className="text-display-md font-semibold">
           {t("publishingTitle")}
         </h2>
@@ -938,7 +946,7 @@ async function BookingRow({
             : []
         : [];
   return (
-    <li className="space-y-3 py-4">
+    <li className="animate-fade-in space-y-3 py-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-semibold">

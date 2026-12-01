@@ -182,7 +182,11 @@ export default async function SalonPageRoute({
               </section>
             ) : null}
 
-            <section aria-labelledby="services-title" data-testid="salon-services">
+            <section
+              aria-labelledby="services-title"
+              data-testid="salon-services"
+              className="animate-rise"
+            >
               <h2 id="services-title" className="text-display-lg font-semibold">
                 {t("services")}
               </h2>
@@ -194,7 +198,11 @@ export default async function SalonPageRoute({
             </section>
 
             {staff.length > 0 ? (
-              <section aria-labelledby="team-title" data-testid="salon-staff">
+              <section
+                aria-labelledby="team-title"
+                data-testid="salon-staff"
+                className="animate-rise"
+              >
                 <h2 id="team-title" className="text-display-lg font-semibold">
                   {t("team")}
                 </h2>
@@ -250,7 +258,11 @@ export default async function SalonPageRoute({
               </section>
             ) : null}
 
-            <section aria-labelledby="reviews-title" data-testid="salon-reviews">
+            <section
+              aria-labelledby="reviews-title"
+              data-testid="salon-reviews"
+              className="animate-rise"
+            >
               <h2 id="reviews-title" className="text-display-lg font-semibold">
                 {t("reviews")}
               </h2>
