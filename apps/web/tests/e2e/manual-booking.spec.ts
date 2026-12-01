@@ -9,7 +9,7 @@ import {
   createStaffForSalon,
   type TestUser,
 } from "./support/supabase";
-import { M, signInAs } from "./support/ui";
+import { dashboardAppointment, M, signInAs } from "./support/ui";
 
 async function bookableManualSalon() {
   const owner = await createConfirmedUser({ accountType: "business" });
@@ -68,8 +68,8 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
     await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
-    await expect(page.getByTestId("calendar")).toBeVisible();
-    await expect(page.getByTestId("calendar")).toContainText(
+    await expect(page.locator("#calendar")).toBeVisible();
+    await expect(page.locator("#calendar")).toContainText(
       M.fr.dashboard.workspace.bookingStatuses.pending,
     );
   });
@@ -83,9 +83,9 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
     await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
-    await expect(page.getByTestId("calendar")).toBeVisible();
+    await expect(page.locator("#calendar")).toBeVisible();
 
-    const appointment = page.getByTestId("calendar").getByText("Customer").first();
+    const appointment = dashboardAppointment(page, "Coupe E2E");
     await appointment
       .getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.confirmed })
       .click();
@@ -101,9 +101,9 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
     await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
-    await expect(page.getByTestId("calendar")).toBeVisible();
+    await expect(page.locator("#calendar")).toBeVisible();
 
-    const appointment = page.getByTestId("calendar").getByText("Customer").first();
+    const appointment = dashboardAppointment(page, "Coupe E2E");
     await appointment
       .getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.rejected })
       .click();
@@ -139,6 +139,7 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     const serviceId = await createServiceForSalon(salonId, { name: "Coupe E2E" });
     const staffId = await createStaffForSalon(salonId, { name: "Amal E2E" });
     await assignStaffToService(salonId, staffId, serviceId);
+    await createSalonHours(salonId);
 
     const admin2 = adminClient();
     const { data } = await admin2.from("salons").select("slug").eq("id", salonId).single();

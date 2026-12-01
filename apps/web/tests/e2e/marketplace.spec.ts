@@ -66,12 +66,17 @@ test.describe("Marketplace search", { tag: "@db" }, () => {
   });
 
   test("MKT-04 filter by salon type / audience", async ({ page }) => {
+    const { salonId } = await bookableSalon();
+    await adminClient().from("salons").update({ audience: "women" }).eq("id", salonId);
+
     await page.goto("/fr/salons");
     const form = page.getByTestId("search-form-results");
     await form.getByLabel(M.fr.search.audience).selectOption(M.fr.salon.audience.women);
     await form.getByRole("button", { name: M.fr.search.submit }).click();
 
+    await expect(page).toHaveURL(/audience=women/);
     await expect(page.getByTestId("results")).toBeVisible();
+    expect(await page.getByTestId("salon-card").count()).toBeGreaterThan(0);
     const cards = await page.getByTestId("salon-card").all();
     for (const card of cards) {
       await expect(card).toContainText(M.fr.salon.audience.women);

@@ -223,7 +223,10 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("confirm-booking").click();
     await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "confirmed");
 
-    await page.getByRole("link", { name: M.fr.booking.done.myBookings }).click();
+    await page
+      .getByTestId("booking-done")
+      .getByRole("link", { name: M.fr.booking.done.myBookings })
+      .click();
     await expect(page).toHaveURL(/\/fr\/bookings$/);
     await expect(page.getByTestId("booking-list")).toBeVisible();
   });

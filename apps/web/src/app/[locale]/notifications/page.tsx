@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { pageLocale } from "@/i18n/page-locale";
 import { myNotifications } from "@/lib/notifications";
 import { requireViewer } from "@/lib/require-viewer";
+import { MarkReadButton } from "./mark-read-button";
 
 export async function generateMetadata({
   params,
@@ -30,22 +31,32 @@ export default async function NotificationsPage({ params }: PageProps<"/[locale]
         ) : notifications.items.length === 0 ? (
           <EmptyState title={t("empty")} />
         ) : (
-          <ul className="grid gap-3" data-testid="notification-list">
-            {notifications.items.map((item) => (
-              <li key={item.id}>
-                <Card>
-                  <CardContent>
-                    <p className="font-semibold">{item.payload.salon_name ?? item.type}</p>
-                    {item.payload.start_local ? (
-                      <p className="mt-1 text-sm text-muted-foreground" dir="ltr">
-                        {item.payload.start_local}
-                      </p>
-                    ) : null}
-                  </CardContent>
-                </Card>
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-4">
+            {notifications.items.some((item) => !item.readAt) ? (
+              <div className="flex justify-end">
+                <MarkReadButton id="all" />
+              </div>
+            ) : null}
+            <ul className="grid gap-3" data-testid="notification-list">
+              {notifications.items.map((item) => (
+                <li key={item.id} data-read={item.readAt ? "true" : "false"}>
+                  <Card>
+                    <CardContent className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="font-semibold">{item.payload.salon_name ?? item.type}</p>
+                        {item.payload.start_local ? (
+                          <p className="mt-1 text-sm text-muted-foreground" dir="ltr">
+                            {item.payload.start_local}
+                          </p>
+                        ) : null}
+                      </div>
+                      {item.readAt ? null : <MarkReadButton id={item.id} />}
+                    </CardContent>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </>
