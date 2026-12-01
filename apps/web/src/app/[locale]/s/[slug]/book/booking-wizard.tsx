@@ -514,7 +514,7 @@ export function BookingWizard({
         >
           <p className="text-sm font-semibold text-primary">
             {t("stepOf", {
-              current: formatNumber(stepIndex + 1, locale),
+              step: formatNumber(stepIndex + 1, locale),
               total: formatNumber(BOOKING_STEPS.length, locale),
             })}
           </p>

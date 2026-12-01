@@ -169,7 +169,7 @@ export async function createServiceForSalon(
       currency: "MAD",
       duration_minutes: opts.durationMinutes ?? 30,
       buffer_minutes: 0,
-      booking_mode_override: opts.bookingMode ?? "automatic",
+      booking_mode_override: opts.bookingMode ?? null,
       is_active: true,
     })
     .select("id")
@@ -210,6 +210,31 @@ export async function assignStaffToService(salonId: string, staffId: string, ser
     service_id: serviceId,
   });
   if (error) throw new Error(`assign staff to service failed: ${error.message}`);
+}
+
+/**
+ * Moves the salon's only booking so that it started two hours ago (service role). The booking
+ * engine allows "completed" and "no_show" only once an appointment has started.
+ */
+export async function moveBookingToPast(salonId: string) {
+  const admin = adminClient();
+  const { data, error } = await admin
+    .from("bookings")
+    .select("id,start_at,end_at,blocked_until")
+    .eq("salon_id", salonId)
+    .single();
+  if (error || !data) throw new Error(`load booking failed: ${error?.message ?? "none"}`);
+  const shift = Date.parse(data.start_at) - (Date.now() - 2 * 60 * 60 * 1000);
+  const moved = (value: string) => new Date(Date.parse(value) - shift).toISOString();
+  const { error: updateError } = await admin
+    .from("bookings")
+    .update({
+      start_at: moved(data.start_at),
+      end_at: moved(data.end_at),
+      blocked_until: moved(data.blocked_until),
+    })
+    .eq("id", data.id);
+  if (updateError) throw new Error(`move booking failed: ${updateError.message}`);
 }
 
 /** Sets salon opening hours (08:00-20:00, every weekday) so availability slots exist (service role). */

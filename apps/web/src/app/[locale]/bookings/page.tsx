@@ -24,6 +24,10 @@ export default async function BookingsPage({
   const locale = await pageLocale(params);
   await requireViewer(locale, `/${locale}/bookings`);
   const t = await getTranslations({ locale, namespace: "bookings" });
+  const tStatus = await getTranslations({
+    locale,
+    namespace: "dashboard.workspace.bookingStatuses",
+  });
   const { scope: rawScope } = await searchParams;
   const scope = rawScope === "past" ? "past" : "upcoming";
   const result = await myBookings(scope, 1);
@@ -71,7 +75,7 @@ export default async function BookingsPage({
                                 : "neutral"
                           }
                         >
-                          {booking.status}
+                          {tStatus(booking.status)}
                         </Badge>
                       </div>
                       <p className="mt-2 text-muted-foreground">
