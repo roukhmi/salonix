@@ -24,7 +24,12 @@ export function loadTestEnv(): Record<string, string> {
 
 export const testEnv = loadTestEnv();
 
-export const BASE_URL = "http://localhost:3000";
+/**
+ * Local/CI: the production build on port 3000. Staging E2E (Phase 7): `E2E_BASE_URL` points at a
+ * deployed site (Netlify deploy preview or branch deploy) and no local server is started.
+ */
+export const REMOTE_BASE_URL = process.env.E2E_BASE_URL?.replace(/\/+$/, "") || null;
+export const BASE_URL = REMOTE_BASE_URL ?? "http://localhost:3000";
 
 export function requireEnv(name: string): string {
   const value = testEnv[name];

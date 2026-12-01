@@ -1,0 +1,60 @@
+name: Staging E2E
+
+# Runs the database-independent Playwright suite (pages, i18n/RTL, responsive, a11y, headers)
+# against every successful Netlify deploy (deploy previews and the main branch deploy), or
+# against a URL given by hand. Database suites stay in ci.yml: they create privileged test users
+# and must never run against a shared environment (docs/devops/ci-cd.md §4).
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Deployed site URL (e.g. https://main--salonix.netlify.app)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-e2e-${{ github.event.deployment_status.target_url || inputs.url }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Playwright against the deployed site
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       contains(github.event.deployment_status.target_url, 'netlify.app'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_BASE_URL: ${{ github.event.deployment_status.target_url || inputs.url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Playwright browser
+        run: npm exec -w @salonix/web -- playwright install --with-deps chromium
+
+      - name: Web E2E (no database)
+        run: npm run test:e2e -w @salonix/web -- --grep-invert @db
+
+      - name: Upload Playwright report and traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7
