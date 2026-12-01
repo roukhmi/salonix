@@ -1,0 +1,64 @@
+name: Deploy database (staging)
+
+# Applies new migrations to the staging Supabase project automatically after CI passes on main,
+# or on demand. A dry run is logged first. Skipped (not failed) until the staging secrets exist.
+# Secrets: SUPABASE_ACCESS_TOKEN, STAGING_PROJECT_REF, STAGING_DB_PASSWORD (docs/devops/ci-cd.md §6).
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: db-deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Push migrations to staging
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+      STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+    steps:
+      - name: Check staging secrets
+        id: secrets
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_DB_PASSWORD" ] || [ -z "$STAGING_PROJECT_REF" ]; then
+            echo "::notice::Staging Supabase secrets are not set; skipping the migration push."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          # The commit CI validated (workflow_run), or the selected ref (manual run).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: supabase/setup-cli@v1
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          version: 3.2.0
+
+      - name: Link the staging project
+        if: steps.secrets.outputs.ready == 'true'
+        run: supabase link --project-ref "$STAGING_PROJECT_REF"
+
+      - name: Dry run
+        if: steps.secrets.outputs.ready == 'true'
+        run: supabase db push --dry-run
+
+      - name: Push migrations
+        if: steps.secrets.outputs.ready == 'true'
+        run: supabase db push

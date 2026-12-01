@@ -29,9 +29,9 @@ push ─┬─ quality ── install → format:check → lint → typecheck �
 
 Triggered by a successful Netlify deployment status for a deploy preview. Runs the critical Playwright suite (auth, booking, tenant isolation, RTL, responsive) against the preview URL with staging test accounts (secrets: `STAGING_E2E_*`).
 
-### `db-deploy-staging.yml` — Phase 2
+### `db-deploy-staging.yml`
 
-Manual (`workflow_dispatch`): `supabase link --project-ref $STAGING_PROJECT_REF` → `supabase db push --dry-run` (logged) → `supabase db push`. Secrets: `SUPABASE_ACCESS_TOKEN`, `STAGING_PROJECT_REF`, `STAGING_DB_PASSWORD`.
+Automatic after `ci.yml` succeeds on `main` (`workflow_run`), and on demand (`workflow_dispatch`): `supabase link --project-ref $STAGING_PROJECT_REF` → `supabase db push --dry-run` (logged) → `supabase db push`. Skipped with a notice while the secrets are missing. Secrets: `SUPABASE_ACCESS_TOKEN`, `STAGING_PROJECT_REF`, `STAGING_DB_PASSWORD`.
 
 ### `db-deploy-production.yml` — Phase 8
 
@@ -58,7 +58,7 @@ Compatibility: Netlify's Next.js runtime runs `proxy.ts` at the edge. The proxy 
 | Environment | Project                  | Migrations applied by                         | Auth email                       |
 | ----------- | ------------------------ | --------------------------------------------- | -------------------------------- |
 | Local / CI  | CLI Docker stack         | `supabase db reset`                           | Mailpit (local inbox)            |
-| Staging     | `salonix-staging` (D2)   | `db-deploy-staging.yml` (manual)              | SMTP provider (D10), test domain |
+| Staging     | `salonix-staging` (D2)   | `db-deploy-staging.yml` (auto after green CI) | SMTP provider (D10), test domain |
 | Production  | `salonix-prod` (Phase 8) | `db-deploy-production.yml` (manual, approved) | SMTP provider, real domain       |
 
 Per environment: auth site URL and redirect allow-list including `<site>/auth/confirm` (preview wildcard `https://*--salonix.netlify.app/**` for staging), email templates from `supabase/templates`, SMTP, phone/SMS autoconfirm **off** (keeps duplicate sign-ups neutral), pg_cron jobs. After the first migration push to staging or production, run `DB-TZ-01` and `DB-SCH-02` against that database (tz data and default privileges can differ from the local image).
@@ -70,7 +70,7 @@ CI starts a reduced stack (`npm run db:start:ci`: database, Auth, REST, Storage,
 1. `npx supabase migration new <name>`; write forward-only SQL.
 2. Local or CI: `db reset` → pgTAP → integration → E2E.
 3. PR review → merge to `main`.
-4. Manual staging push (dry-run first) → staging E2E.
+4. Automatic staging push after green CI on `main` (dry-run logged first) → staging E2E.
 5. Production push only after your approval (Phase 8), after a backup.
 
 Destructive changes (drop/rename) use expand → migrate → contract across releases. Production is never reset.
