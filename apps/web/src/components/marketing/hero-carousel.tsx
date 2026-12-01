@@ -45,7 +45,8 @@ export function HeroCarousel({
   /** Decorative brand art shown on slides without a photo. */
   art: ReactNode;
   children: ReactNode;
-  labels: { pause: string; play: string; slide: (index: number) => string; explore: string };
+  /** Plain strings (a server page cannot pass functions to this client component). */
+  labels: { pause: string; play: string; explore: string; slides: string[] };
   scrollTarget: string;
 }) {
   const [index, setIndex] = useState(0);
@@ -150,13 +151,13 @@ export function HeroCarousel({
               )}
             </button>
           ) : null}
-          <div className="flex items-center" role="group" aria-label={labels.slide(index + 1)}>
+          <div className="flex items-center" role="group" aria-label={labels.slides[index]}>
             {slides.map((slide, i) => (
               <button
                 key={`dash-${i}`}
                 type="button"
                 onClick={() => setIndex(i)}
-                aria-label={labels.slide(i + 1)}
+                aria-label={labels.slides[i]}
                 aria-current={i === index ? "true" : undefined}
                 className="flex h-11 w-10 items-center justify-center"
               >

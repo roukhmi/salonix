@@ -36,7 +36,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         labels={{
           pause: t("hero.pause"),
           play: t("hero.play"),
-          slide: (index) => t("hero.slide", { index: formatNumber(index, locale) }),
+          slides: HERO_SLIDES.map((_, i) =>
+            t("hero.slide", { index: formatNumber(i + 1, locale) }),
+          ),
           explore: t("hero.explore"),
         }}
       >
