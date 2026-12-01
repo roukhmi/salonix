@@ -49,6 +49,11 @@ export async function signInViaUi(
   await page.getByRole("button", { name: M[locale].auth.signIn.submit }).click();
 }
 
+/** An appointment row of the salon dashboard calendar, found by text it shows (e.g. a service). */
+export function dashboardAppointment(page: Page, text: string) {
+  return page.locator("#calendar li").filter({ hasText: text }).first();
+}
+
 /**
  * Signs in with valid credentials and waits until the session is established (the app
  * redirects away from the sign-in page). Any previous session is dropped first, so tests

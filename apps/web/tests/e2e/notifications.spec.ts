@@ -12,7 +12,8 @@ import { M, signInAs } from "./support/ui";
 
 async function bookableManualSalon() {
   const owner = await createConfirmedUser({ accountType: "business" });
-  const salonId = await createSalonAs(owner, `Salon Notify ${Date.now().toString(36)}`);
+  const salonName = `Salon Notify ${Date.now().toString(36)}`;
+  const salonId = await createSalonAs(owner, salonName);
   const admin = adminClient();
   await admin
     .from("salons")
@@ -22,13 +23,13 @@ async function bookableManualSalon() {
   const staffId = await createStaffForSalon(salonId, { name: "Amal E2E" });
   await assignStaffToService(salonId, staffId, serviceId);
   await createSalonHours(salonId);
-  return { owner, salonId };
+  return { owner, salonId, salonName };
 }
 
 test.describe("Notifications", { tag: "@db" }, () => {
   test("NOT-01 a booking request creates a notification for the salon owner", async ({ page }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
-    const { owner, salonId } = await bookableManualSalon();
+    const { owner, salonId, salonName } = await bookableManualSalon();
     const admin = adminClient();
     const { data } = await admin.from("salons").select("slug").eq("id", salonId).single();
     const slug = data?.slug;
@@ -54,7 +55,7 @@ test.describe("Notifications", { tag: "@db" }, () => {
     await signInAs(page, "fr", owner.email, owner.password);
     await page.goto("/fr/notifications");
     await expect(page.getByTestId("notification-list")).toBeVisible();
-    await expect(page.getByTestId("notification-list")).toContainText(M.fr.nav.bookings);
+    await expect(page.getByTestId("notification-list")).toContainText(salonName);
   });
 
   test("NOT-06 mark a notification as read and all as read", async ({ page }) => {
@@ -83,12 +84,33 @@ test.describe("Notifications", { tag: "@db" }, () => {
     await page.goto("/fr/notifications");
     await expect(page.getByTestId("notification-list")).toBeVisible();
 
-    const first = page.getByTestId("notification-list").locator("li").first();
-    await first.getByRole("button", { name: M.fr.notifications.markRead }).click();
-    await expect(first).not.toBeVisible();
+    const list = page.getByTestId("notification-list");
+    const markRead = list.getByRole("button", { name: M.fr.notifications.markRead });
+    const unreadCount = async () =>
+      (
+        await admin
+          .from("notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", owner.id)
+          .is("read_at", null)
+      ).count;
 
+    // One notification.
+    const unread = list.locator('li[data-read="false"]');
+    await expect(unread.first()).toBeVisible();
+    const before = await unread.count();
+    await markRead.first().click();
+    await expect(unread).toHaveCount(before - 1);
+    expect(await unreadCount()).toBe(before - 1);
+
+    // All notifications.
+    await admin.from("notifications").update({ read_at: null }).eq("user_id", owner.id);
+    await page.reload();
+    await expect(markRead).toHaveCount(before);
     await page.getByRole("button", { name: M.fr.notifications.markAllRead }).click();
-    await expect(page.getByTestId("notification-list")).toContainText(M.fr.notifications.empty);
+    await expect(markRead).toHaveCount(0);
+    await expect(page.getByRole("button", { name: M.fr.notifications.markAllRead })).toHaveCount(0);
+    expect(await unreadCount()).toBe(0);
   });
 
   test("NOT-07 notification rows are stored in the database with payload", async ({ page }) => {
@@ -123,7 +145,7 @@ test.describe("Notifications", { tag: "@db" }, () => {
       .order("created_at", { ascending: false })
       .limit(5);
     expect(notifications.data?.length).toBeGreaterThan(0);
-    const request = notifications.data!.find((n) => n.type === "booking_request");
+    const request = notifications.data!.find((n) => n.type === "booking_requested");
     expect(request).toBeTruthy();
     expect(request!.payload).toBeTruthy();
     expect(request!.read_at).toBeNull();

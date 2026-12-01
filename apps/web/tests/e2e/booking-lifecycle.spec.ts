@@ -7,13 +7,18 @@ import {
   createSalonHours,
   createServiceForSalon,
   createStaffForSalon,
+  moveBookingToPast,
   type TestUser,
 } from "./support/supabase";
-import { M, signInAs } from "./support/ui";
+import { dashboardAppointment, M, signInAs } from "./support/ui";
+
+const SERVICE = "Coupe E2E";
+const W = M.fr.dashboard.workspace;
 
 async function bookableAutomaticSalon() {
   const owner = await createConfirmedUser({ accountType: "business" });
-  const salonId = await createSalonAs(owner, `Salon Lifecycle ${Date.now().toString(36)}`);
+  const salonName = `Salon Lifecycle ${Date.now().toString(36)}`;
+  const salonId = await createSalonAs(owner, salonName);
   const admin = adminClient();
   await admin
     .from("salons")
@@ -23,7 +28,7 @@ async function bookableAutomaticSalon() {
   const staffId = await createStaffForSalon(salonId, { name: "Amal E2E" });
   await assignStaffToService(salonId, staffId, serviceId);
   await createSalonHours(salonId);
-  return { owner, salonId };
+  return { owner, salonId, salonName };
 }
 
 async function makeBooking(page: Page, customer: TestUser, salonId: string) {
@@ -46,6 +51,12 @@ async function makeBooking(page: Page, customer: TestUser, salonId: string) {
   await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "confirmed");
 }
 
+async function openDashboardAs(page: Page, owner: TestUser, salonId: string) {
+  await signInAs(page, "fr", owner.email, owner.password);
+  await page.goto(`/fr/dashboard/${salonId}`);
+  await expect(page.locator("#calendar")).toBeVisible();
+}
+
 test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
   test("BKL-01 customer cancels a confirmed booking before the cutoff", async ({ page }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
@@ -53,7 +64,10 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
 
     await makeBooking(page, customer, salonId);
 
-    await page.getByRole("link", { name: M.fr.booking.done.myBookings }).click();
+    await page
+      .getByTestId("booking-done")
+      .getByRole("link", { name: M.fr.booking.done.myBookings })
+      .click();
     await expect(page.getByTestId("booking-list")).toBeVisible();
     await expect(page.getByTestId("booking-list").locator("li").first()).toContainText(
       M.fr.dashboard.workspace.bookingStatuses.confirmed,
@@ -64,31 +78,20 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
     page,
   }) => {
     const customer = await createConfirmedUser({ accountType: "customer" });
-    const { owner, salonId } = await bookableAutomaticSalon();
+    const { owner, salonId, salonName } = await bookableAutomaticSalon();
 
     await makeBooking(page, customer, salonId);
 
-    await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInAs(page, "fr", owner.email, owner.password);
-    await page.goto(`/fr/dashboard/${salonId}`);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      M.fr.dashboard.workspace.title,
-    );
+    await openDashboardAs(page, owner, salonId);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(salonName);
 
-    const calendar = page.getByTestId("calendar");
-    await expect(calendar).toBeVisible();
-    const appointment = calendar.getByText("Customer").first();
-    await expect(appointment).toBeVisible();
+    const appointment = dashboardAppointment(page, SERVICE);
+    await expect(appointment).toContainText(W.bookingStatuses.confirmed);
     await appointment
-      .getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.cancelled })
-      .click();
-    await page
-      .getByLabel(M.fr.dashboard.workspace.reasonFor.replace("{action}", "Annuler"))
+      .getByLabel(W.reasonFor.replace("{action}", W.bookingActions.cancelled))
       .fill("Test cancellation");
-    await page
-      .getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.cancelled })
-      .click();
-    await expect(appointment).toContainText(M.fr.dashboard.workspace.bookingStatuses.cancelled);
+    await appointment.getByRole("button", { name: W.bookingActions.cancelled }).click();
+    await expect(appointment).toContainText(W.bookingStatuses.cancelled);
   });
 
   test("BKL-04 salon owner marks a booking as completed", async ({ page }) => {
@@ -96,17 +99,12 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
     const { owner, salonId } = await bookableAutomaticSalon();
 
     await makeBooking(page, customer, salonId);
+    await moveBookingToPast(salonId);
 
-    await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInAs(page, "fr", owner.email, owner.password);
-    await page.goto(`/fr/dashboard/${salonId}`);
-    await expect(page.getByTestId("calendar")).toBeVisible();
-
-    const appointment = page.getByTestId("calendar").getByText("Customer").first();
-    await appointment
-      .getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.completed })
-      .click();
-    await expect(appointment).toContainText(M.fr.dashboard.workspace.bookingStatuses.completed);
+    await openDashboardAs(page, owner, salonId);
+    const appointment = dashboardAppointment(page, SERVICE);
+    await appointment.getByRole("button", { name: W.bookingActions.completed }).click();
+    await expect(appointment).toContainText(W.bookingStatuses.completed);
   });
 
   test("BKL-05 salon owner marks a booking as no-show", async ({ page }) => {
@@ -114,17 +112,12 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
     const { owner, salonId } = await bookableAutomaticSalon();
 
     await makeBooking(page, customer, salonId);
+    await moveBookingToPast(salonId);
 
-    await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInAs(page, "fr", owner.email, owner.password);
-    await page.goto(`/fr/dashboard/${salonId}`);
-    await expect(page.getByTestId("calendar")).toBeVisible();
-
-    const appointment = page.getByTestId("calendar").getByText("Customer").first();
-    await appointment
-      .getByRole("button", { name: M.fr.dashboard.workspace.bookingActions.no_show })
-      .click();
-    await expect(appointment).toContainText(M.fr.dashboard.workspace.bookingStatuses.no_show);
+    await openDashboardAs(page, owner, salonId);
+    const appointment = dashboardAppointment(page, SERVICE);
+    await appointment.getByRole("button", { name: W.bookingActions.no_show }).click();
+    await expect(appointment).toContainText(W.bookingStatuses.no_show);
   });
 
   test("BKL-07 the booking history shows each state transition", async ({ page }) => {
@@ -132,13 +125,27 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
     const { owner, salonId } = await bookableAutomaticSalon();
 
     await makeBooking(page, customer, salonId);
+    await moveBookingToPast(salonId);
 
-    await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInAs(page, "fr", owner.email, owner.password);
-    await page.goto(`/fr/dashboard/${salonId}`);
-    await expect(page.getByTestId("calendar")).toBeVisible();
+    await openDashboardAs(page, owner, salonId);
+    const appointment = dashboardAppointment(page, SERVICE);
+    await expect(appointment).toContainText(W.bookingStatuses.confirmed);
+    await appointment.getByRole("button", { name: W.bookingActions.completed }).click();
+    await expect(appointment).toContainText(W.bookingStatuses.completed);
 
-    const appointment = page.getByTestId("calendar").getByText("Customer").first();
-    await expect(appointment).toContainText(M.fr.dashboard.workspace.bookingStatuses.confirmed);
+    const admin = adminClient();
+    const { data: booking } = await admin
+      .from("bookings")
+      .select("id")
+      .eq("salon_id", salonId)
+      .single();
+    if (!booking) throw new Error("no booking");
+    const { data: events, error } = await admin
+      .from("booking_events")
+      .select("to_status")
+      .eq("booking_id", booking.id)
+      .order("id");
+    if (error) throw new Error(error.message);
+    expect(events?.map((event) => event.to_status)).toEqual(["confirmed", "completed"]);
   });
 });
