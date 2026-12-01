@@ -6,9 +6,17 @@ import {
   type SearchAudience,
   type SearchFilters,
 } from "@salonix/domain";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { FormField } from "@/components/forms/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -231,14 +239,43 @@ export function FiltersDisclosure({
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const titleId = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  function close() {
+    setOpen(false);
+    toggle.current?.focus();
+  }
+
+  // Phones: the filters open as a bottom sheet (design system "Sheet") with scroll lock and Esc.
+  useEffect(() => {
+    if (!open) return;
+    panel.current?.focus();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
     <div>
       <Button
+        ref={toggle}
         variant="secondary"
         className="w-full lg:hidden"
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(true)}
         data-testid="filters-toggle"
       >
         <SlidersHorizontal aria-hidden="true" />
@@ -246,7 +283,46 @@ export function FiltersDisclosure({
           ? t("filtersWithCount", { count: formatNumber(activeCount, locale) })
           : t("filters")}
       </Button>
-      <div id={panelId} className={cn(open ? "mt-4 block" : "hidden", "lg:mt-0 lg:block")}>
+      {open ? (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-40 animate-fade-in bg-overlay lg:hidden"
+          onClick={close}
+        />
+      ) : null}
+      <div
+        id={panelId}
+        ref={panel}
+        tabIndex={-1}
+        role={open ? "dialog" : undefined}
+        aria-modal={open ? true : undefined}
+        aria-labelledby={open ? titleId : undefined}
+        // Applying the filters closes the sheet (the results update behind it).
+        onSubmitCapture={() => setOpen(false)}
+        className={cn(
+          open
+            ? "fixed inset-x-0 bottom-0 z-50 block max-h-[85dvh] animate-rise overflow-y-auto rounded-t-4xl bg-surface-raised p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-lg outline-none"
+            : "hidden",
+          "lg:static lg:z-auto lg:block lg:max-h-none lg:animate-none lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none",
+        )}
+      >
+        <div className="mb-3 flex items-center justify-between gap-3 lg:hidden">
+          <span
+            aria-hidden="true"
+            className="absolute start-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-border-strong rtl:translate-x-1/2"
+          />
+          <h2 id={titleId} className="text-xl font-semibold">
+            {t("filters")}
+          </h2>
+          <button
+            type="button"
+            onClick={close}
+            aria-label={t("closeFilters")}
+            className="inline-flex size-11 items-center justify-center rounded-full hover:bg-surface-muted"
+          >
+            <X aria-hidden="true" className="size-5" />
+          </button>
+        </div>
         {children}
       </div>
     </div>

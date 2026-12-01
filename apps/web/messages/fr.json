@@ -497,7 +497,12 @@
       "audience": "public",
       "q": "recherche",
       "page": "page"
-    }
+    },
+    "resultsTitleCity": "Salons à {city}",
+    "activeFilters": "Filtres appliqués",
+    "removeFilter": "Retirer le filtre : {filter}",
+    "chipQuery": "« {q} »",
+    "closeFilters": "Fermer les filtres"
   },
   "favorites": {
     "button": "Favori",
