@@ -1,0 +1,27 @@
+{
+  "name": "@salonix/mobile",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@salonix/api": "*",
+    "@salonix/domain": "*",
+    "@salonix/types": "*",
+    "@salonix/validation": "*",
+    "@supabase/supabase-js": "2.119.2",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@salonix/config": "*",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.1"
+  }
+}
