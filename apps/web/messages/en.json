@@ -537,7 +537,15 @@
     "metaTitle": "Book at {salon}",
     "unavailableTitle": "Booking unavailable",
     "unavailableText": "This salon cannot accept bookings yet.",
-    "backToSalon": "Back to salon"
+    "backToSalon": "Back to salon",
+    "galleryOpen": "Enlarge photo {index} of {total}",
+    "galleryDot": "Show photo {index} of {total}",
+    "seeAllPhotos": "See all {count} photos",
+    "lightboxLabel": "Photos of {name}",
+    "lightboxCounter": "{index} / {total}",
+    "lightboxClose": "Close",
+    "lightboxPrevious": "Previous photo",
+    "lightboxNext": "Next photo"
   },
   "booking": {
     "metaTitle": "Book at {salon}",

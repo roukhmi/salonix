@@ -1,5 +1,5 @@
 import { isApiErrorCode } from "@salonix/api";
-import { utcToZoned } from "@salonix/domain";
+import { formatMoney, utcToZoned } from "@salonix/domain";
 import type { Locale } from "@salonix/validation";
 import {
   CalendarCheck,
@@ -11,9 +11,10 @@ import {
   Users,
 } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { FavoriteButton } from "@/components/marketplace/favorite-button";
+import { SalonGallery } from "@/components/marketplace/salon-gallery";
+import { StickyBookBar } from "@/components/marketplace/sticky-book-bar";
 import { ReportForm } from "@/components/marketplace/report-form";
 import { RatingSummary, Stars, VerifiedBadge } from "@/components/marketplace/labels";
 import { SalonCover, SalonLogo, StaffAvatar } from "@/components/marketplace/salon-media";
@@ -72,6 +73,22 @@ export default async function SalonPageRoute({
   const published = salon.status === "published";
   const bookable = published && services.length > 0;
   const canReport = viewer !== null && published;
+  // Lowest listed price (fixed or "from") for the phone Book bar.
+  const listedPrices = services
+    .filter((service) => service.price_type !== "on_request" && service.price_minor !== null)
+    .map((service) => service.price_minor as number);
+  const fromPrice = listedPrices.length > 0 ? Math.min(...listedPrices) : null;
+  const galleryPhotos = gallery.flatMap((image, index) => {
+    const src = salonMediaUrl(image.path);
+    return src
+      ? [
+          {
+            src,
+            alt: t("galleryAlt", { index: formatNumber(index + 1, locale), name: salon.name }),
+          },
+        ]
+      : [];
+  });
   const location = [
     salon.neighborhood ? nameIn(salon.neighborhood, locale) : null,
     salon.city ? nameIn(salon.city, locale) : null,
@@ -226,35 +243,12 @@ export default async function SalonPageRoute({
               </section>
             ) : null}
 
-            {gallery.length > 0 ? (
-              <section aria-labelledby="gallery-title">
+            {galleryPhotos.length > 0 ? (
+              <section aria-labelledby="gallery-title" className="animate-rise">
                 <h2 id="gallery-title" className="text-display-lg font-semibold">
                   {t("gallery")}
                 </h2>
-                <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {gallery.map((image, index) => {
-                    const url = salonMediaUrl(image.path);
-                    if (!url) return null;
-                    return (
-                      <li
-                        key={image.path}
-                        className="relative aspect-square overflow-hidden rounded-xl bg-surface-muted"
-                      >
-                        <Image
-                          src={url}
-                          alt={t("galleryAlt", {
-                            index: formatNumber(index + 1, locale),
-                            name: salon.name,
-                          })}
-                          fill
-                          unoptimized
-                          sizes="(min-width: 640px) 33vw, 50vw"
-                          className="object-cover"
-                        />
-                      </li>
-                    );
-                  })}
-                </ul>
+                <SalonGallery photos={galleryPhotos} salonName={salon.name} />
               </section>
             ) : null}
 
@@ -386,6 +380,18 @@ export default async function SalonPageRoute({
           </aside>
         </div>
       </div>
+      {bookable ? (
+        <StickyBookBar
+          href={`/s/${salon.slug}/book`}
+          bookLabel={t("book")}
+          priceLabel={
+            fromPrice !== null
+              ? tMarket("priceFrom", { amount: formatMoney(fromPrice, locale) })
+              : null
+          }
+          modeLabel={allAutomatic ? t("instantConfirmation") : t("requestConfirmation")}
+        />
+      ) : null}
     </article>
   );
 }

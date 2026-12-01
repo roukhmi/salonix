@@ -537,7 +537,15 @@
     "metaTitle": "Réserver chez {salon}",
     "unavailableTitle": "Réservation indisponible",
     "unavailableText": "Ce salon ne peut pas encore être réservé.",
-    "backToSalon": "Retour au salon"
+    "backToSalon": "Retour au salon",
+    "galleryOpen": "Agrandir la photo {index} sur {total}",
+    "galleryDot": "Afficher la photo {index} sur {total}",
+    "seeAllPhotos": "Voir les {count} photos",
+    "lightboxLabel": "Photos de {name}",
+    "lightboxCounter": "{index} / {total}",
+    "lightboxClose": "Fermer",
+    "lightboxPrevious": "Photo précédente",
+    "lightboxNext": "Photo suivante"
   },
   "booking": {
     "metaTitle": "Réserver chez {salon}",
