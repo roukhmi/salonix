@@ -39,14 +39,14 @@ export function Wordmark({
             className={inverse ? "text-inverse-accent" : "text-accent"}
           />
         </svg>
+        {/* The letter is CSS-generated: decorative, so it is not part of the link's visible text
+            (the link is named "Salonix — …"; WCAG 2.5.3 label in name). */}
         <span
           className={cn(
-            "relative translate-y-1 font-[family-name:var(--font-cormorant)] text-[1.25rem] leading-none font-medium italic sm:text-[1.45rem]",
+            "relative translate-y-1 font-[family-name:var(--font-cormorant)] text-[1.25rem] leading-none font-medium italic before:content-['S'] sm:text-[1.45rem]",
             inverse ? "text-inverse-foreground" : "text-primary",
           )}
-        >
-          S
-        </span>
+        />
       </span>
       <span className="flex flex-col leading-none">
         <span
