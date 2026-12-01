@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "title": "Salonix — صالونات الحلاقة والتجميل في المغرب",
+    "title": "Salonix | صالونات الحلاقة والتجميل في المغرب",
     "description": "اعثر على صالونات الحلاقة والتجميل في جميع أنحاء المغرب واحجز مواعيدك عبر الإنترنت. أصحاب الصالونات: أنشئوا فضاءكم على Salonix مجانًا."
   },
   "common": {
@@ -14,7 +14,7 @@
   },
   "nav": {
     "mainLabel": "التنقل الرئيسي",
-    "home": "Salonix — الصفحة الرئيسية",
+    "home": "Salonix، الصفحة الرئيسية",
     "signIn": "تسجيل الدخول",
     "signUp": "إنشاء حساب",
     "account": "حسابي",
@@ -462,7 +462,7 @@
     "priceFrom": "ابتداءً من {amount}",
     "noReviews": "لا توجد تقييمات",
     "reviewsCount": "{formatted} تقييمات",
-    "ratingLabel": "التقييم: {rating} من 5 — {reviews}",
+    "ratingLabel": "التقييم: {rating} من 5، {reviews}",
     "verified": "موثّق",
     "starsLabel": "{rating} من 5 نجوم",
     "locationSeparator": "، ",

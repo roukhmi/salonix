@@ -40,7 +40,7 @@ export function Wordmark({
           />
         </svg>
         {/* The letter is CSS-generated: decorative, so it is not part of the link's visible text
-            (the link is named "Salonix — …"; WCAG 2.5.3 label in name). */}
+            (the link is named "Salonix, …"; WCAG 2.5.3 label in name). */}
         <span
           className={cn(
             "relative translate-y-1 font-[family-name:var(--font-cormorant)] text-[1.25rem] leading-none font-medium italic before:content-['S'] sm:text-[1.45rem]",

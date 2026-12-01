@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "title": "Salonix — hair and beauty salons in Morocco",
+    "title": "Salonix | Hair and beauty salons in Morocco",
     "description": "Find hair and beauty salons across Morocco and book your appointments online. Salons: create your space on Salonix for free."
   },
   "common": {
@@ -14,7 +14,7 @@
   },
   "nav": {
     "mainLabel": "Main navigation",
-    "home": "Salonix — home",
+    "home": "Salonix, home",
     "signIn": "Sign in",
     "signUp": "Create account",
     "account": "My account",
@@ -41,7 +41,7 @@
     "hero": {
       "eyebrow": "Hair and beauty salons in Morocco",
       "title": "Your beauty appointments, made simple, all across Morocco.",
-      "lead": "Salonix brings together hairdressers, barbers and beauty institutes, so you can find the right salon and book your appointment online — in Arabic, French or English.",
+      "lead": "Salonix brings together hairdressers, barbers and beauty institutes. Find the right salon and book online, in Arabic, French or English.",
       "ctaCustomer": "Create my account",
       "ctaBusiness": "I run a salon",
       "note": "Free for customers and for salons: no commission, no subscription.",
@@ -462,7 +462,7 @@
     "priceFrom": "From {amount}",
     "noReviews": "No reviews",
     "reviewsCount": "{formatted} reviews",
-    "ratingLabel": "Rating: {rating} out of 5 — {reviews}",
+    "ratingLabel": "Rating: {rating} out of 5, {reviews}",
     "verified": "Verified",
     "starsLabel": "{rating} out of 5 stars",
     "locationSeparator": " · ",
