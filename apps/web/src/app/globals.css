@@ -72,6 +72,85 @@
   --body-leading: 1.6;
 
   --radius: 1rem;
+
+  /* Design system v1 (docs/design/README.md): tokens added for the redesign. */
+  --surface-raised: #ffffff;
+  --info: #1b5a7a;
+  --info-soft: #e5f1f6;
+  --star: var(--saffron-400);
+  --overlay: rgb(23 13 18 / 0.56);
+  --overlay-strong: rgb(18 9 13 / 0.94);
+  --on-overlay: #fdfaf6;
+  --overlay-control: rgb(253 250 246 / 0.14);
+  --overlay-control-hover: rgb(253 250 246 / 0.26);
+  --skeleton: #f0e6dc;
+  --skeleton-shine: #f9f3ec;
+  --motif: #ead8c9;
+  --motif-rose: #e9c2d1;
+  --shadow-xs: 0 1px 2px rgb(42 23 32 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(42 23 32 / 0.05), 0 4px 12px rgb(42 23 32 / 0.06);
+  --shadow-md: 0 2px 6px rgb(42 23 32 / 0.06), 0 14px 32px -8px rgb(42 23 32 / 0.18);
+  --shadow-lg: 0 24px 56px -12px rgb(42 23 32 / 0.28);
+
+  /* Motion (design system "Motion"): entrances decelerate, exits are faster. */
+  --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-fast: 180ms;
+  --dur-exit: 200ms;
+  --dur-hover: 300ms;
+  --dur-stagger: 40ms;
+  --dur-shimmer: 1400ms;
+  --sx-dir: 1;
+
+  /* Layout: the hosting badge (bottom-end corner) must never cover an action. */
+  --badge-clear-y: 64px;
+}
+
+[dir="rtl"] {
+  --sx-dir: -1;
+}
+
+/* Dark palette (design system): applied with data-theme="dark" on <html>. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #170d12;
+  --foreground: #f8f1ea;
+  --surface: #2a1720;
+  --surface-muted: #1f1218;
+  --surface-raised: #35212b;
+  --muted-foreground: #c7b4bc;
+  --border: #432d38;
+  --border-strong: #5e4552;
+  --input: #93798a;
+  --primary: #ee93b5;
+  --primary-hover: #f6b3cb;
+  --primary-foreground: #2a0e1a;
+  --primary-soft: #3b1a29;
+  --primary-soft-foreground: #f6b3cb;
+  --accent: #f0b550;
+  --accent-soft: #382810;
+  --accent-soft-foreground: #f5c977;
+  --ring: #f4b6cb;
+  --success: #7dd3a2;
+  --success-soft: #13301f;
+  --warning: #f2c46b;
+  --warning-soft: #352608;
+  --destructive: #ff9b90;
+  --destructive-soft: #3e1612;
+  --info: #8cc7e6;
+  --info-soft: #0f2938;
+  --inverse: #0e070a;
+  --inverse-foreground: #f8f1ea;
+  --overlay: rgb(8 4 6 / 0.72);
+  --overlay-strong: rgb(8 4 6 / 0.96);
+  --skeleton: #2e1c25;
+  --skeleton-shine: #3b2631;
+  --motif: #3b2430;
+  --motif-rose: #5a2840;
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 2px 6px rgb(0 0 0 / 0.45), 0 14px 32px -8px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 24px 56px -12px rgb(0 0 0 / 0.7);
 }
 
 /* Arabic: native fonts first, no letter-spacing (it breaks the joins), taller lines. */
@@ -124,6 +203,23 @@
   --color-sand-200: var(--sand-200);
   --color-sand-300: var(--sand-300);
   --color-ink-800: var(--ink-800);
+  --color-surface-raised: var(--surface-raised);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-star: var(--star);
+  --color-overlay: var(--overlay);
+  --color-overlay-strong: var(--overlay-strong);
+  --color-on-overlay: var(--on-overlay);
+  --color-overlay-control: var(--overlay-control);
+  --color-overlay-control-hover: var(--overlay-control-hover);
+  --color-skeleton: var(--skeleton);
+  --color-motif: var(--motif);
+  --color-motif-rose: var(--motif-rose);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --ease-emphasis: var(--ease-emphasis);
 
   --font-sans: var(--app-font-sans);
   --font-display: var(--app-font-display);
@@ -147,7 +243,8 @@
   --shadow-lifted: 0 2px 6px rgb(42 23 32 / 0.06), 0 24px 48px -20px rgb(42 23 32 / 0.32);
 
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-rise: rise 0.7s var(--ease-out-soft) both;
+  --animate-rise: rise 0.6s var(--ease-out-soft) both;
+  --animate-shimmer: shimmer var(--dur-shimmer) cubic-bezier(0.65, 0, 0.35, 1) infinite;
   --animate-fade-in: fade-in 0.35s var(--ease-out-soft) both;
   --animate-pop-in: pop-in 0.3s var(--ease-out-soft) both;
   --animate-step-in: step-in 0.45s var(--ease-out-soft) both;
@@ -163,6 +260,39 @@
 @keyframes fade-in {
   from {
     opacity: 0;
+  }
+}
+
+/* Skeleton shine, travelling in the reading direction. */
+@keyframes shimmer {
+  from {
+    translate: calc(-100% * var(--sx-dir)) 0;
+  }
+  to {
+    translate: calc(100% * var(--sx-dir)) 0;
+  }
+}
+
+/* Booking success moment (design system "SuccessMoment"). */
+@keyframes success-star {
+  from {
+    opacity: 0;
+    rotate: -45deg;
+    scale: 0.6;
+  }
+}
+
+@keyframes success-spark {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-44px) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-68px) scale(1);
   }
 }
 
@@ -276,6 +406,7 @@
     ::before,
     ::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;

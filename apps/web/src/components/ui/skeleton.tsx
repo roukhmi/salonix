@@ -6,8 +6,11 @@ export function Skeleton({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="skeleton"
       aria-hidden="true"
-      className={cn("animate-pulse rounded-lg bg-sand-200", className)}
+      className={cn("relative overflow-hidden rounded-lg bg-skeleton", className)}
       {...props}
-    />
+    >
+      {/* Shine travelling in the reading direction (off under reduced motion). */}
+      <span className="absolute inset-0 animate-shimmer bg-gradient-to-r from-transparent via-[var(--skeleton-shine)] to-transparent motion-reduce:hidden" />
+    </div>
   );
 }

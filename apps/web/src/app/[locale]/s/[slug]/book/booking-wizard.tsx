@@ -7,12 +7,10 @@ import {
   ArrowRight,
   CalendarCheck,
   Check,
-  CircleCheck,
   Clock,
   LoaderCircle,
   LogIn,
   RotateCcw,
-  Send,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -27,6 +25,7 @@ import { ChoiceCard } from "@/components/forms/choice-card";
 import { FieldError } from "@/components/forms/form-field";
 import { useDurationLabel, usePriceLabel } from "@/components/marketplace/labels";
 import { StaffAvatar } from "@/components/marketplace/salon-media";
+import { SuccessMoment } from "@/components/marketplace/success-moment";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -396,39 +395,26 @@ export function BookingWizard({
         data-status={done.status}
         className="mx-auto max-w-2xl rounded-3xl border border-border bg-surface p-6 text-center shadow-soft sm:p-10"
       >
-        <span
-          className={cn(
-            "mx-auto inline-flex size-16 items-center justify-center rounded-full",
-            confirmed
-              ? "bg-success-soft text-success"
-              : "bg-accent-soft text-accent-soft-foreground",
-          )}
-        >
-          {confirmed ? (
-            <CircleCheck aria-hidden="true" className="size-8" />
-          ) : (
-            <Send aria-hidden="true" className="size-7 rtl:-scale-x-100" />
-          )}
-        </span>
+        <SuccessMoment variant={confirmed ? "confirmed" : "pending"} />
         <h2
           id="booking-done-title"
           ref={doneRef}
           tabIndex={-1}
-          className="mt-5 text-display-lg font-semibold outline-none"
+          className="mt-5 animate-rise text-display-lg font-semibold outline-none [animation-delay:600ms]"
         >
           {confirmed ? t("done.confirmedTitle") : t("done.pendingTitle")}
         </h2>
-        <p className="mt-3 text-lg text-muted-foreground">
+        <p className="mt-3 animate-rise text-lg text-muted-foreground [animation-delay:660ms]">
           {t("done.when", {
             salon: salon.name,
             date: formatLocalDate(done.date, locale),
             time: done.time,
           })}
         </p>
-        <p className="mt-3 text-muted-foreground">
+        <p className="mt-3 animate-rise text-muted-foreground [animation-delay:720ms]">
           {confirmed ? t("done.confirmedText") : t("done.pendingText")}
         </p>
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <div className="mt-8 flex animate-rise flex-col justify-center gap-3 [animation-delay:780ms] sm:flex-row">
           <Link href="/bookings" className={buttonVariants({ size: "lg" })}>
             <CalendarCheck aria-hidden="true" />
             {t("done.myBookings")}

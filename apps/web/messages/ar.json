@@ -537,7 +537,15 @@
     "metaTitle": "احجز في {salon}",
     "unavailableTitle": "الحجز غير متاح",
     "unavailableText": "هذا الصالون لا يقبل الحجوزات بعد.",
-    "backToSalon": "العودة إلى الصالون"
+    "backToSalon": "العودة إلى الصالون",
+    "galleryOpen": "تكبير الصورة {index} من {total}",
+    "galleryDot": "عرض الصورة {index} من {total}",
+    "seeAllPhotos": "عرض الصور ({count})",
+    "lightboxLabel": "صور {name}",
+    "lightboxCounter": "{index} من {total}",
+    "lightboxClose": "إغلاق",
+    "lightboxPrevious": "الصورة السابقة",
+    "lightboxNext": "الصورة التالية"
   },
   "booking": {
     "metaTitle": "احجز في {salon}",
