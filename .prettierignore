@@ -12,3 +12,6 @@ supabase/.branches
 packages/types/src/database.ts
 # Supabase email templates are Go templates, not plain HTML
 supabase/templates
+
+# Local agent tool config (Kilo)
+.kilo/

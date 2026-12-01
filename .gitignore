@@ -37,3 +37,6 @@ supabase/.temp/
 Thumbs.db
 *.log
 .idea/
+
+# Local agent tool config (Kilo)
+.kilo/
