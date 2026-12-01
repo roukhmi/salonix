@@ -24,3 +24,9 @@
 [build.environment]
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
+
+# Next.js runtime (SSR, Server Actions, src/proxy.ts at the edge). Declared explicitly because
+# sites created through the Netlify API skip framework detection and would otherwise serve
+# apps/web/.next as static files (404 everywhere). Netlify installs it from its plugin directory.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

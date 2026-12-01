@@ -129,8 +129,13 @@ test.describe("Marketplace search", { tag: "@db" }, () => {
     if (!slug) throw new Error("no slug");
 
     await page.goto(`/fr/s/${slug}`);
-    await expect(page.getByTestId("favorite-toggle")).toBeVisible();
-    await page.getByTestId("favorite-toggle").click();
+    const toggle = page.getByTestId("favorite-toggle");
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    // The button is optimistic: wait until the save has finished (aria-busy cleared).
+    await expect(toggle).not.toHaveAttribute("aria-busy");
+    await page.reload();
     await expect(page.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -145,11 +150,22 @@ test.describe("Marketplace search", { tag: "@db" }, () => {
     if (!slug) throw new Error("no slug");
 
     await page.goto(`/fr/s/${slug}`);
-    await expect(page.getByTestId("favorite-toggle")).toBeVisible();
-    await page.getByTestId("favorite-toggle").click();
-    await expect(page.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "true");
-    await page.getByTestId("favorite-toggle").click();
-    await expect(page.getByTestId("favorite-toggle")).toHaveAttribute("aria-pressed", "false");
+    const toggle = page.getByTestId("favorite-toggle");
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    // Clicks are ignored while a save is in flight (optimistic button): wait for it to finish.
+    await expect(toggle).not.toHaveAttribute("aria-busy");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(toggle).not.toHaveAttribute("aria-busy");
+
+    const { data: rows } = await admin
+      .from("favorites")
+      .select("salon_id")
+      .eq("user_id", customer.id)
+      .eq("salon_id", salonId);
+    expect(rows ?? []).toHaveLength(0);
   });
 
   test("MKT-10 load more results (pagination)", async ({ page }) => {
