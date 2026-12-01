@@ -8,7 +8,7 @@ import {
   createServiceForSalon,
   createStaffForSalon,
 } from "./support/supabase";
-import { M, signInViaUi } from "./support/ui";
+import { M, signInAs } from "./support/ui";
 
 async function bookableAutomaticSalon() {
   const owner = await createConfirmedUser({ accountType: "business" });
@@ -91,7 +91,7 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await expect(page.getByTestId("dates")).toBeVisible();
     const firstDate = page.getByTestId("date-option").first();
     await expect(firstDate).toBeVisible();
-    await firstDate.click();
+    await firstDate.locator("..").click();
     await expect(page.getByTestId("times")).toBeVisible();
   });
 
@@ -108,11 +108,11 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
+    await page.getByTestId("date-option").first().locator("..").click();
     await expect(page.getByTestId("times")).toBeVisible();
     const firstTime = page.getByTestId("time-option").first();
     await expect(firstTime).toBeVisible();
-    await firstTime.click();
+    await firstTime.locator("..").click();
     await page.getByTestId("step-next").click();
     await expect(page.getByTestId("step-confirm")).toBeVisible();
   });
@@ -125,7 +125,7 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     const slug = data?.slug;
     if (!slug) throw new Error("no slug");
 
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", customer.email, customer.password);
 
     await page.goto(`/fr/s/${slug}`);
     await page.getByTestId("book-cta").click();
@@ -133,8 +133,8 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
+    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await expect(page.getByTestId("step-confirm")).toBeVisible();
 
@@ -153,7 +153,7 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     const slug = data?.slug;
     if (!slug) throw new Error("no slug");
 
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", customer.email, customer.password);
 
     await page.goto(`/fr/s/${slug}`);
     await page.getByTestId("book-cta").click();
@@ -161,8 +161,8 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
+    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
     await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "confirmed");
@@ -184,7 +184,7 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     const slug = data?.slug;
     if (!slug) throw new Error("no slug");
 
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", customer.email, customer.password);
 
     await page.goto(`/fr/s/${slug}`);
     await page.getByTestId("book-cta").click();
@@ -192,8 +192,8 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
+    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
 
@@ -209,7 +209,7 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     const slug = data?.slug;
     if (!slug) throw new Error("no slug");
 
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", customer.email, customer.password);
 
     await page.goto(`/fr/s/${slug}`);
     await page.getByTestId("book-cta").click();
@@ -217,8 +217,8 @@ test.describe("Automatic booking (customer flow)", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
+    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
     await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "confirmed");

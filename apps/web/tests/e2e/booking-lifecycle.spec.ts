@@ -9,7 +9,7 @@ import {
   createStaffForSalon,
   type TestUser,
 } from "./support/supabase";
-import { M, signInViaUi } from "./support/ui";
+import { M, signInAs } from "./support/ui";
 
 async function bookableAutomaticSalon() {
   const owner = await createConfirmedUser({ accountType: "business" });
@@ -32,15 +32,15 @@ async function makeBooking(page: Page, customer: TestUser, salonId: string) {
   const slug = data?.slug;
   if (!slug) throw new Error("no slug");
 
-  await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+  await signInAs(page, "fr", customer.email, customer.password);
   await page.goto(`/fr/s/${slug}`);
   await page.getByTestId("book-cta").click();
   await page.getByRole("checkbox", { name: /./ }).first().check();
   await page.getByTestId("step-next").click();
   await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
   await page.getByTestId("step-next").click();
-  await page.getByTestId("date-option").first().click();
-  await page.getByTestId("time-option").first().click();
+  await page.getByTestId("date-option").first().locator("..").click();
+  await page.getByTestId("time-option").first().locator("..").click();
   await page.getByTestId("step-next").click();
   await page.getByTestId("confirm-booking").click();
   await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "confirmed");
@@ -69,7 +69,7 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
     await makeBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       M.fr.dashboard.workspace.title,
@@ -98,7 +98,7 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
     await makeBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
     await expect(page.getByTestId("calendar")).toBeVisible();
 
@@ -116,7 +116,7 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
     await makeBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
     await expect(page.getByTestId("calendar")).toBeVisible();
 
@@ -134,7 +134,7 @@ test.describe("Booking lifecycle (customer + salon)", { tag: "@db" }, () => {
     await makeBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
     await expect(page.getByTestId("calendar")).toBeVisible();
 

@@ -8,7 +8,7 @@ import {
   createServiceForSalon,
   createStaffForSalon,
 } from "./support/supabase";
-import { M, signInViaUi } from "./support/ui";
+import { M, signInAs } from "./support/ui";
 
 async function bookableManualSalon() {
   const owner = await createConfirmedUser({ accountType: "business" });
@@ -34,7 +34,7 @@ test.describe("Notifications", { tag: "@db" }, () => {
     const slug = data?.slug;
     if (!slug) throw new Error("no slug");
 
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", customer.email, customer.password);
 
     await page.goto(`/fr/s/${slug}`);
     await page.getByTestId("book-cta").click();
@@ -42,8 +42,8 @@ test.describe("Notifications", { tag: "@db" }, () => {
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
+    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
     await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "pending");
@@ -51,7 +51,7 @@ test.describe("Notifications", { tag: "@db" }, () => {
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
     await expect(page).toHaveURL(/\/fr$/);
 
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto("/fr/notifications");
     await expect(page.getByTestId("notification-list")).toBeVisible();
     await expect(page.getByTestId("notification-list")).toContainText(M.fr.nav.bookings);
@@ -65,21 +65,21 @@ test.describe("Notifications", { tag: "@db" }, () => {
     if (!slug) throw new Error("no slug");
 
     const customer = await createConfirmedUser({ accountType: "customer" });
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", customer.email, customer.password);
     await page.goto(`/fr/s/${slug}`);
     await page.getByTestId("book-cta").click();
     await page.getByRole("checkbox", { name: /./ }).first().check();
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
+    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
     await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "pending");
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto("/fr/notifications");
     await expect(page.getByTestId("notification-list")).toBeVisible();
 
@@ -99,21 +99,21 @@ test.describe("Notifications", { tag: "@db" }, () => {
     const slug = data?.slug;
     if (!slug) throw new Error("no slug");
 
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", customer.email, customer.password);
     await page.goto(`/fr/s/${slug}`);
     await page.getByTestId("book-cta").click();
     await page.getByRole("checkbox", { name: /./ }).first().check();
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
+    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
     await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "pending");
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto("/fr/notifications");
 
     const notifications = await admin

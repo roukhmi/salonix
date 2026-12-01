@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { createConfirmedUser, createSalonAs } from "./support/supabase";
-import { M, signInViaUi } from "./support/ui";
+import { M, signInAs } from "./support/ui";
 
 test.describe("Media & privacy", { tag: "@db" }, () => {
   test("MED-01 allowed image formats upload (PNG, JPEG, WebP)", async ({ page }) => {
     const owner = await createConfirmedUser({ accountType: "business" });
     const salonId = await createSalonAs(owner, `Salon Media ${Date.now().toString(36)}`);
 
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
 
     const settings = page.locator("#settings");
@@ -32,7 +32,7 @@ test.describe("Media & privacy", { tag: "@db" }, () => {
     const owner = await createConfirmedUser({ accountType: "business" });
     const salonId = await createSalonAs(owner, `Salon BadFmt ${Date.now().toString(36)}`);
 
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
 
     const settings = page.locator("#settings");
@@ -52,7 +52,7 @@ test.describe("Media & privacy", { tag: "@db" }, () => {
     const owner = await createConfirmedUser({ accountType: "business" });
     const salonId = await createSalonAs(owner, `Salon Big ${Date.now().toString(36)}`);
 
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
 
     const settings = page.locator("#settings");

@@ -49,5 +49,16 @@ export async function signInViaUi(
   await page.getByRole("button", { name: M[locale].auth.signIn.submit }).click();
 }
 
+/**
+ * Signs in with valid credentials and waits until the session is established (the app
+ * redirects away from the sign-in page). Any previous session is dropped first, so tests
+ * can switch from one user to another on the same page.
+ */
+export async function signInAs(page: Page, locale: TestLocale, email: string, password: string) {
+  await page.context().clearCookies();
+  await signInViaUi(page, locale, email, password);
+  await expect(page).not.toHaveURL(/\/sign-in(\?|$)/);
+}
+
 /** Every visible element that can receive a pointer or keyboard action. */
 export const INTERACTIVE = "a[href], button, input, select, textarea, [role='button']";

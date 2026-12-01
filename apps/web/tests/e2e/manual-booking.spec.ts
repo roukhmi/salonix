@@ -9,7 +9,7 @@ import {
   createStaffForSalon,
   type TestUser,
 } from "./support/supabase";
-import { M, signInViaUi } from "./support/ui";
+import { M, signInAs } from "./support/ui";
 
 async function bookableManualSalon() {
   const owner = await createConfirmedUser({ accountType: "business" });
@@ -32,15 +32,15 @@ async function requestBooking(page: Page, customer: TestUser, salonId: string) {
   const slug = data?.slug;
   if (!slug) throw new Error("no slug");
 
-  await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+  await signInAs(page, "fr", customer.email, customer.password);
   await page.goto(`/fr/s/${slug}`);
   await page.getByTestId("book-cta").click();
   await page.getByRole("checkbox", { name: /./ }).first().check();
   await page.getByTestId("step-next").click();
   await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
   await page.getByTestId("step-next").click();
-  await page.getByTestId("date-option").first().click();
-  await page.getByTestId("time-option").first().click();
+  await page.getByTestId("date-option").first().locator("..").click();
+  await page.getByTestId("time-option").first().locator("..").click();
   await page.getByTestId("step-next").click();
   await page.getByTestId("confirm-booking").click();
   await expect(page.getByTestId("booking-done")).toHaveAttribute("data-status", "pending");
@@ -66,7 +66,7 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     await requestBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
     await expect(page.getByTestId("calendar")).toBeVisible();
     await expect(page.getByTestId("calendar")).toContainText(
@@ -81,7 +81,7 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     await requestBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
     await expect(page.getByTestId("calendar")).toBeVisible();
 
@@ -99,7 +99,7 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     await requestBooking(page, customer, salonId);
 
     await page.getByRole("button", { name: M.fr.nav.signOut }).click();
-    await signInViaUi(page, "fr", owner.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", owner.email, owner.password);
     await page.goto(`/fr/dashboard/${salonId}`);
     await expect(page.getByTestId("calendar")).toBeVisible();
 
@@ -145,21 +145,21 @@ test.describe("Manual booking (customer request → salon approval)", { tag: "@d
     const slug = data?.slug;
     if (!slug) throw new Error("no slug");
 
-    await signInViaUi(page, "fr", customer.email, "Salonix-e2e-2026!");
+    await signInAs(page, "fr", customer.email, customer.password);
     await page.goto(`/fr/s/${slug}`);
     await page.getByTestId("book-cta").click();
     await page.getByRole("checkbox", { name: /./ }).first().check();
     await page.getByTestId("step-next").click();
     await page.getByRole("radio", { name: M.fr.booking.anyStaff }).click();
     await page.getByTestId("step-next").click();
-    await page.getByTestId("date-option").first().click();
-    await page.getByTestId("time-option").first().click();
+    await page.getByTestId("date-option").first().locator("..").click();
+    await page.getByTestId("time-option").first().locator("..").click();
     await page.getByTestId("step-next").click();
     await page.getByTestId("confirm-booking").click();
 
     const otherContext = await browser.newContext();
     const otherPage = await otherContext.newPage();
-    await signInViaUi(otherPage, "fr", otherCustomer.email, "Salonix-e2e-2026!");
+    await signInAs(otherPage, "fr", otherCustomer.email, otherCustomer.password);
     await otherPage.goto("/fr/bookings");
     await expect(otherPage.getByTestId("booking-list")).toHaveCount(0);
     await otherContext.close();
