@@ -15,8 +15,6 @@ export const HERO_SLIDES: ReadonlyArray<Pick<HeroSlide, "src" | "tone">> = [
   { src: "/hero/stylist-blow-dry.jpg", tone: "saffron" },
   // William Argueta, Unsplash (1Wxm71sR51s): barber shaping a fade with clippers.
   { src: "/hero/men-fade-clipper.jpg", tone: "ink" },
-  // Waves Barbershop, Unsplash (qIRQSs-ziyc): warm-lit barbershop with barber chairs.
-  { src: "/hero/barbershop-warm.jpg", tone: "saffron" },
   // John Karlo Mendoza, Unsplash (idzUojjazCg): barber cutting a man's hair with scissors.
   { src: "/hero/men-scissor-cut.jpg", tone: "ink" },
 ];
