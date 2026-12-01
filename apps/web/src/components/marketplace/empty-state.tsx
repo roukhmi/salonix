@@ -23,7 +23,7 @@ export function EmptyState({
     <div
       data-testid={testId}
       className={cn(
-        "relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl border border-dashed border-border-strong bg-surface px-6 py-12 text-center",
+        "relative flex animate-pop-in flex-col items-center gap-4 overflow-hidden rounded-3xl border border-dashed border-border-strong bg-surface px-6 py-12 text-center",
         className,
       )}
     >

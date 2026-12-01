@@ -12,6 +12,7 @@ import { formatNumber } from "@/lib/format";
 import type { SearchRow } from "@/lib/marketplace-types";
 import { hasMoreResults } from "@/lib/search";
 import { cn } from "@/lib/utils";
+import { stagger } from "@/lib/motion";
 import { SalonCard } from "./salon-card";
 
 /**
@@ -90,7 +91,7 @@ export function ResultsList({
       </p>
       <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" data-testid="results">
         {rows.map((row, index) => (
-          <li key={row.id}>
+          <li key={row.id} className="animate-rise" style={stagger(index)}>
             <SalonCard
               salon={row}
               categoryNames={categoryNames}
