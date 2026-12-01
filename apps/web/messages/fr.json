@@ -24,7 +24,8 @@
     "signOut": "Se déconnecter",
     "menu": "Menu",
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu"
+    "closeMenu": "Fermer le menu",
+    "admin": "Admin"
   },
   "language": {
     "label": "Langue",
@@ -638,5 +639,136 @@
     "bellLabel": "Notifications",
     "unreadCount": "{count} notifications non lues",
     "unavailable": "Impossible de charger vos notifications."
+  },
+  "admin": {
+    "title": "Administration",
+    "lead": {
+      "admin": "Modérez les contenus, gérez les salons et les comptes, et suivez chaque action dans le journal d’audit.",
+      "moderator": "Examinez les contenus signalés et modérez les avis."
+    },
+    "unavailable": "Impossible de charger les statistiques de la plateforme.",
+    "saved": "Modification enregistrée.",
+    "filterStatus": "Statut",
+    "all": "Tous",
+    "apply": "Appliquer",
+    "unknownSalon": "Salon non visible",
+    "nav": {
+      "label": "Sections d’administration",
+      "overview": "Vue d’ensemble",
+      "salons": "Salons",
+      "reviews": "Avis",
+      "reports": "Signalements",
+      "users": "Utilisateurs",
+      "audit": "Journal d’audit"
+    },
+    "stats": {
+      "title": "La plateforme en un coup d’œil",
+      "users": "Comptes",
+      "salons_published": "Salons publiés",
+      "salons_draft": "Salons en brouillon",
+      "salons_suspended": "Salons suspendus",
+      "bookings_30d": "Réservations (30 jours)",
+      "reviews_published": "Avis publiés",
+      "reviews_flagged": "Avis signalés",
+      "reports_open": "Signalements ouverts"
+    },
+    "salons": {
+      "title": "Salons",
+      "empty": "Aucun salon ne correspond à ce filtre.",
+      "verified": "Vérifié",
+      "suspendedFor": "Suspendu : {reason}",
+      "verify": "Vérifier",
+      "unverify": "Retirer la vérification",
+      "unsuspend": "Lever la suspension",
+      "suspend": "Suspendre",
+      "reasonFor": "Motif de suspension pour {name}",
+      "reasonPlaceholder": "Motif (obligatoire)"
+    },
+    "reviews": {
+      "title": "Avis",
+      "empty": "Aucun avis ne correspond à ce filtre.",
+      "rating": "{rating}/5",
+      "statuses": {
+        "published": "Publié",
+        "flagged": "Signalé",
+        "hidden": "Masqué"
+      },
+      "anonymous": "Client anonyme",
+      "actions": {
+        "published": "Publier",
+        "flagged": "Signaler",
+        "hidden": "Masquer"
+      }
+    },
+    "reports": {
+      "title": "Signalements",
+      "viewLabel": "Listes de signalements",
+      "viewOpen": "À traiter",
+      "viewClosed": "Clôturés",
+      "empty": "Aucun signalement à traiter.",
+      "emptyClosed": "Aucun signalement clôturé pour l’instant.",
+      "statuses": {
+        "open": "Ouvert",
+        "reviewing": "En examen",
+        "resolved": "Résolu",
+        "dismissed": "Rejeté"
+      },
+      "targets": {
+        "salon": "Salon",
+        "review": "Avis",
+        "user": "Compte",
+        "media": "Photo"
+      },
+      "noComment": "Avis sans commentaire",
+      "targetUnavailable": "Ce contenu n’est plus visible.",
+      "note": "Note : {note}",
+      "noteLabel": "Note (facultative)",
+      "actions": {
+        "reviewing": "Examiner",
+        "resolved": "Résoudre",
+        "dismissed": "Rejeter"
+      }
+    },
+    "users": {
+      "title": "Utilisateurs",
+      "searchLabel": "E-mail ou nom",
+      "search": "Rechercher",
+      "empty": "Aucun compte trouvé.",
+      "noName": "Sans nom",
+      "joined": "Inscrit le {date}",
+      "roles": {
+        "admin": "Administrateur",
+        "moderator": "Modérateur",
+        "none": "Aucun rôle plateforme"
+      },
+      "you": "Vous",
+      "roleFor": "Rôle plateforme de {name}",
+      "saveRole": "Enregistrer le rôle"
+    },
+    "audit": {
+      "title": "Journal d’audit",
+      "empty": "Aucune entrée pour l’instant.",
+      "when": "Date",
+      "action": "Action",
+      "entity": "Élément",
+      "actor": "Par",
+      "system": "Système"
+    }
+  },
+  "report": {
+    "salon": "Signaler ce salon",
+    "review": "Signaler cet avis",
+    "reasonLabel": "Motif",
+    "chooseReason": "Choisissez un motif",
+    "reasons": {
+      "spam": "Spam ou publicité",
+      "inappropriate": "Contenu inapproprié",
+      "fake": "Faux ou trompeur",
+      "harassment": "Harcèlement",
+      "other": "Autre chose"
+    },
+    "detailsLabel": "Détails (facultatif)",
+    "submit": "Envoyer le signalement",
+    "sent": "Merci. Notre équipe va examiner votre signalement."
   }
 }

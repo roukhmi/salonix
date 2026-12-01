@@ -256,7 +256,7 @@ select set_eq(
       ('public.admin_set_platform_role(uuid, public.platform_role)'::regprocedure::text, 'authenticated'),
       ('public.admin_list_users(text, integer, integer)'::regprocedure::text, 'authenticated'),
       ('public.admin_platform_stats()'::regprocedure::text, 'authenticated')
-  $,
+  $$,
   'DB-SCH-02 anon/authenticated can execute exactly the RPCs and RLS helpers of the matrix'
 );
 
@@ -396,7 +396,7 @@ select set_eq(
       ('public.admin_set_platform_role(uuid, public.platform_role)'::regprocedure::text),
       ('public.admin_list_users(text, integer, integer)'::regprocedure::text),
       ('public.admin_platform_stats()'::regprocedure::text)
-  $,
+  $$,
   'DB-SCH-02 service_role can execute exactly the public RPCs (nothing in private)'
 );
 

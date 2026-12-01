@@ -508,8 +508,9 @@ export function BookingWizard({
         </nav>
 
         <section
+          key={step}
           aria-labelledby="step-title"
-          className="mt-6 rounded-3xl border border-border bg-surface p-5 shadow-soft sm:p-8"
+          className="mt-6 animate-step-in rounded-3xl border border-border bg-surface p-5 shadow-soft sm:p-8"
           data-testid={`step-${step}`}
         >
           <p className="text-sm font-semibold text-primary">

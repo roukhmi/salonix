@@ -1,3 +1,4 @@
+import { isApiErrorCode } from "@salonix/api";
 import { utcToZoned } from "@salonix/domain";
 import type { Locale } from "@salonix/validation";
 import {
@@ -13,6 +14,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { FavoriteButton } from "@/components/marketplace/favorite-button";
+import { ReportForm } from "@/components/marketplace/report-form";
 import { RatingSummary, Stars, VerifiedBadge } from "@/components/marketplace/labels";
 import { SalonCover, SalonLogo, StaffAvatar } from "@/components/marketplace/salon-media";
 import { ServiceList } from "@/components/marketplace/service-list";
@@ -46,8 +48,12 @@ export async function generateMetadata({
 }
 
 /** Salon page (MKT-05…MKT-09): everything a customer needs before booking. */
-export default async function SalonPageRoute({ params }: PageProps<"/[locale]/s/[slug]">) {
+export default async function SalonPageRoute({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/s/[slug]">) {
   const locale = await pageLocale(params);
+  const { report } = await searchParams;
   const { slug } = await params;
   const page = await loadSalonPage(slug);
   const { salon } = page;
@@ -58,10 +64,14 @@ export default async function SalonPageRoute({ params }: PageProps<"/[locale]/s/
   const viewer = await getViewer();
   const favorite = viewer ? await isFavoriteSalon(salon.id) : false;
   const t = await getTranslations({ locale, namespace: "salonPage" });
+  const tReport = await getTranslations({ locale, namespace: "report" });
+  const tErrors = await getTranslations({ locale, namespace: "apiErrors" });
+  const returnTo = `/${locale}/s/${salon.slug}`;
   const tAudience = await getTranslations({ locale, namespace: "salon.audience" });
   const tMarket = await getTranslations({ locale, namespace: "marketplace" });
   const published = salon.status === "published";
   const bookable = published && services.length > 0;
+  const canReport = viewer !== null && published;
   const location = [
     salon.neighborhood ? nameIn(salon.neighborhood, locale) : null,
     salon.city ? nameIn(salon.city, locale) : null,
@@ -140,6 +150,19 @@ export default async function SalonPageRoute({ params }: PageProps<"/[locale]/s/
           </div>
         </header>
 
+        {typeof report === "string" ? (
+          <Alert
+            tone={report === "ok" ? "success" : "error"}
+            className="mb-8"
+            data-testid="report-result"
+          >
+            {report === "ok"
+              ? tReport("sent")
+              : isApiErrorCode(report)
+                ? tErrors(report)
+                : tErrors("UNKNOWN")}
+          </Alert>
+        ) : null}
         {!published ? (
           <Alert className="mb-8" data-testid="salon-preview">
             {t("preview")}
@@ -254,6 +277,15 @@ export default async function SalonPageRoute({ params }: PageProps<"/[locale]/s/
                       {review.comment ? (
                         <p className="mt-3 whitespace-pre-line">{review.comment}</p>
                       ) : null}
+                      {canReport ? (
+                        <ReportForm
+                          locale={locale}
+                          targetType="review"
+                          targetId={review.id}
+                          returnTo={returnTo}
+                          className="mt-3"
+                        />
+                      ) : null}
                       {review.salon_reply ? (
                         <div className="mt-4 rounded-xl border-s-4 border-primary/40 bg-surface-muted p-4">
                           <p className="text-sm font-semibold">{t("salonReply")}</p>
@@ -331,6 +363,14 @@ export default async function SalonPageRoute({ params }: PageProps<"/[locale]/s/
                 </a>
               ) : null}
             </div>
+            {canReport ? (
+              <ReportForm
+                locale={locale}
+                targetType="salon"
+                targetId={salon.id}
+                returnTo={returnTo}
+              />
+            ) : null}
           </aside>
         </div>
       </div>

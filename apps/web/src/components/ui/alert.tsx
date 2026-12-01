@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
-  "flex items-start gap-3 rounded-xl border px-4 py-3 text-[0.9375rem] leading-6",
+  "flex animate-pop-in items-start gap-3 rounded-xl border px-4 py-3 text-[0.9375rem] leading-6",
   {
     variants: {
       tone: {

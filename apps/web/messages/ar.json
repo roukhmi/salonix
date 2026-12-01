@@ -24,7 +24,8 @@
     "signOut": "تسجيل الخروج",
     "menu": "القائمة",
     "openMenu": "فتح القائمة",
-    "closeMenu": "إغلاق القائمة"
+    "closeMenu": "إغلاق القائمة",
+    "admin": "الإدارة"
   },
   "language": {
     "label": "اللغة",
@@ -638,5 +639,136 @@
     "bellLabel": "الإشعارات",
     "unreadCount": "{count} إشعارات غير مقروءة",
     "unavailable": "تعذّر تحميل الإشعارات."
+  },
+  "admin": {
+    "title": "الإدارة",
+    "lead": {
+      "admin": "راجع المحتوى، وأدر الصالونات والحسابات، وتابع كل إجراء في سجل التدقيق.",
+      "moderator": "راجع المحتوى المُبلَّغ عنه وأشرف على التقييمات."
+    },
+    "unavailable": "تعذّر تحميل إحصائيات المنصة.",
+    "saved": "تم حفظ التغيير.",
+    "filterStatus": "الحالة",
+    "all": "الكل",
+    "apply": "تطبيق",
+    "unknownSalon": "صالون غير ظاهر",
+    "nav": {
+      "label": "أقسام الإدارة",
+      "overview": "نظرة عامة",
+      "salons": "الصالونات",
+      "reviews": "التقييمات",
+      "reports": "البلاغات",
+      "users": "المستخدمون",
+      "audit": "سجل التدقيق"
+    },
+    "stats": {
+      "title": "المنصة في لمحة",
+      "users": "الحسابات",
+      "salons_published": "صالونات منشورة",
+      "salons_draft": "صالونات مسودة",
+      "salons_suspended": "صالونات موقوفة",
+      "bookings_30d": "الحجوزات (30 يومًا)",
+      "reviews_published": "تقييمات منشورة",
+      "reviews_flagged": "تقييمات مُعلَّمة",
+      "reports_open": "بلاغات مفتوحة"
+    },
+    "salons": {
+      "title": "الصالونات",
+      "empty": "لا توجد صالونات تطابق هذا الفلتر.",
+      "verified": "موثَّق",
+      "suspendedFor": "موقوف: {reason}",
+      "verify": "توثيق",
+      "unverify": "إلغاء التوثيق",
+      "unsuspend": "رفع الإيقاف",
+      "suspend": "إيقاف",
+      "reasonFor": "سبب إيقاف {name}",
+      "reasonPlaceholder": "السبب (إلزامي)"
+    },
+    "reviews": {
+      "title": "التقييمات",
+      "empty": "لا توجد تقييمات تطابق هذا الفلتر.",
+      "rating": "{rating} من 5",
+      "statuses": {
+        "published": "منشور",
+        "flagged": "مُعلَّم",
+        "hidden": "مخفي"
+      },
+      "anonymous": "زبون مجهول",
+      "actions": {
+        "published": "نشر",
+        "flagged": "تعليم",
+        "hidden": "إخفاء"
+      }
+    },
+    "reports": {
+      "title": "البلاغات",
+      "viewLabel": "قوائم البلاغات",
+      "viewOpen": "قيد المعالجة",
+      "viewClosed": "مغلقة",
+      "empty": "لا توجد بلاغات للمعالجة.",
+      "emptyClosed": "لا توجد بلاغات مغلقة بعد.",
+      "statuses": {
+        "open": "مفتوح",
+        "reviewing": "قيد المراجعة",
+        "resolved": "تمت المعالجة",
+        "dismissed": "مرفوض"
+      },
+      "targets": {
+        "salon": "صالون",
+        "review": "تقييم",
+        "user": "حساب",
+        "media": "صورة"
+      },
+      "noComment": "تقييم بدون تعليق",
+      "targetUnavailable": "لم يعد هذا المحتوى ظاهرًا.",
+      "note": "ملاحظة: {note}",
+      "noteLabel": "ملاحظة (اختيارية)",
+      "actions": {
+        "reviewing": "بدء المراجعة",
+        "resolved": "معالجة",
+        "dismissed": "رفض"
+      }
+    },
+    "users": {
+      "title": "المستخدمون",
+      "searchLabel": "البريد الإلكتروني أو الاسم",
+      "search": "بحث",
+      "empty": "لم يتم العثور على حسابات.",
+      "noName": "بدون اسم",
+      "joined": "انضم في {date}",
+      "roles": {
+        "admin": "مدير",
+        "moderator": "مشرف",
+        "none": "بدون دور في المنصة"
+      },
+      "you": "أنت",
+      "roleFor": "دور {name} في المنصة",
+      "saveRole": "حفظ الدور"
+    },
+    "audit": {
+      "title": "سجل التدقيق",
+      "empty": "لا توجد إدخالات بعد.",
+      "when": "التاريخ",
+      "action": "الإجراء",
+      "entity": "العنصر",
+      "actor": "بواسطة",
+      "system": "النظام"
+    }
+  },
+  "report": {
+    "salon": "الإبلاغ عن هذا الصالون",
+    "review": "الإبلاغ عن هذا التقييم",
+    "reasonLabel": "السبب",
+    "chooseReason": "اختر سببًا",
+    "reasons": {
+      "spam": "رسائل مزعجة أو إعلان",
+      "inappropriate": "محتوى غير لائق",
+      "fake": "مزيف أو مضلل",
+      "harassment": "تحرش",
+      "other": "شيء آخر"
+    },
+    "detailsLabel": "تفاصيل (اختيارية)",
+    "submit": "إرسال البلاغ",
+    "sent": "شكرًا. سيراجع فريقنا بلاغك."
   }
 }

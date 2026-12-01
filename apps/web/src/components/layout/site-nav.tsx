@@ -18,7 +18,8 @@ export interface NavItem {
     | "/dashboard"
     | "/bookings"
     | "/favorites"
-    | "/notifications";
+    | "/notifications"
+    | "/admin";
   label: string;
   primary?: boolean;
 }
