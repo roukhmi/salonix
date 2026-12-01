@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "title": "Salonix — salons de coiffure et de beauté au Maroc",
+    "title": "Salonix | Salons de coiffure et de beauté au Maroc",
     "description": "Trouvez des salons de coiffure et de beauté partout au Maroc et prenez rendez-vous en ligne. Salons : créez gratuitement votre espace sur Salonix."
   },
   "common": {
@@ -14,7 +14,7 @@
   },
   "nav": {
     "mainLabel": "Navigation principale",
-    "home": "Salonix — accueil",
+    "home": "Salonix, accueil",
     "signIn": "Se connecter",
     "signUp": "Créer un compte",
     "account": "Mon compte",
@@ -41,7 +41,7 @@
     "hero": {
       "eyebrow": "Salons de coiffure et de beauté au Maroc",
       "title": "Vos rendez-vous beauté, en toute simplicité, partout au Maroc.",
-      "lead": "Salonix réunit coiffeurs, barbiers et instituts de beauté pour vous aider à trouver le bon salon et à réserver en ligne — en arabe, en français ou en anglais.",
+      "lead": "Salonix réunit coiffeurs, barbiers et instituts de beauté. Trouvez le bon salon et réservez en ligne, en arabe, en français ou en anglais.",
       "ctaCustomer": "Créer mon compte",
       "ctaBusiness": "J’ai un salon",
       "note": "Gratuit pour les clients et pour les salons : ni commission, ni abonnement.",
@@ -462,7 +462,7 @@
     "priceFrom": "À partir de {amount}",
     "noReviews": "Aucun avis",
     "reviewsCount": "{formatted} avis",
-    "ratingLabel": "Note : {rating} sur 5 — {reviews}",
+    "ratingLabel": "Note : {rating} sur 5, {reviews}",
     "verified": "Vérifié",
     "starsLabel": "{rating} étoiles sur 5",
     "locationSeparator": " · ",
@@ -524,7 +524,7 @@
   },
   "salonPage": {
     "book": "Réserver",
-    "preview": "Aperçu — brouillon",
+    "preview": "Aperçu du brouillon",
     "about": "À propos",
     "services": "Prestations",
     "noServices": "Aucune prestation disponible pour le moment.",
