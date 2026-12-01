@@ -45,7 +45,15 @@ jobs:
       - run: npm ci
 
       - name: Install Playwright browser
-        run: npm exec -w @salonix/web -- playwright install --with-deps chromium
+        run: |
+          # Ubuntu mirrors sometimes drop connections while installing the browser dependencies;
+          # retry a few times before failing the job.
+          for attempt in 1 2 3; do
+            npm exec -w @salonix/web -- playwright install --with-deps chromium && exit 0
+            echo "::warning::Playwright install failed (attempt $attempt), retrying in 20 s"
+            sleep 20
+          done
+          exit 1
 
       - name: Web E2E (no database)
         run: npm run test:e2e -w @salonix/web -- --grep-invert @db
