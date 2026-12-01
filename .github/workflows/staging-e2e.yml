@@ -1,8 +1,9 @@
 name: Staging E2E
 
 # Runs the database-independent Playwright suite (pages, i18n/RTL, responsive, a11y, headers)
-# against every successful Netlify deploy (deploy previews and the main branch deploy), or
-# against a URL given by hand. Database suites stay in ci.yml: they create privileged test users
+# against the public production site after every successful Vercel production deployment, or
+# against a URL given by hand. (Vercel per-deployment URLs sit behind Vercel login, so the run
+# targets the public production domain.) Database suites stay in ci.yml: they create privileged test users
 # and must never run against a shared environment (docs/devops/ci-cd.md §4).
 
 on:
@@ -10,14 +11,14 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: "Deployed site URL (e.g. https://main--salonix.netlify.app)"
+        description: "Deployed site URL (e.g. https://salonix-ma.vercel.app)"
         required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: staging-e2e-${{ github.event.deployment_status.target_url || inputs.url }}
+  group: staging-e2e-${{ inputs.url || 'production' }}
   cancel-in-progress: true
 
 jobs:
@@ -26,11 +27,11 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.deployment_status.state == 'success' &&
-       contains(github.event.deployment_status.target_url, 'netlify.app'))
+       github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      E2E_BASE_URL: ${{ github.event.deployment_status.target_url || inputs.url }}
+      E2E_BASE_URL: ${{ inputs.url || 'https://salonix-ma.vercel.app' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -44,7 +45,15 @@ jobs:
       - run: npm ci
 
       - name: Install Playwright browser
-        run: npm exec -w @salonix/web -- playwright install --with-deps chromium
+        run: |
+          # Ubuntu mirrors sometimes drop connections while installing the browser dependencies;
+          # retry a few times before failing the job.
+          for attempt in 1 2 3; do
+            npm exec -w @salonix/web -- playwright install --with-deps chromium && exit 0
+            echo "::warning::Playwright install failed (attempt $attempt), retrying in 20 s"
+            sleep 20
+          done
+          exit 1
 
       - name: Web E2E (no database)
         run: npm run test:e2e -w @salonix/web -- --grep-invert @db

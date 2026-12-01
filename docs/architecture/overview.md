@@ -1,6 +1,6 @@
 # Salonix — System architecture
 
-Salonix connects customers with hair and beauty salons across Morocco: a public marketplace, a private salon dashboard, customer mobile apps and a platform admin. It is free at launch: no payments, plans or commissions are implemented (payment happens directly at the salon).
+Salonix connects customers with hair and beauty salons across Morocco: a public marketplace, a private salon dashboard, customer mobile apps and a platform admin. It is free for customers and salons: no payments, plans or commissions (payment happens directly at the salon).
 
 ## 1. System diagram
 

@@ -43,7 +43,7 @@
       "lead": "Salonix brings together hairdressers, barbers and beauty institutes, so you can find the right salon and book your appointment online — in Arabic, French or English.",
       "ctaCustomer": "Create my account",
       "ctaBusiness": "I run a salon",
-      "note": "Free for customers. Free for salons at launch: no commission, no subscription."
+      "note": "Free for customers and for salons: no commission, no subscription."
     },
     "customers": {
       "eyebrow": "For customers",
@@ -71,7 +71,7 @@
       "points": {
         "page": "A salon page in Arabic, French and English",
         "agenda": "Your appointments and your team in one dashboard",
-        "free": "Free at launch: no commission, no subscription"
+        "free": "Free: no commission, no subscription"
       },
       "cta": "Create my salon space"
     },
