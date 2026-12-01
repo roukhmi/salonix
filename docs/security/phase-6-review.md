@@ -32,6 +32,6 @@ Scope: database (RLS, grants, RPCs), web app (auth, server actions, headers), mo
 | SR-03 | Medium   | Platform admins sign in with a password only                                                                        | Enable Supabase MFA (TOTP) and require AAL2 in `requirePlatformRole`                                | 8     |
 | SR-04 | Low      | Supabase security/performance advisors have not been run on a hosted project yet                                    | Run them on staging after the first migration push; fix every ERROR/WARN                            | 7     |
 | SR-05 | Low      | Account deletion of a salon owner leaves the salon ownerless (R-15) and data export is not built                    | Transfer/archive owned salons before deletion; add a data-export request flow                       | 8     |
-| SR-06 | Info     | Two deployment paths can apply migrations (Supabase GitHub integration and `db-deploy-staging.yml`)                 | Keep one path per environment to avoid racing deploys                                               | 7     |
+| SR-06 | Info     | Two deployment paths can apply migrations (Supabase GitHub integration and `db-deploy-staging.yml`)                 | **Resolved:** the workflow was dropped; the integration is the only staging path                    | 7     |
 
 No critical or high findings.
