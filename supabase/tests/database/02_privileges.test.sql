@@ -27,7 +27,9 @@ select set_eq(
     from unnest(array[
       'regions', 'cities', 'neighborhoods', 'salon_categories', 'service_categories',
       -- Phase 2
-      'notification_preferences'
+      'notification_preferences',
+      -- Phase 5
+      'push_tokens'
     ]) as t,
       unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE']) as p
     union all

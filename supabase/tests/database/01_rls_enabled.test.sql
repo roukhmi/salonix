@@ -28,7 +28,9 @@ select tables_are(
     'notifications', 'notification_deliveries', 'notification_preferences',
     'media', 'portfolio_consents',
     -- Phase 3
-    'reviews', 'favorites'
+    'reviews', 'favorites',
+    -- Phase 5
+    'push_tokens'
   ],
   'DB-SCH-01 public contains exactly the tables with their RLS, grants and tests'
 );
