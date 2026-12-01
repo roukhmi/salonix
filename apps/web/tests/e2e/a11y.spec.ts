@@ -6,15 +6,15 @@ import { INTERACTIVE, LOCALES, M, PUBLIC_PAGES, signInViaUi } from "./support/ui
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function expectNoAxeViolations(page: Page, label: string) {
-  // Entrance animations start transparent; measure the settled page (what users read), not a
-  // mid-fade frame. Infinite animations (spinners) are not waited for.
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
-        .map((animation) => animation.finished.catch(() => undefined)),
-    ),
+  // Entrance animations start transparent, so axe could measure text contrast mid-fade. With
+  // reduced motion (globals.css shortens every animation to ~0) the page is in its final state,
+  // exactly as users who turn animations off see it; then let two frames render.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
   );
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const summary = results.violations.map(
