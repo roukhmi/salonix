@@ -18,10 +18,10 @@ export function Wordmark({
   const t = useTranslations("common");
   const locale = useLocale();
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
+    <span className={cn("inline-flex items-center gap-2 sm:gap-2.5", className)}>
       <span
         aria-hidden="true"
-        className="relative inline-flex h-10 w-8 shrink-0 items-center justify-center"
+        className="relative inline-flex h-9 w-7 shrink-0 items-center justify-center sm:h-10 sm:w-8"
       >
         <svg viewBox="0 0 32 40" fill="none" className="absolute inset-0 size-full">
           <path
@@ -41,7 +41,7 @@ export function Wordmark({
         </svg>
         <span
           className={cn(
-            "relative translate-y-1 font-[family-name:var(--font-cormorant)] text-[1.45rem] leading-none font-medium italic",
+            "relative translate-y-1 font-[family-name:var(--font-cormorant)] text-[1.25rem] leading-none font-medium italic sm:text-[1.45rem]",
             inverse ? "text-inverse-foreground" : "text-primary",
           )}
         >
@@ -53,7 +53,7 @@ export function Wordmark({
           lang="en"
           dir="ltr"
           className={cn(
-            "font-[family-name:var(--font-cormorant)] text-[1.35rem] font-medium tracking-[0.22em] uppercase",
+            "font-[family-name:var(--font-cormorant)] text-[1.15rem] font-medium tracking-[0.14em] uppercase sm:text-[1.35rem] sm:tracking-[0.22em]",
             inverse ? "text-inverse-foreground" : "text-foreground",
           )}
         >

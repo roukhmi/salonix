@@ -41,7 +41,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
           aria-label={t("home")}
           className="me-auto inline-flex min-h-11 items-center rounded-lg pe-2"
         >
-          <Wordmark />
+          <Wordmark tagline={false} />
         </Link>
         <DesktopNav items={items} signedIn={viewer !== null} locale={locale} />
         <LanguageSwitcher />
