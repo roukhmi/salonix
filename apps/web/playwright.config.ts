@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { BASE_URL, testEnv } from "./tests/e2e/support/env";
+import { BASE_URL, REMOTE_BASE_URL, testEnv } from "./tests/e2e/support/env";
 
 /**
  * End-to-end tests against the production build (`npm run build` first), served with
@@ -23,16 +23,18 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  webServer: {
-    command: "npm run start -- --port 3000",
-    url: `${BASE_URL}/fr`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-    env: {
-      ...testEnv,
-      NEXT_PUBLIC_SITE_URL: testEnv.NEXT_PUBLIC_SITE_URL ?? BASE_URL,
-      NODE_ENV: "production",
-    },
-  },
+  webServer: REMOTE_BASE_URL
+    ? undefined
+    : {
+        command: "npm run start -- --port 3000",
+        url: `${BASE_URL}/fr`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+        env: {
+          ...testEnv,
+          NEXT_PUBLIC_SITE_URL: testEnv.NEXT_PUBLIC_SITE_URL ?? BASE_URL,
+          NODE_ENV: "production",
+        },
+      },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });
