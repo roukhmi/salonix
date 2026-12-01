@@ -53,6 +53,9 @@ export const API_ERROR_STATUS = {
   INVALID_COMMENT: 422,
   REVIEW_NOT_ALLOWED: 409,
   ALREADY_REVIEWED: 409,
+  // Administration and moderation (Phase 6 — docs/database/phase-6-contracts.md)
+  ALREADY_REPORTED: 409,
+  CANNOT_CHANGE_OWN_ROLE: 409,
 } as const satisfies Record<string, number>;
 
 export type ApiErrorCode = keyof typeof API_ERROR_STATUS;

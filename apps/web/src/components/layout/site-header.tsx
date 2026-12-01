@@ -2,6 +2,7 @@ import type { Locale } from "@salonix/validation";
 import { getTranslations } from "next-intl/server";
 import { Wordmark } from "@/components/brand/wordmark";
 import { Link } from "@/i18n/navigation";
+import { getPlatformRole } from "@/lib/admin";
 import { canSeeDashboard } from "@/lib/destinations";
 import { getViewer } from "@/lib/viewer";
 import { LanguageSwitcher } from "./language-switcher";
@@ -9,11 +10,12 @@ import { DesktopNav, MobileNav, type NavItem } from "./site-nav";
 
 /**
  * Signed out: Sign in, Create account. Signed in: My account, Dashboard (salon members and
- * business accounts only — AUTH-10), Sign out. The language switcher is always visible.
+ * business accounts only — AUTH-10), Admin (platform staff only), Sign out. The language switcher is always visible.
  */
 export async function SiteHeader({ locale }: { locale: Locale }) {
   const viewer = await getViewer();
   const t = await getTranslations({ locale, namespace: "nav" });
+  const platformRole = viewer ? await getPlatformRole() : null;
 
   const items: NavItem[] = viewer
     ? [
@@ -23,6 +25,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
           : []),
         { href: "/bookings", label: t("bookings") },
         { href: "/favorites", label: t("favorites") },
+        ...(platformRole ? [{ href: "/admin", label: t("admin") } satisfies NavItem] : []),
       ]
     : [
         { href: "/sign-in", label: t("signIn") },

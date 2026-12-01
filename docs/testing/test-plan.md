@@ -193,6 +193,8 @@ Phase = the phase that implements the test. Status = latest phase report ([repor
 
 **H — Multi-tenant (UI):** SEC-E2E-01 salon A cannot open salon B's dashboard URLs · SEC-E2E-02 customer cannot open `/dashboard` pages of a salon · SEC-E2E-03 admin URLs give 404 to non-admins · SEC-E2E-04 storage URLs of private media fail without a signed URL (Phases 4/6). Status: NOT RUN.
 
+**H2 — Administration (Phase 6):** ADM-01 admin overview stats · ADM-02 suspend and lift a salon suspension (audited) · ADM-03 customer reports a salon (one open report per target), moderator resolves it · ADM-04 admin grants and revokes the moderator role. pgTAP: SEC-06 / DB-ADM-01 (`31_phase6_admin.test.sql`). Spec: `apps/web/tests/e2e/admin.spec.ts`.
+
 **I — Media & privacy (Phase 4):** MED-01 allowed formats upload · MED-02 unsupported format rejected · MED-03 oversize rejected · MED-04 private image not publicly reachable · MED-05 signed URL expires · MED-06 customer images private by default · MED-07 portfolio publication requires consent. Status: NOT RUN.
 
 **J — Notifications (Phase 2–3):** NOT-01 request · NOT-02 approval · NOT-03 rejection · NOT-04 cancellation · NOT-05 reminder · NOT-06 read/unread · NOT-07 preferences respected (DB rows + Mailpit delivery). Status: NOT RUN.

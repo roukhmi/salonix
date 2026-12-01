@@ -38,8 +38,13 @@ export default async function NotificationsPage({ params }: PageProps<"/[locale]
               </div>
             ) : null}
             <ul className="grid gap-3" data-testid="notification-list">
-              {notifications.items.map((item) => (
-                <li key={item.id} data-read={item.readAt ? "true" : "false"}>
+              {notifications.items.map((item, index) => (
+                <li
+                  key={item.id}
+                  data-read={item.readAt ? "true" : "false"}
+                  className="animate-rise"
+                  style={{ animationDelay: `${Math.min(index, 10) * 40}ms` }}
+                >
                   <Card>
                     <CardContent className="flex flex-wrap items-center justify-between gap-3">
                       <div>

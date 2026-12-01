@@ -24,7 +24,8 @@
     "signOut": "Sign out",
     "menu": "Menu",
     "openMenu": "Open the menu",
-    "closeMenu": "Close the menu"
+    "closeMenu": "Close the menu",
+    "admin": "Admin"
   },
   "language": {
     "label": "Language",
@@ -435,7 +436,9 @@
     "INVALID_COMMENT": "Your comment is too long (1000 characters max).",
     "REVIEW_NOT_ALLOWED": "You can leave a review within 90 days of a completed appointment.",
     "ALREADY_REVIEWED": "You’ve already reviewed this appointment.",
-    "UNKNOWN": "Something went wrong. Please try again in a moment."
+    "UNKNOWN": "Something went wrong. Please try again in a moment.",
+    "ALREADY_REPORTED": "You’ve already reported this; your report is being reviewed.",
+    "CANNOT_CHANGE_OWN_ROLE": "You can’t change your own role."
   },
   "marketplace": {
     "duration": {
@@ -637,50 +640,135 @@
     "unreadCount": "{count} unread notifications",
     "unavailable": "Could not load notifications."
   },
-  "apiErrors": {
-    "NOT_AUTHORIZED": "You’re not allowed to do this.",
-    "INVALID_NAME": "The name must be 2 to 120 characters long.",
-    "INVALID_CITY": "Please choose a city from the list.",
-    "INVALID_CATEGORY": "Choose between 1 and 5 categories.",
-    "INVALID_NEIGHBORHOOD": "This neighborhood isn’t in the selected city.",
-    "SALON_LIMIT_REACHED": "You’ve reached the limit of 5 salons.",
-    "INVALID_INVITATION": "This invitation is invalid or has expired.",
-    "EMAIL_NOT_VERIFIED": "Confirm your email address before making a booking.",
-    "INVITATION_UNAVAILABLE": "This invitation is no longer available.",
-    "MEMBER_EXISTS": "This person is already a member of the salon.",
-    "INVITATION_LIMIT_REACHED": "You have reached the invitation limit. Try again later.",
-    "PORTFOLIO_CONSENT_REQUIRED": "Get the client’s permission before publishing their photo.",
-    "INVALID_CALENDAR_RANGE": "Choose an end date on or after the start date.",
-    "INVALID_CLIENT_QUERY": "Enter a valid client search.",
-    "INVALID_STATS_RANGE": "Choose a valid statistics period.",
-    "NOT_FOUND": "We couldn’t find this appointment.",
-    "SALON_NOT_BOOKABLE": "This salon isn’t taking bookings right now.",
-    "SALON_SUSPENDED": "This salon is suspended. Please contact Salonix support.",
-    "SALON_INCOMPLETE": "Add your opening hours, at least one service and one team member before publishing.",
-    "SERVICE_NOT_AVAILABLE": "This service is no longer available.",
-    "STAFF_NOT_ELIGIBLE": "This team member doesn’t offer this service.",
-    "OUTSIDE_WORKING_HOURS": "This time is outside the salon’s opening hours.",
-    "LEAD_TIME_VIOLATION": "This time is too soon. Please choose a later time.",
-    "BEYOND_BOOKING_HORIZON": "This salon isn’t taking bookings that far ahead yet.",
-    "INVALID_START": "This time isn’t offered. Please pick a slot from the list.",
-    "INVALID_NOTE": "Your note is too long (500 characters max).",
-    "INVALID_CLIENT": "Check the client’s name and phone number.",
-    "INVALID_REASON": "The reason is too long (300 characters max).",
-    "REASON_REQUIRED": "Please give the client a reason.",
-    "SLOT_UNAVAILABLE": "This slot was just taken. Please choose another one.",
-    "OVERLAPPING_BOOKING": "You already have an appointment at that time.",
-    "INVALID_TRANSITION": "This appointment can’t be changed this way anymore.",
-    "BOOKING_EXPIRED": "This request has expired and the slot was released.",
-    "CANCELLATION_WINDOW_CLOSED": "It’s too late to cancel online. Please contact the salon.",
-    "APPOINTMENT_NOT_STARTED": "This appointment hasn’t started yet.",
-    "IDEMPOTENCY_KEY_REUSED": "This request was already sent with different details. Please try again.",
-    "TOO_MANY_PENDING": "You already have several upcoming appointments at this salon.",
-    "RATE_LIMITED": "Too many bookings in a short time. Please try again later.",
-    "INVALID_FILTER": "This search filter isn’t valid.",
-    "INVALID_RATING": "Choose a rating from 1 to 5 stars.",
-    "INVALID_COMMENT": "Your comment is too long (1000 characters max).",
-    "REVIEW_NOT_ALLOWED": "You can leave a review within 90 days of a completed appointment.",
-    "ALREADY_REVIEWED": "You’ve already reviewed this appointment.",
-    "UNKNOWN": "Something went wrong. Please try again in a moment."
+  "admin": {
+    "title": "Administration",
+    "lead": {
+      "admin": "Moderate content, manage salons and accounts, and follow every action in the audit log.",
+      "moderator": "Review reported content and moderate reviews."
+    },
+    "unavailable": "Could not load the platform statistics.",
+    "saved": "Change saved.",
+    "filterStatus": "Status",
+    "all": "All",
+    "apply": "Apply",
+    "unknownSalon": "Salon not visible",
+    "nav": {
+      "label": "Admin sections",
+      "overview": "Overview",
+      "salons": "Salons",
+      "reviews": "Reviews",
+      "reports": "Reports",
+      "users": "Users",
+      "audit": "Audit log"
+    },
+    "stats": {
+      "title": "Platform at a glance",
+      "users": "Accounts",
+      "salons_published": "Published salons",
+      "salons_draft": "Draft salons",
+      "salons_suspended": "Suspended salons",
+      "bookings_30d": "Bookings (30 days)",
+      "reviews_published": "Published reviews",
+      "reviews_flagged": "Flagged reviews",
+      "reports_open": "Open reports"
+    },
+    "salons": {
+      "title": "Salons",
+      "empty": "No salons match this filter.",
+      "verified": "Verified",
+      "suspendedFor": "Suspended: {reason}",
+      "verify": "Verify",
+      "unverify": "Remove verification",
+      "unsuspend": "Lift suspension",
+      "suspend": "Suspend",
+      "reasonFor": "Suspension reason for {name}",
+      "reasonPlaceholder": "Reason (required)"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "empty": "No reviews match this filter.",
+      "rating": "{rating}/5",
+      "statuses": {
+        "published": "Published",
+        "flagged": "Flagged",
+        "hidden": "Hidden"
+      },
+      "anonymous": "Anonymous customer",
+      "actions": {
+        "published": "Publish",
+        "flagged": "Flag",
+        "hidden": "Hide"
+      }
+    },
+    "reports": {
+      "title": "Reports",
+      "viewLabel": "Report lists",
+      "viewOpen": "To handle",
+      "viewClosed": "Closed",
+      "empty": "No reports to handle.",
+      "emptyClosed": "No closed reports yet.",
+      "statuses": {
+        "open": "Open",
+        "reviewing": "In review",
+        "resolved": "Resolved",
+        "dismissed": "Dismissed"
+      },
+      "targets": {
+        "salon": "Salon",
+        "review": "Review",
+        "user": "Account",
+        "media": "Photo"
+      },
+      "noComment": "Review without a comment",
+      "targetUnavailable": "This content is no longer visible.",
+      "note": "Note: {note}",
+      "noteLabel": "Note (optional)",
+      "actions": {
+        "reviewing": "Start review",
+        "resolved": "Resolve",
+        "dismissed": "Dismiss"
+      }
+    },
+    "users": {
+      "title": "Users",
+      "searchLabel": "Email or name",
+      "search": "Search",
+      "empty": "No accounts found.",
+      "noName": "No name",
+      "joined": "Joined {date}",
+      "roles": {
+        "admin": "Admin",
+        "moderator": "Moderator",
+        "none": "No platform role"
+      },
+      "you": "You",
+      "roleFor": "Platform role for {name}",
+      "saveRole": "Save role"
+    },
+    "audit": {
+      "title": "Audit log",
+      "empty": "No audit entries yet.",
+      "when": "When",
+      "action": "Action",
+      "entity": "Entity",
+      "actor": "By",
+      "system": "System"
+    }
+  },
+  "report": {
+    "salon": "Report this salon",
+    "review": "Report this review",
+    "reasonLabel": "Reason",
+    "chooseReason": "Choose a reason",
+    "reasons": {
+      "spam": "Spam or advertising",
+      "inappropriate": "Inappropriate content",
+      "fake": "Fake or misleading",
+      "harassment": "Harassment",
+      "other": "Something else"
+    },
+    "detailsLabel": "Details (optional)",
+    "submit": "Send report",
+    "sent": "Thank you. Our team will review your report."
   }
 }

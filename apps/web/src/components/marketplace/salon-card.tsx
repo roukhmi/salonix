@@ -36,7 +36,7 @@ export function SalonCard({
   return (
     <article
       data-testid="salon-card"
-      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-soft transition-shadow focus-within:shadow-lifted hover:shadow-lifted"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-soft transition-[box-shadow,translate] duration-300 focus-within:shadow-lifted hover:-translate-y-1 hover:shadow-lifted motion-reduce:hover:translate-y-0"
     >
       <SalonCover path={salon.cover_path} className="aspect-[16/9]" />
       <div className="flex flex-1 flex-col gap-3 p-5 pt-0">
