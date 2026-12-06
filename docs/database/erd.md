@@ -110,7 +110,7 @@ Not hard-coded in the app: the list is data, and admins add cities (Phase 6). Ph
 | is_active                   | boolean | default true                             |
 | timestamps                  |         | `unique (city_id, id)` for composite FKs |
 
-**salon_categories** (hair salon, barbershop, beauty institute, nails, spa & hammam, makeup…) and **service_categories** (haircut, beard, shave, colouring, keratin, bridal hairstyle, henna, waxing, facial, manicure…): `id`, `slug unique`, `name_ar/fr/en`, `sort_order`, `is_active`, timestamps. Service categories are global so customers can search "keratin" across salons; each salon's own service names stay free text.
+**salon_categories** (hair salon, barbershop, beauty institute, nails, makeup; spa & hammam is kept but inactive — product scope is hair and beauty) and **service_categories** (haircut, beard, shave, colouring, keratin, bridal hairstyle, henna, waxing, facial, manicure…; hammam and massage are inactive): `id`, `slug unique`, `name_ar/fr/en`, `sort_order`, `is_active`, timestamps. Service categories are global so customers can search "keratin" across salons; each salon's own service names stay free text.
 
 ### 3.2 Identity (Phase 1)
 

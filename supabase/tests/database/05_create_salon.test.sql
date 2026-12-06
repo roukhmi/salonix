@@ -10,6 +10,11 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('05000000-0000-4000-8000-000000000002', 'db-sch-05-other@salonix.test', '{"full_name": "Other"}');
 
 -- Neighborhoods created by the test (seed data is never relied on).
+-- A sixth active salon category for this test only (rolled back): only five are active in the
+-- product (spa & hammam is inactive), and the six-categories case needs six visible, active ones.
+insert into public.salon_categories (slug, name_fr, name_ar, name_en, sort_order) values
+  ('db-sch-05-extra', 'Catégorie test', 'فئة اختبار', 'Test category', 99);
+
 insert into public.neighborhoods (id, city_id, slug, name_fr, name_ar, name_en, is_active) values
   ('05000000-0000-4000-8000-0000000000e1', (select id from public.cities where slug = 'fes'),
     'db-sch-05-active', 'Quartier test', 'حي تجريبي', 'Test district', true),
@@ -226,13 +231,13 @@ select throws_ok(
 -- ---------------------------------------------------------------------------------------------
 select lives_ok(
   $$ select public.create_salon('Salon Cinq', 'unisex', (select id from public.cities where slug = 'tanger'),
-       array[(select id from public.salon_categories where slug = 'spa-hammam')]) $$,
+       array[(select id from public.salon_categories where slug = 'makeup-studio')]) $$,
   'DB-SCH-05 the 5th salon is allowed'
 );
 
 select throws_ok(
   $$ select public.create_salon('Salon Six', 'unisex', (select id from public.cities where slug = 'tanger'),
-       array[(select id from public.salon_categories where slug = 'spa-hammam')]) $$,
+       array[(select id from public.salon_categories where slug = 'makeup-studio')]) $$,
   'PT429', 'SALON_LIMIT_REACHED', 'DB-SCH-05 the 6th salon → SALON_LIMIT_REACHED (PT429)'
 );
 
