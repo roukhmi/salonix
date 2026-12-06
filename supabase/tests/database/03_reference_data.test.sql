@@ -1,7 +1,7 @@
 -- DB-SCH-03: reference data shipped by migrations: 12 regions, every city in an active region,
 -- salon and service categories present (docs/testing/test-plan.md §3.2).
 begin;
-select plan(15);
+select plan(17);
 
 select is(
   (select count(*)::integer from public.regions),
@@ -79,6 +79,19 @@ select results_eq(
     'facial', 'manicure', 'pedicure', 'hammam', 'massage'
   ],
   'DB-SCH-03 the 19 service categories are present, in order'
+);
+
+-- Product scope (2026-12-06): hair and beauty only; spa, hammam and massage are switched off.
+select results_eq(
+  $ select slug from public.salon_categories where is_active order by sort_order $,
+  array['hair-salon', 'barbershop', 'beauty-institute', 'nail-salon', 'makeup-studio'],
+  'DB-SCH-03 the active salon categories are hair and beauty only (no spa or hammam)'
+);
+
+select is_empty(
+  $ select slug from public.service_categories
+     where is_active and slug in ('hammam', 'massage') $,
+  'DB-SCH-03 hammam and massage are not offered as services'
 );
 
 select is_empty(

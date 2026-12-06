@@ -226,13 +226,13 @@ select throws_ok(
 -- ---------------------------------------------------------------------------------------------
 select lives_ok(
   $$ select public.create_salon('Salon Cinq', 'unisex', (select id from public.cities where slug = 'tanger'),
-       array[(select id from public.salon_categories where slug = 'spa-hammam')]) $$,
+       array[(select id from public.salon_categories where slug = 'makeup-studio')]) $$,
   'DB-SCH-05 the 5th salon is allowed'
 );
 
 select throws_ok(
   $$ select public.create_salon('Salon Six', 'unisex', (select id from public.cities where slug = 'tanger'),
-       array[(select id from public.salon_categories where slug = 'spa-hammam')]) $$,
+       array[(select id from public.salon_categories where slug = 'makeup-studio')]) $$,
   'PT429', 'SALON_LIMIT_REACHED', 'DB-SCH-05 the 6th salon → SALON_LIMIT_REACHED (PT429)'
 );
 
