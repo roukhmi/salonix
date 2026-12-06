@@ -83,14 +83,14 @@ select results_eq(
 
 -- Product scope (2026-12-06): hair and beauty only; spa, hammam and massage are switched off.
 select results_eq(
-  $ select slug from public.salon_categories where is_active order by sort_order $,
+  $$ select slug from public.salon_categories where is_active order by sort_order $$,
   array['hair-salon', 'barbershop', 'beauty-institute', 'nail-salon', 'makeup-studio'],
   'DB-SCH-03 the active salon categories are hair and beauty only (no spa or hammam)'
 );
 
 select is_empty(
-  $ select slug from public.service_categories
-     where is_active and slug in ('hammam', 'massage') $,
+  $$ select slug from public.service_categories
+     where is_active and slug in ('hammam', 'massage') $$,
   'DB-SCH-03 hammam and massage are not offered as services'
 );
 
