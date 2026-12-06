@@ -107,7 +107,7 @@ select is_empty(
   'DB-SCH-03 every Arabic name is written in Arabic script'
 );
 
-select is_empty(
+select set_eq(
   $$
     select 'regions:' || code from public.regions where not is_active
     union all
@@ -117,7 +117,11 @@ select is_empty(
     union all
     select 'service_categories:' || slug from public.service_categories where not is_active
   $$,
-  'DB-SCH-03 all shipped reference rows are active'
+  $$
+    values ('salon_categories:spa-hammam'), ('service_categories:hammam'),
+           ('service_categories:massage')
+  $$,
+  'DB-SCH-03 all shipped reference rows are active except the retired spa, hammam and massage'
 );
 
 select results_eq(
